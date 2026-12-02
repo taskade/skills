@@ -28,13 +28,13 @@ Three parties change a workspace. Send each job to the right one.
 
 | Job | Who does it |
 |---|---|
-| Read the workspace. Change projects, tasks, fields, agents and app files. Make a project that opens in a view. Run an automation that is On and starts "When asked". Publish a new version of your app kit. When the server lists the tools: turn an automation On or Off, change a setting of its steps, read who can use each list of an app, and set the sign-up of an app for the workspace owner. | You, through MCP |
-| Build a new app. Add a page, a list, an agent or an automation to an app. Add or remove a step of an automation, or change how it starts. Give an agent integration tools, make it public, or build an agent team (Pro and up). Run one action in a connected app. | Taskade EVE, the AI builder inside Taskade. You write the request (see "Hand off to Taskade EVE") |
-| Publish an app with the Publish button. Choose who can open the app and who can use each list, in the Publish menu. Set the sign-up of an app when the server does not list `app_users`. Connect the account that an automation needs. Turn an automation On or Off when the server does not list `switch_automation`. Connect a domain. Clone an app kit. | The owner, in the Taskade app |
+| Read the workspace. Change projects, tasks, fields, agents and app files. Make a project that opens in a view. Run an automation that is On and starts "When asked". Publish a new version of your app kit. When the server lists the tools: turn an automation On or Off, change a setting of its steps, create an automation, add a step at the end of an automation that is Off, find and copy an app kit, publish an agent on a public link, read who can use each list of an app, and set the sign-up of an app for the workspace owner. | You, through MCP |
+| Build a new app. Add a page, a list or an agent to an app. Remove a step of an automation, add a branch, a loop, a filter, a wait or an approval, or change how an automation starts. Create an automation or add a step when the server does not list `create_automation`. Give an agent integration tools, or build an agent team (Pro and up). Run one action in a connected app. | Taskade EVE, the AI builder inside Taskade. You write the request (see "Hand off to Taskade EVE") |
+| Publish an app with the Publish button. Choose who can open the app and who can use each list, in the Publish menu. Set the sign-up of an app when the server does not list `app_users`. Connect the account that an automation needs. Turn an automation On or Off when the server does not list `switch_automation`. Connect a domain. Buy a paid app kit. Clone an app kit when the server does not list `clone_kit`. Make an agent public when the server does not list `enable_public_agent_access`. | The owner, in the Taskade app |
 
 `prompt_agent` talks to the agents of a workspace. Taskade EVE works inside Taskade: you write the request, and the user starts it there. The owner picks who can open an app in the Publish menu ("Who can open it", or "Who can open it after you publish" before the first publish), and Taskade EVE can propose the setting. A `write_file` change to a live app can go live at once (see "Rules").
 
-When the server lists `switch_automation`, `edit_automation`, `app_access` and `app_users`, follow taskade-fix-flows for automations and taskade-secure-app for access and sign-up. Each change call previews first and needs the owner's yes.
+When the server lists `switch_automation`, `edit_automation`, `app_access` and `app_users`, follow taskade-fix-flows for automations and taskade-secure-app for access and sign-up. Each change call previews first and needs the owner's yes. When the server lists `clone_kit`, follow taskade-clone-kit to copy a kit.
 
 ## Connect
 
@@ -131,6 +131,9 @@ Do one job at a time. Start a job only after the user picks it.
 | Run an automation that is On and starts "When asked" | `list_automations`, `run_flow`, then `get_flow_runs` |
 | Publish a new version of your app kit | `list_my_kits`, `publish_kit_version` |
 | Turn an automation On or Off, or change a setting of one of its steps (when the server lists the tools) | `switch_automation`, `edit_automation` |
+| Create an automation, or add a step at the end of one that is Off (when the server lists the tools) | `list_automation_pieces`, `create_automation`, `add_automation_step`, then `switch_automation` |
+| Find an app kit and copy it into a workspace (when the server lists the tools) | `search_kits`, `clone_kit` |
+| Publish an agent on a public link, with the code for a website (when the server lists the tool) | `enable_public_agent_access` |
 | See who can use each list of an app, or set who can sign up (when the server lists the tools) | `app_access`, `app_users` |
 | Build a new app, or a job in the Taskade EVE row above | Write the request (see "Hand off to Taskade EVE") |
 
@@ -145,6 +148,9 @@ The server lists every tool with its inputs. The resource `taskade://getting-sta
 - `set_task_date` with no time zone uses the time zone of the user's account, not UTC.
 - `update_agent` with `enableProjectTool: true` lets an agent read and write project data itself, so `prompt_agent` can give it work in projects.
 - If `run_flow` returns the status `unknown` or `running`, do not call it again for the same request. Read `get_flow_runs`.
+- `create_automation` makes a new automation Off, so it runs nothing. It builds the steps in one line, with no branch, loop, filter, wait or approval. `list_automation_pieces` gives the integrations, then the starts, steps and fields of one. Leave out the start for "When asked". `add_automation_step` adds one step at the end of an automation that is Off. It refuses an automation that is On: turn it off with `switch_automation`, add the step, then turn it on again.
+- A connected account, a secret field and a field that you leave out are set in Taskade, never through MCP. Never ask the user for a password, a key or a token. Show the user `toTurnOn`, `needsAccount` and the automation link of the result. Then turn it on with `switch_automation`.
+- When a tool refuses, read its text and its `next` hint, and follow `next`. Do not send the same call again unless the refusal says that a retry is safe.
 
 ## Project views
 
@@ -193,9 +199,9 @@ Put the data shape in the request, and bring in the real rows with MCP after the
 
 An app kit is a finished Taskade Genesis app that anyone can copy into a workspace, with its projects, agents and automations.
 
-- Find: read `https://www.taskade.com/apps`, which lists kits by category, and `https://www.taskade.com/apps/categories`. Each category has a page, for example `https://www.taskade.com/apps/dashboards`. Each card links to the kit page.
+- Find: when the server lists `search_kits`, describe the job in plain words or give part of a kit name. It returns at most 10 kits, each with its link and whether it is PRO or paid. Without the tool, read `https://www.taskade.com/apps`, which lists kits by category, and `https://www.taskade.com/apps/categories`. Each category has a page, for example `https://www.taskade.com/apps/dashboards`. Each card links to the kit page.
 - Read: the kit page shows what the kit holds (projects, agents, automations), the creator, the price and how many people cloned it. Its JSON-LD (`SoftwareApplication`) has the same facts.
-- Clone: the user clones in Taskade. Give the user the clone link of the kit, `https://www.taskade.com/app/{slug}-{id}?action=clone` (the "Clone app" button of the kit page), to open while signed in. A paid kit asks for a one-time purchase first.
+- Clone: when the server lists `clone_kit`, copy the kit with its link and the root workspace from `list_spaces`, after the user's yes. A PRO kit needs a paid plan on the workspace. A paid kit must be bought on its kit page first. Without the tool, the user clones in Taskade: give the user the clone link of the kit, `https://www.taskade.com/app/{slug}-{id}?action=clone` (the "Clone app" button of the kit page), to open while signed in. A paid kit asks for a one-time purchase first.
 - After the clone: `list_spaces`, then `inspect_space` to read the copy. Change its app with `write_file`.
 - Your own kits: `list_my_kits` lists the kits you published. After you change a kit, `publish_kit_version` saves a new version. People who add the kit from then on get it, and people who already added it keep their copy.
 
@@ -216,6 +222,8 @@ An app kit is a finished Taskade Genesis app that anyone can copy into a workspa
 - Never ask the user to paste a personal access token into the chat. The user puts the token in the client configuration. If the user pastes one anyway, do not repeat it. Tell the user to revoke it under "Personal access tokens" at `https://www.taskade.com/settings/api`, and to create a new one there.
 - `enable_share_link` makes a project open to anyone who has the link. Get the user's "yes" first.
 - `publish_kit_version` releases a version to new buyers, and it can email the buyers. Show the kit and the notes, and get a "yes" first.
+- `clone_kit` makes a new app, and the copy turns on each finished automation that starts on a schedule or on a Taskade event, so its AI steps can spend credits. Name the kit and the workspace, and get a "yes" first. Call it once for each copy. If the result says that the copy still runs, or a refusal says to check, call `list_spaces` before you try again.
+- `enable_public_agent_access` lets anyone with the link chat with the agent, and each chat spends the workspace's AI credits. Check the knowledge of the agent with the user, and get a "yes" first. The owner turns public access off in the Share menu of the agent.
 - Report what you checked, not what you meant to do.
 
 ## Links
