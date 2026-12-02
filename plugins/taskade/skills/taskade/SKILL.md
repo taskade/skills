@@ -149,7 +149,7 @@ The server lists every tool with its inputs. The resource `taskade://getting-sta
 - `update_agent` with `enableProjectTool: true` lets an agent read and write project data itself, so `prompt_agent` can give it work in projects.
 - If `run_flow` returns the status `unknown` or `running`, do not call it again for the same request. Read `get_flow_runs`.
 - `create_automation` makes a new automation Off, so it runs nothing. It builds the steps in one line, with no branch, loop, filter, wait or approval. `list_automation_pieces` gives the integrations, then the starts, steps and fields of one. Leave out the start for "When asked". `add_automation_step` adds one step at the end of an automation that is Off. It refuses an automation that is On: turn it off with `switch_automation`, add the step, then turn it on again.
-- A connected account, a secret field and a field that you leave out are set in Taskade, never through MCP. Never ask the user for a password, a key or a token. Show the user `toTurnOn`, `needsAccount` and the automation link of the result. Then turn it on with `switch_automation`.
+- A connected account and a secret field are set in Taskade, never through MCP. Never ask the user for a password, a key or a token. A field that you leave out stays empty. Show the user `toTurnOn`, `needsAccount` and the automation link of the result. Then turn it on with `switch_automation`.
 - When a tool refuses, read its text and its `next` hint, and follow `next`. Do not send the same call again unless the refusal says that a retry is safe.
 
 ## Project views
