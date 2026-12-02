@@ -23,7 +23,7 @@ Look at the tool list of the Taskade server first. Use a tool below only when th
 - If it lists `edit_automation`, read the steps and change the value of a step setting with it (step 3).
 - If it lists `switch_automation`, turn an automation on or off with it (step 4).
 - If it lists `add_automation_step`, add a step at the end of an automation that is Off with it (step 3, "Add a step at the end").
-- If it lists neither `edit_automation` nor `switch_automation`, write one request for Taskade EVE for each fix (step 5). The owner turns the automation on or off in Taskade.
+- If it lists none of these tools, write one request for Taskade EVE for each fix (step 5). The owner turns the automation on or off in Taskade.
 - If it lists only one, use it for its part, and step 5 for the rest.
 
 Tell the owner the path in one line, for example: "I can fix your automations here, with a preview and your yes before each change." Or: "I will write the fix for Taskade EVE, and you give it to Taskade EVE in your app."
@@ -93,9 +93,9 @@ Use this only when the server lists `add_automation_step`. It adds one step afte
 
 1. Find the step and its fields with `list_automation_pieces`: first with no `piece` for the integrations, then with the `piece` for its steps and fields.
 2. Show the owner the step and each field value in plain words, and get a yes.
-3. If the automation is On, the tool refuses it, and nothing changes. Turn it off with step 4, with its own preview and yes. Then add the step.
+3. If the automation is On, the tool refuses it, and nothing changes. Note that it was On. Turn it off with step 4, with its own preview and yes. A turn off deletes the link of a shared form for good, and the step 4 preview says so. If the server does not list `switch_automation`, the owner turns it off in Taskade. Then add the step.
 4. Call `add_automation_step` with the `spaceId`, the `flowId` and the step. Leave out a secret field. The owner sets a connected account and a secret field in Taskade, never in the chat.
-5. Show the owner `toTurnOn`, `needsAccount` and the automation link of the result. The owner finishes each named part in Taskade. Then turn the automation on with step 4.
+5. Show the owner `toTurnOn`, `needsAccount` and the automation link of the result. The owner finishes each named part in Taskade. If the automation was On before item 3, offer to turn it on again with step 4, with its own preview and yes. If it was Off, leave it Off unless the owner asks.
 6. Read back with `edit_automation` and `mode: "read"` when the server lists it, and check that the new step is the last step.
 
 The tool keeps no `undo` for a new step. The way back is to remove the step in Taskade, on the automation page. If the tool refuses, give the owner its text, and follow its `next` hint when it has one. Do not send the same call again unless the refusal says that a retry is safe.
