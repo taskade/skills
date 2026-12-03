@@ -123,7 +123,7 @@ flowchart LR
 
 - A skill is plain text. It gives the agent the steps, the tools and the checks for one job.
 - The hosted Taskade MCP server (`https://www.taskade.com/mcp`) gives the agent the tools. It reads and writes only the workspaces that your account can access.
-- Taskade EVE builds apps, fields and automations inside Taskade. The skills write the request for Taskade EVE, and you start the build.
+- Taskade EVE builds apps, fields and automations inside Taskade. The skills write the request for Taskade EVE. When the server lists `eve_build`, the skills send it, and you click Run in Taskade. Else you start the build.
 
 ## Requirements
 
@@ -133,7 +133,7 @@ flowchart LR
 
 ## What you do in Taskade
 
-Taskade EVE builds an app, creates an automation, and adds or removes its steps inside Taskade. The skills write the request for Taskade EVE, and you start it. You publish an app, choose who can use it, turn an automation On or Off (or let the skills do it with your yes), and connect a domain in Taskade.
+Taskade EVE builds an app inside Taskade, and makes the automation changes that the skills cannot make. The skills write the request for Taskade EVE. When the server lists `eve_build`, the skills send it, and you click Run in Taskade. Else you start it. When the server lists the tools, the skills also copy an app kit, create an automation Off and add a step at its end. You connect each account in Taskade. You publish an app, choose who can use it, turn an automation On or Off (or let the skills do it with your yes), and connect a domain in Taskade.
 
 ## Links
 
