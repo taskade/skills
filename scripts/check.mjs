@@ -24,7 +24,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { HOSTED_TOOLS, readSnapshot } from './hosted-tools.mjs';
+import { formatSnapshot, HOSTED_TOOLS, readSnapshot, toSnapshot } from './hosted-tools.mjs';
 
 export const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const PLUGIN = 'plugins/taskade';
@@ -91,7 +91,8 @@ const START_BLOCK_EXEMPT = new Set(['taskade', 'taskade-markdown']);
 
 // A skill cites a tool of the hosted server as a snake_case word in backticks, for example
 // `list_spaces`. These snake_case words in backticks are not tool names: the `str_replace`
-// command of `write_file`, and the codes of a refusal. Add a word here only when it is not a tool.
+// command of `write_file`, the codes of a refusal, and the states of a Taskade EVE build that
+// `eve_build` and `eve_build_status` return. Add a word here only when it is not a tool.
 const NOT_TOOL_NAMES = new Set([
   'field_not_editable',
   'plan_required',
@@ -99,6 +100,16 @@ const NOT_TOOL_NAMES = new Set([
   'switch_refused',
   'trigger_input_enabled',
   'updated_at_required',
+  'waiting_for_answer',
+  'waiting_for_page',
+]);
+// Old tool name -> new tool name. The hosted server keeps an old name as an alias after a
+// rename, so a skill can cite the old name while the snapshot holds the old name or the new
+// name. A new name passes only when the snapshot holds it. Add a pair here when the server
+// announces a rename, and remove it when no skill cites the old name.
+const RENAMED_TOOLS = new Map([
+  ['eve_build', 'build_app'],
+  ['eve_build_status', 'get_build_status'],
 ]);
 const TOOL_CITATION = /`([a-z][a-z0-9]*(?:_[a-z0-9]+)+)`/g;
 
@@ -319,7 +330,8 @@ function checkReferenceCopies(root) {
   });
 }
 
-// Each tool that a skill cites must be in hosted-tools.json.
+// Each tool that a skill cites must be in hosted-tools.json. An old name of RENAMED_TOOLS passes
+// when the snapshot holds its new name.
 function checkToolNames(root) {
   let snapshot;
   try {
@@ -334,7 +346,10 @@ function checkToolNames(root) {
       const text = readFileSync(join(root, PLUGIN, 'skills', entry.path), 'utf8');
       const names = new Set([...text.matchAll(TOOL_CITATION)].map((match) => match[1]));
       return [...names]
-        .filter((name) => !tools.has(name) && !NOT_TOOL_NAMES.has(name))
+        .filter(
+          (name) =>
+            !tools.has(name) && !tools.has(RENAMED_TOOLS.get(name)) && !NOT_TOOL_NAMES.has(name),
+        )
         .map(
           (name) =>
             `${PLUGIN}/skills/${entry.path}: \`${name}\` is not a tool in ${HOSTED_TOOLS}. Correct the name, or add it to NOT_TOOL_NAMES in scripts/check.mjs when it is not a tool.`,
@@ -842,6 +857,38 @@ const SELF_TEST = [
       writeFileSync(join(root, HOSTED_TOOLS), `${JSON.stringify(snapshot, null, 2)}\n`);
     },
     expect: 'sorted by name',
+  },
+  {
+    name: 'the state of a build in backticks passes',
+    change: (root) =>
+      edit(
+        root,
+        `${PLUGIN}/skills/taskade-report/SKILL.md`,
+        /$/,
+        '\nAt `waiting_for_answer` or `waiting_for_page`, wait.\n',
+      ),
+    expect: null,
+  },
+  {
+    name: 'an old tool name passes after the snapshot holds only the new name',
+    change: (root) => {
+      const snapshot = JSON.parse(readFileSync(join(root, HOSTED_TOOLS), 'utf8'));
+      const renamed = snapshot.tools.map((tool) =>
+        RENAMED_TOOLS.has(tool.name) ? { ...tool, name: RENAMED_TOOLS.get(tool.name) } : tool,
+      );
+      writeFileSync(
+        join(root, HOSTED_TOOLS),
+        formatSnapshot(toSnapshot({ ...snapshot, tools: renamed })),
+      );
+      edit(root, `${PLUGIN}/skills/taskade-report/SKILL.md`, /$/, '\nCall `eve_build`.\n');
+    },
+    expect: null,
+  },
+  {
+    name: 'a new tool name before the snapshot holds it',
+    change: (root) =>
+      edit(root, `${PLUGIN}/skills/taskade-report/SKILL.md`, /$/, '\nCall `build_app`.\n'),
+    expect: 'taskade-report/SKILL.md: `build_app` is not a tool in hosted-tools.json',
   },
   {
     name: 'a skill that the README does not list',

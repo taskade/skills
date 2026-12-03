@@ -52,7 +52,7 @@ Run `node scripts/check.mjs --base origin/main` before you open a pull request. 
 - The plugin version is the same in each manifest, and each marketplace file points at `./plugins/taskade`.
 - A request link uses only `https://www.taskade.com/create?prompt=`.
 - The README lists each skill.
-- Each snake_case word in backticks in a skill, such as `list_spaces`, is a tool in `hosted-tools.json`, or a word in `NOT_TOOL_NAMES` of `scripts/check.mjs`. The check prints the file and the unknown name.
+- Each snake_case word in backticks in a skill, such as `list_spaces`, is a tool in `hosted-tools.json`, an old name in `RENAMED_TOOLS` of `scripts/check.mjs` whose new name is in the snapshot, or a word in `NOT_TOOL_NAMES` of `scripts/check.mjs`. The check prints the file and the unknown name.
 - On a pull request: a change in `plugins/taskade/` comes with a new plugin version.
 - The rules of `scripts/check-triggers.mjs` (see "Trigger tests" below).
 
@@ -78,8 +78,9 @@ The script cannot judge which skill a client picks. When you change a descriptio
 `hosted-tools.json` is a snapshot of the tool list of the hosted server `https://www.taskade.com/mcp`. It holds each tool name, and the title and the read or write mark when they are known. The check uses the snapshot and no network.
 
 - `node scripts/hosted-tools.mjs sync` fetches the public tool list file `https://www.taskade.com/.well-known/mcp/tools.json` and writes the snapshot. When the file does not answer 200 with the expected shape, the script changes nothing.
-- Until that file is available, edit the snapshot by hand: keep the tools sorted by name, and set `count` to the number of tools. Then run `node scripts/check.mjs`.
-- When a tool of the hosted server gets a new name, update the snapshot first. Then the check names each skill that cites the old name.
+- Until that file is available, edit the snapshot by hand: keep the tools sorted by name, and set `count` to the number of tools. Then run `node scripts/check.mjs`. CI does not run the sync, so the state of that file does not fail a check.
+- When the hosted server renames a tool and keeps the old name as an alias, add the pair to `RENAMED_TOOLS` in `scripts/check.mjs`. A skill can then cite the old name before and after the snapshot changes, and the new name after the snapshot holds it. Remove the pair when no skill cites the old name.
+- When the hosted server removes a tool name with no alias, update the snapshot. Then the check names each skill that cites the old name.
 
 `node scripts/hosted-tools.mjs --self-test` gives the reader a bad list for each case. `sync-mcp.sh` does not copy the snapshot or the script, because taskade/mcp keeps its own snapshot.
 
