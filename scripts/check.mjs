@@ -42,6 +42,10 @@ const MARKETPLACE_FILES = [
   '.agents/plugins/marketplace.json',
 ];
 
+// The behavior cases, and the parts that each case holds (see checkBehaviorCases).
+const BEHAVIOR_FILE = 'tests/BEHAVIOR.md';
+const BEHAVIOR_PARTS = ['**Request.**', '**Correct run.**', '**Wrong run.**'];
+
 // A plugin directory accepts only these file types in a plugin folder, and a file named LICENSE.
 const ALLOWED_EXTENSIONS = new Set([
   '.md',
@@ -347,6 +351,8 @@ function publicTextFiles(root) {
     'AGENTS.md',
     'SECURITY.md',
     'CODE_OF_CONDUCT.md',
+    'CHANGELOG.md',
+    BEHAVIOR_FILE,
     '.github/pull_request_template.md',
     '.github/ISSUE_TEMPLATE/skill-problem.yml',
     '.github/ISSUE_TEMPLATE/new-skill.yml',
@@ -377,6 +383,51 @@ function checkReadme(root) {
     .map((name) => `README.md: the skill table has no row for ${name}`);
 }
 
+// A person judges the behavior cases. The check reads only their format: a "## " heading that
+// starts with "taskade" names a skill that exists, and each "### " case is under such a heading
+// and holds each part of BEHAVIOR_PARTS.
+function checkBehaviorCases(root) {
+  const file = join(root, BEHAVIOR_FILE);
+  if (!existsSync(file)) {
+    return [];
+  }
+  if (!lstatSync(file).isFile()) {
+    return [`${BEHAVIOR_FILE}: is not a file`];
+  }
+  const names = skillNames(root);
+  const problems = [];
+  let skill = null;
+  let current = null;
+  const cases = [];
+  for (const line of withoutFences(readFileSync(file, 'utf8').replace(/\r\n/g, '\n')).split('\n')) {
+    const section = /^## (.+?)[ \t]*$/.exec(line);
+    const heading = /^### (.+?)[ \t]*$/.exec(line);
+    if (section != null) {
+      skill = section[1].startsWith('taskade') ? section[1] : null;
+      if (skill != null && !names.includes(skill)) {
+        problems.push(`${BEHAVIOR_FILE}: "## ${skill}" is not a skill in ${PLUGIN}/skills`);
+      }
+      current = null;
+    } else if (heading != null) {
+      current = { title: heading[1], skill, lines: [] };
+      cases.push(current);
+    } else if (current != null) {
+      current.lines.push(line);
+    }
+  }
+  for (const item of cases) {
+    if (item.skill == null) {
+      problems.push(`${BEHAVIOR_FILE}: the case "${item.title}" is not under the heading of a skill`);
+    }
+    for (const part of BEHAVIOR_PARTS) {
+      if (!item.lines.some((line) => line.startsWith(part))) {
+        problems.push(`${BEHAVIOR_FILE}: the case "${item.title}" has no ${part} line`);
+      }
+    }
+  }
+  return problems;
+}
+
 function checkAll(root) {
   return [
     ...checkPluginFiles(root),
@@ -385,6 +436,7 @@ function checkAll(root) {
     ...checkManifests(root),
     ...checkText(root),
     ...checkReadme(root),
+    ...checkBehaviorCases(root),
   ];
 }
 
@@ -788,6 +840,22 @@ const SELF_TEST = [
     },
     expect: 'no row for new-skill',
   },
+  {
+    name: 'a behavior case under a skill that does not exist',
+    change: (root) =>
+      edit(root, BEHAVIOR_FILE, /^## taskade-build-app$/m, '## taskade-build-apps'),
+    expect: '"## taskade-build-apps" is not a skill',
+  },
+  {
+    name: 'a behavior case with no wrong run',
+    change: (root) => edit(root, BEHAVIOR_FILE, '**Wrong run.**', 'Wrong run.'),
+    expect: 'has no **Wrong run.** line',
+  },
+  {
+    name: 'a behavior case outside a skill section',
+    change: (root) => edit(root, BEHAVIOR_FILE, /^## Method$/m, '## Method\n\n### A loose case'),
+    expect: 'the case "A loose case" is not under the heading of a skill',
+  },
 ];
 
 function edit(root, file, pattern, replacement) {
@@ -806,6 +874,7 @@ function selfTest() {
     try {
       for (const item of [
         'plugins',
+        'tests',
         '.claude-plugin',
         '.cursor-plugin',
         '.agents',

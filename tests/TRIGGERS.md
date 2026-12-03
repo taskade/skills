@@ -21,6 +21,7 @@ A collision is a pair of descriptions whose content words overlap at 0.14 or abo
 | After the changes of version 0.6.3 | 202 | 202 | 0 |
 | After the changes of version 0.7.0 | 231 | 231 | 0 |
 | After the changes of version 0.7.1 | 232 | 232 | 0 |
+| After the changes of version 0.7.3 | 242 | 242 | 0 |
 
 No prompt that passed before fails after the changes.
 
@@ -423,3 +424,50 @@ The new prompt of version 0.7.1, with its pick:
 | Owner | Prompt | Kind | Expected | Pick |
 |---|---|---|---|---|
 | taskade-fix-flows | add a step at the end of my new lead automation that posts to slack | must | taskade-fix-flows | taskade-fix-flows |
+
+## Version 0.7.3
+
+Version 0.7.3 changes 1 description:
+
+- taskade-build-app: the skill sends the request to Taskade EVE from the chat, or gives a link that fills it in. Before, the description named only the link, and the body already sent the request with `eve_build` when the server lists it. The description also takes a prototype, a mockup, a design file, a demo or a spreadsheet that runs a process, when the user wants a live app that people can use. It names taskade-spreadsheet-to-app for an import of rows, and taskade-publish-app for an app that exists.
+
+Before:
+
+> Plan a new Taskade Genesis app from a business goal, write a build request for Taskade EVE that makes the app safe and useful at its first publish, give a link that fills in the request, then check the finished build against the plan. Use when the user says "build me an app", "I need a client portal", "a CRM", "a booking system", "a dashboard", "turn my process into an app", "plan a Taskade app", or describes a business process to run in Taskade. Next jobs are taskade-spreadsheet-to-app to bring in the real rows, taskade-check-app and taskade-secure-app after the build, taskade-publish-app for the first publish.
+
+After:
+
+> Plan a new Taskade Genesis app from a business goal, write a build request for Taskade EVE that makes the app safe and useful at its first publish, send the request to Taskade EVE from the chat or give a link that fills it in, then check the finished build against the plan. Use when the user says "build me an app", "I need a client portal", "a CRM", "a booking system", "a dashboard", "turn my process into an app", "plan a Taskade app", or describes a business process to run in Taskade. Also use when the user has a prototype, a mockup, a design file, a demo or a spreadsheet that runs a process, and wants a live app that people can use ("make this real", "turn my prototype into a real app"). To import the rows of a file, use taskade-spreadsheet-to-app. To publish an app that exists, use taskade-publish-app. Next jobs are taskade-spreadsheet-to-app to bring in the real rows, taskade-check-app and taskade-secure-app after the build, taskade-publish-app for the first publish.
+
+Each of the 232 prompts of version 0.7.1 was judged again against the 14 descriptions of version 0.7.3. Each keeps its pick. The overlap of taskade-build-app and taskade-spreadsheet-to-app goes from 0.08 to 0.12, below the limit. The check finds the same 5 collisions as on version 0.7.0. These prompts are near the change and were judged with care:
+
+| Prompt | Expected | Pick | Reason |
+|---|---|---|---|
+| turn this xlsx into something my team can use | taskade-spreadsheet-to-app | taskade-spreadsheet-to-app | The user gives a file of rows and asks for no app with pages. taskade-build-app says "To import the rows of a file, use taskade-spreadsheet-to-app". |
+| i have a sheet of volunteers with names and phone numbers, make it a taskade table | taskade-spreadsheet-to-app | taskade-spreadsheet-to-app | The user asks for a table, not a live app. |
+| put my product catalog excel into the inventory app | taskade-spreadsheet-to-app | taskade-spreadsheet-to-app | The app exists. The user asks for an import of rows. |
+| make the new version live | taskade-publish-app | taskade-publish-app | The app exists. taskade-build-app says "To publish an app that exists, use taskade-publish-app". |
+| push the fix live, safely | taskade-publish-app | taskade-publish-app | Same reason. |
+| build me a CRM app with a pipeline page and follow up automations | taskade-build-app | taskade-build-app | No change. |
+
+The new prompts of version 0.7.3, with their picks:
+
+| Owner | Prompt | Kind | Expected | Pick |
+|---|---|---|---|---|
+| taskade-build-app | i have a clickable prototype of our booking flow, make this real | must | taskade-build-app | taskade-build-app |
+| taskade-build-app | here is a figma mockup of a client portal, turn it into a live app people can use | must | taskade-build-app | taskade-build-app |
+| taskade-build-app | we run our whole hiring process in a google sheet, make it a real app | must | taskade-build-app | taskade-build-app |
+| taskade-build-app | i showed investors a demo of my inventory app, now i need the real thing my staff can log into | must | taskade-build-app | taskade-build-app |
+| taskade-build-app | turn my prototype into a working app my clients can use | must | taskade-build-app | taskade-build-app |
+| taskade-build-app | this wireframe is our new intake form and dashboard, build it for real | must | taskade-build-app | taskade-build-app |
+| taskade-build-app | my app is done, make it live | near miss | taskade-publish-app | taskade-publish-app |
+| taskade-build-app | import the rows of this spreadsheet into my hiring app | near miss | taskade-spreadsheet-to-app | taskade-spreadsheet-to-app |
+| taskade-build-app | the first screen of my app looks like a cheap mockup, make it look pro | near miss | taskade-fix-first-screen | taskade-fix-first-screen |
+| taskade-build-app | make a clickable prototype of a booking flow in figma | near miss | none | none |
+
+A second judge, an agent that read only the 14 names and descriptions and saw no expected skill, picked a skill for each of the 235 different prompts once. It agreed on 233. It picked another skill for 2 prompts. This version does not change the descriptions that these prompts touch, so the record keeps their picks and names the risk:
+
+| Prompt | Expected | Second pick | Risk |
+|---|---|---|---|
+| the form on my app stopped sending me the email | taskade-fix-app | taskade-fix-flows | The record of version 0.7.0 names this risk. taskade-fix-flows quotes "the email never arrived". |
+| embed my support agent on my website | taskade-build-agent | taskade | The body of taskade-build-agent puts an agent on a public link and gives the code for a website, but its description does not name the embed. A later version can add it. |

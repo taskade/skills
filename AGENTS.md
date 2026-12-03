@@ -27,4 +27,5 @@ npx skills add taskade/skills                                                   
 - The plugin folder holds only Markdown, JSON, YAML, text and image files.
 - Run `node scripts/check.mjs --base origin/main` before you open a pull request. It also runs `scripts/check-triggers.mjs`.
 - When you change a `description`, judge each prompt in `tests/triggers.json` again, and update `tests/TRIGGERS.md`. A prompt that passed before must still pass.
-- A change in `plugins/taskade/` needs a new plugin version: `./scripts/bump.sh patch`, or `./scripts/bump.sh minor` for a new skill.
+- A change in `plugins/taskade/` needs a new plugin version: `./scripts/bump.sh patch`, or `./scripts/bump.sh minor` for a new skill. Add the entry for the new version to `CHANGELOG.md` in the same pull request.
+- When you change a step that a case in `tests/BEHAVIOR.md` covers, change the case in the same pull request.
