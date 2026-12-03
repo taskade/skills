@@ -25,7 +25,10 @@ export function toSnapshot(data) {
   if (data == null || typeof data !== 'object' || !Array.isArray(data.tools)) {
     throw new Error('The tool list has no "tools" array.');
   }
-  if (data.server !== undefined && data.server !== SERVER) {
+  if (data.server === undefined) {
+    throw new Error(`The tool list has no "server". It must be ${SERVER}.`);
+  }
+  if (data.server !== SERVER) {
     throw new Error(`The tool list names the server ${data.server}, not ${SERVER}.`);
   }
   const tools = data.tools.map((tool, index) => {
@@ -103,26 +106,39 @@ async function sync() {
 
 // Each case gives the reader a bad list and names the text of the error.
 const SELF_TEST = [
-  { name: 'no tools array', data: { name: 'x' }, expect: 'no "tools" array' },
-  { name: 'an empty list', data: { tools: [] }, expect: 'has no tools' },
-  { name: 'a tool with no name', data: { tools: [{ title: 'x' }] }, expect: 'has no "name"' },
-  { name: 'a name in camel case', data: { tools: [{ name: 'listTasks' }] }, expect: 'lower case' },
+  { name: 'no tools array', data: { server: SERVER, name: 'x' }, expect: 'no "tools" array' },
+  { name: 'an empty list', data: { server: SERVER, tools: [] }, expect: 'has no tools' },
+  {
+    name: 'a tool with no name',
+    data: { server: SERVER, tools: [{ title: 'x' }] },
+    expect: 'has no "name"',
+  },
+  {
+    name: 'a name in camel case',
+    data: { server: SERVER, tools: [{ name: 'listTasks' }] },
+    expect: 'lower case',
+  },
   {
     name: 'a flag that is text',
-    data: { tools: [{ name: 'a', readOnly: 'yes' }] },
+    data: { server: SERVER, tools: [{ name: 'a', readOnly: 'yes' }] },
     expect: 'not true or false',
   },
   {
     name: 'a name two times',
-    data: { tools: [{ name: 'a' }, { name: 'a' }] },
+    data: { server: SERVER, tools: [{ name: 'a' }, { name: 'a' }] },
     expect: 'two times',
   },
-  { name: 'a wrong count', data: { count: 3, tools: [{ name: 'a' }] }, expect: 'holds 1 tools' },
+  {
+    name: 'a wrong count',
+    data: { server: SERVER, count: 3, tools: [{ name: 'a' }] },
+    expect: 'holds 1 tools',
+  },
   {
     name: 'another server',
     data: { server: 'https://example.com/mcp', tools: [{ name: 'a' }] },
     expect: 'names the server',
   },
+  { name: 'no server', data: { tools: [{ name: 'a' }] }, expect: 'has no "server"' },
 ];
 
 function selfTest() {
@@ -136,6 +152,7 @@ function selfTest() {
   });
   // A good list comes back sorted by name, with only the known fields.
   const good = toSnapshot({
+    server: SERVER,
     tools: [
       { name: 'list_tasks', title: 'List tasks', readOnly: true, inputSchema: {} },
       { name: 'delete_task' },
