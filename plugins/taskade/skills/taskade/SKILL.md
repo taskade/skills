@@ -193,7 +193,7 @@ For a new app, the taskade-build-app skill adds the first publish contract to th
 
 Leave these out of a request: passwords, API keys and tokens (the user connects each account when Taskade EVE asks), and file names, packages and frameworks.
 
-When the server lists `build_app`, send the request with it:
+When the server lists `build_app`, or `eve_build` on an older server, send the request with the tool that it lists. The steps use the new names. On an older server, call `eve_build` for `build_app` and `eve_build_status` for `get_build`:
 
 - Taskade EVE spends AI credits once the user clicks Run. Say so, and get the user's "yes" first.
 - A new app: call `build_app` with the request as `message` and a root workspace from `list_spaces` as `workspaceId`. A change to an app: pass the app from `list_spaces` as `appId`. To continue an EVE chat, pass the `chatId` from `get_build`.
