@@ -324,7 +324,7 @@ After `create_project`, set the date with `set_task_date` and the person with `a
 
 Before you call `create_project`:
 
-1. The first line is `# Title`, and no other line starts with `# `.
+1. The first line is the title, as `# Title` or as a setext title, and no other line starts with `# `.
 2. Each section that holds rows is a `##` heading.
 3. Each row is a list item.
 4. A sub-item has 2 spaces under `-` and 3 spaces under `1.`.
