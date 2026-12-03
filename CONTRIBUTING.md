@@ -53,7 +53,7 @@ Run `node scripts/check.mjs --base origin/main` before you open a pull request. 
 - The README lists each skill.
 - On a pull request: a change in `plugins/taskade/` comes with a new plugin version.
 - The rules of `scripts/check-triggers.mjs` (see "Trigger tests" below).
-- Each case in `tests/BEHAVIOR.md` is under the heading of a skill that exists, and has a request, a correct run and a wrong run (see "Behavior cases" below).
+- `tests/BEHAVIOR.md` exists, and each case in it is under the heading of a skill that exists, with a request, a correct run and a wrong run (see "Behavior cases" below).
 
 `node scripts/check.mjs --self-test` breaks a copy of the repository in one way for each case. Then it makes sure that the check fails. It does not have a case for each rule yet. Add a case there when you add or change a rule.
 

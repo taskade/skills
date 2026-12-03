@@ -388,11 +388,8 @@ function checkReadme(root) {
 // and holds each part of BEHAVIOR_PARTS.
 function checkBehaviorCases(root) {
   const file = join(root, BEHAVIOR_FILE);
-  if (!existsSync(file)) {
-    return [];
-  }
-  if (!lstatSync(file).isFile()) {
-    return [`${BEHAVIOR_FILE}: is not a file`];
+  if (!existsSync(file) || !lstatSync(file).isFile()) {
+    return [`${BEHAVIOR_FILE}: file is missing`];
   }
   const names = skillNames(root);
   const problems = [];
@@ -839,6 +836,11 @@ const SELF_TEST = [
       edit(root, `${PLUGIN}/skills/new-skill/SKILL.md`, /^name: taskade-report$/m, 'name: new-skill');
     },
     expect: 'no row for new-skill',
+  },
+  {
+    name: 'no behavior case file',
+    change: (root) => rmSync(join(root, BEHAVIOR_FILE)),
+    expect: `${BEHAVIOR_FILE}: file is missing`,
   },
   {
     name: 'a behavior case under a skill that does not exist',
