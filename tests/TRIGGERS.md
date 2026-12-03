@@ -471,3 +471,7 @@ A second judge, an agent that read only the 14 names and descriptions and saw no
 |---|---|---|---|
 | the form on my app stopped sending me the email | taskade-fix-app | taskade-fix-flows | The record of version 0.7.0 names this risk. taskade-fix-flows quotes "the email never arrived". |
 | embed my support agent on my website | taskade-build-agent | taskade | The body of taskade-build-agent puts an agent on a public link and gives the code for a website, but its description does not name the embed. A later version can add it. |
+
+## Version 0.7.4
+
+Version 0.7.4 changes no `name` and no `description`. It changes only the bodies of skills. The picks of version 0.7.3 hold, and no prompt needs a new judgment.

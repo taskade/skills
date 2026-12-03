@@ -2,6 +2,16 @@
 
 Each version of the plugin `taskade`, newest first. The version is the version in each manifest. The tag of a version is `taskade--v<version>`, on the merge commit of `main` that set it. An entry names each pull request that merged after the tag of the version before it, up to its own tag. Pull request numbers are in this repository.
 
+## 0.7.4
+
+Pull request #11.
+
+- The build tools have new names on a newer server: `build_app` and `get_build`. The skills use the name that the server lists, and an older server keeps `eve_build` and `eve_build_status`. The front door and taskade-build-app say this once, and use the new names after it.
+- The front door states the verb rule. A `create_`, `update_` or `set_` tool writes exactly what the agent sends and calls no AI model. A `build_` tool asks Taskade EVE to make the result, spends AI credits and runs after the user clicks Run.
+- `clone_kit`, `publish_kit_version` and `delete_agent` show a preview first on a newer server, and act on a second call with `confirm: true` after the user's yes. The front door, taskade-clone-kit, taskade-publish-app and taskade-build-agent give the step, and stay true for an older server that acts on the first call.
+- taskade-clone-kit sends the kit link that the user gave. A newer server also takes the gallery link `https://www.taskade.com/apps/all/{slug}-{id}`. If the server refuses a link, the skill sends the id at the end of the link.
+- `hosted-tools.json` holds `build_app` and `get_build`. The check still accepts the old names through `RENAMED_TOOLS`. `tests/BEHAVIOR.md` follows the new names and the preview step.
+
 ## 0.7.3
 
 Pull request #10.

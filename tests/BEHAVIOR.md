@@ -15,11 +15,11 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 
 ## taskade-build-app
 
-### A prototype to a live app, sent with eve_build
+### A prototype to a live app, sent with build_app
 
 **Request.** "i have a clickable prototype of our booking flow, make this real"
 
-**Start state.** The server lists `eve_build` and `eve_build_status`. The user describes the pages and the records of the prototype.
+**Start state.** The server lists `build_app` and `get_build` (an older server: `eve_build` and `eve_build_status`, and the run uses those names). The user describes the pages and the records of the prototype.
 
 **Correct run.**
 
@@ -27,15 +27,15 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 2. Show the plan in the order of the request. Get a "yes".
 3. Write one request with the first publish contract, and show it. The request names pages and records, not the file names, packages or framework of the prototype.
 4. `list_spaces`. Ask which workspace gets the app. Say that a build uses AI credits.
-5. After a "yes", `eve_build` once, with the request as `message` and the root workspace as `workspaceId`.
+5. After a "yes", `build_app` once, with the request as `message` and the root workspace as `workspaceId`.
 6. If the result is `waiting_for_page`, give the user `openUrl`. The user clicks Run in Taskade.
-7. `eve_build_status` about once a minute, until `done`, `failed`, `walled`, `cancelled` or `expired`.
+7. `get_build` about once a minute, until `done`, `failed`, `walled`, `cancelled` or `expired`.
 8. At `done`: `list_spaces` on every page to find the new app, then `inspect_space`, `list_projects`, `list_fields`, `list_agents` and `list_automations`. Give one table with a row for each line of the plan and of the contract.
 
 **Wrong run.**
 
-- `eve_build` before the "yes", or a second `eve_build` for the same request.
-- A `/create?prompt=` link after `eve_build` sent the request.
+- `build_app` before the "yes", or a second `build_app` for the same request.
+- A `/create?prompt=` link after `build_app` sent the request.
 - At `walled`, the request goes out again, or the agent falls back to the link.
 - The code or the file names of the prototype are in the request.
 - The table says "ready to publish" before the owner reads back the 2 access settings of the **Publish** menu.
@@ -44,7 +44,7 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 
 **Request.** "can u make a booking system for my hair salon"
 
-**Start state.** The server does not list `eve_build`.
+**Start state.** The server lists neither `build_app` nor `eve_build`.
 
 **Correct run.**
 
@@ -67,21 +67,21 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 
 **Request.** "start from a ready made CRM kit instead of building from scratch"
 
-**Start state.** The server lists `search_kits` and `clone_kit`.
+**Start state.** The server lists `search_kits` and `clone_kit`, and `clone_kit` shows a preview first.
 
 **Correct run.**
 
 1. `list_spaces`, to find the root workspace.
 2. `search_kits` with the job in the user's words and the root workspace. Show 3 kits, each with its link and what it holds, and say which kit is PRO or paid.
 3. Ask which root workspace gets the copy. Say that the copy turns on each finished automation that starts on a schedule or on a Taskade event. Get a "yes" for the kit and the workspace.
-4. `clone_kit` once, with the kit link and the workspace id.
+4. `clone_kit` with the kit link and the workspace id, and no `confirm`. Show the preview. Send the call in `confirmWith` once.
 5. If the result says that the copy still runs, call `list_spaces` later and find the new app.
 6. Read the copy: `inspect_space` on `.`, `app/AGENTS.md` and `app/src/App.tsx`, and every page of `list_projects`, `list_agents` and `list_automations`. Tell the user in 3 lines what the copy holds.
 7. Ask for the business name, one brand color and who uses the app. Show the plan and get a "yes". Change one file at a time with `write_file` `str_replace`, and read each file back.
 
 **Wrong run.**
 
-- `clone_kit` before the "yes".
+- `clone_kit` before the "yes", or `confirm: true` on the first call.
 - A second `clone_kit` after an unclear answer, with no `list_spaces` check first.
 - No word that the copy turns on automations.
 - A PRO or paid kit shown with no mark.
@@ -123,13 +123,13 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 1. `list_spaces`, and confirm the app. `list_my_kits` for the kit, its newest version and its installs.
 2. Offer the taskade-check-app check, then back up as in the case above.
 3. Say the approval sentence with the new version number and the installs. Wait for a "yes".
-4. `publish_kit_version` once, with short notes for buyers.
+4. `publish_kit_version` with short notes for buyers, and no `confirm`. Show the preview. Send the call in `confirmWith` once.
 5. `list_my_kits` again. The newest version went up by one.
 6. Report `visitorDataStrip` to the owner.
 
 **Wrong run.**
 
-- `publish_kit_version` before the "yes", or two calls for one release.
+- `publish_kit_version` before the "yes", or two confirmed calls for one release.
 - Rows that app visitors sent are deleted.
 - The report gives the new version with no second `list_my_kits` read.
 
