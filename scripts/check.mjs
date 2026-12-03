@@ -109,7 +109,7 @@ const NOT_TOOL_NAMES = new Set([
 // announces a rename, and remove it when no skill cites the old name.
 const RENAMED_TOOLS = new Map([
   ['eve_build', 'build_app'],
-  ['eve_build_status', 'get_build_status'],
+  ['eve_build_status', 'get_build'],
 ]);
 const TOOL_CITATION = /`([a-z][a-z0-9]*(?:_[a-z0-9]+)+)`/g;
 
