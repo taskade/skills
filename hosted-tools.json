@@ -27,6 +27,10 @@
       "readOnly": false
     },
     {
+      "name": "build_app",
+      "readOnly": false
+    },
+    {
       "name": "clone_kit",
       "readOnly": false
     },
@@ -95,15 +99,11 @@
       "readOnly": false
     },
     {
-      "name": "eve_build",
-      "readOnly": false
-    },
-    {
-      "name": "eve_build_status",
+      "name": "get_agent",
       "readOnly": true
     },
     {
-      "name": "get_agent",
+      "name": "get_build",
       "readOnly": true
     },
     {
