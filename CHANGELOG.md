@@ -4,7 +4,7 @@ Each version of the plugin `taskade`, newest first. The version is the version i
 
 ## 0.7.4
 
-Pull request #PR.
+Pull request #11.
 
 - The build tools have new names on a newer server: `build_app` and `get_build`. The skills use the name that the server lists, and an older server keeps `eve_build` and `eve_build_status`. The front door and taskade-build-app say this once, and use the new names after it.
 - The front door states the verb rule. A `create_`, `update_` or `set_` tool writes exactly what the agent sends and calls no AI model. A `build_` tool asks Taskade EVE to make the result, spends AI credits and runs after the user clicks Run.
