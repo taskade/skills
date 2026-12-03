@@ -1,0 +1,60 @@
+# Changelog
+
+Each version of the plugin `taskade`, newest first. The version is the version in each manifest. The tag of a version is `taskade--v<version>`, on the merge commit of `main` that set it. An entry names each pull request that merged after the tag of the version before it, up to its own tag. Pull request numbers are in this repository.
+
+## 0.7.3
+
+Pull request #10.
+
+- taskade-build-app takes a prototype, a mockup, a design file, a demo or a spreadsheet that runs a process, when the user wants a live app that people can use. Its description now says that the skill sends the request to Taskade EVE from the chat, or gives a link that fills it in.
+- taskade-markdown has a new reference, `references/formats.md`. It gives a WRONG and a CORRECT example for each rule of the Markdown that `create_project` reads, and a checklist.
+- `tests/BEHAVIOR.md` holds a first set of behavior cases for taskade-build-app, taskade-clone-kit, taskade-publish-app, taskade-build-agent and taskade-fix-flows. `scripts/check.mjs` checks the format of each case.
+- `tests/triggers.json` has the prompts for the new triggers of taskade-build-app.
+- This file is new. `CONTRIBUTING.md` says when to add an entry, and how to tag a version.
+
+## 0.7.2
+
+Pull request #8.
+
+- The front door and taskade-build-app send the build request with `eve_build` when the server lists it, and follow the build with `eve_build_status`. The link stays as the fallback. taskade-build-app handles each state of the build.
+- The front door points to `learn_taskade` for guides and recipes.
+- After a refusal for a plan or a limit, the skills do not retry. They tell the user and offer the actions of the paywall. The "Before you start" block changes in `scripts/check.mjs` and in each job skill.
+
+## 0.7.1
+
+Pull request #7.
+
+- The front door sends a kit search and a kit copy to `search_kits` and `clone_kit`, a new automation to `create_automation` and `add_automation_step`, and a public agent link to `enable_public_agent_access`, each when the server lists the tool. Without the tool, the old path stays.
+- A refused call carries a `next` hint. The front door follows it and does not send the same call again.
+- taskade-clone-kit copies a kit with `clone_kit`, and says that the copy turns on its finished automations.
+- taskade-fix-flows adds a step at the end of an automation that is Off.
+- taskade-build-agent puts an agent on a public link with `enable_public_agent_access`.
+
+## 0.7.0
+
+Pull request #4.
+
+- New job skill taskade-fix-flows. It reads automations and their runs, changes a step setting or turns an automation on or off with a preview and a yes, and gives the way back.
+- taskade-secure-app reads who can use each list of an app, and sets the sign-up of the app with a preview and a yes, when the server lists `app_access` and `app_users`.
+- Each job skill that calls a Taskade tool holds one "Before you start" block.
+- `scripts/check.mjs` keeps the block equal in each job skill, keeps references and links in the folder of the skill, and keeps copies of one reference file equal.
+
+## 0.6.3
+
+Pull request #3.
+
+- New trigger test set `tests/triggers.json`, with the record `tests/TRIGGERS.md`, and the check `scripts/check-triggers.mjs`.
+- Three descriptions are narrower. taskade-clone-kit sends a project template to the front door. taskade-build-agent sends a question for an agent to the front door. taskade-markdown sends an export of a project to the front door.
+
+## 0.6.2
+
+Pull requests #1 and #2.
+
+- The README puts the one-line setup first and groups the skills in one table.
+- The front door asks for a yes before a change that gives an agent write access to projects, and before `update_agent` replaces the instructions of an agent.
+- The front door keeps personal access tokens out of the chat, and names where to revoke one.
+- The sentence about the Pro badge says that the badge shows on Free only.
+
+## 0.6.1
+
+The first version in this repository. It holds the front door taskade and the skills taskade-build-agent, taskade-build-app, taskade-check-app, taskade-clone-kit, taskade-fix-app, taskade-fix-first-screen, taskade-markdown, taskade-publish-app, taskade-repo-to-project, taskade-report, taskade-secure-app and taskade-spreadsheet-to-app.

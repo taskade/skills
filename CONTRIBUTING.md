@@ -55,8 +55,17 @@ Run `node scripts/check.mjs --base origin/main` before you open a pull request. 
 - Each snake_case word in backticks in a skill, such as `list_spaces`, is a tool in `hosted-tools.json`, an old name in `RENAMED_TOOLS` of `scripts/check.mjs` whose new name is in the snapshot, or a word in `NOT_TOOL_NAMES` of `scripts/check.mjs`. The check prints the file and the unknown name.
 - On a pull request: a change in `plugins/taskade/` comes with a new plugin version.
 - The rules of `scripts/check-triggers.mjs` (see "Trigger tests" below).
+- `tests/BEHAVIOR.md` exists, and each case in it is under the heading of a skill that exists, with a request, a correct run and a wrong run (see "Behavior cases" below).
 
 `node scripts/check.mjs --self-test` breaks a copy of the repository in one way for each case. Then it makes sure that the check fails. It does not have a case for each rule yet. Add a case there when you add or change a rule.
+
+## Behavior cases
+
+`tests/BEHAVIOR.md` holds behavior cases. Each case gives a user request, the tool calls that a correct run makes in order, and the signs of a wrong run. A person or an agent runs the request in a client with the plugin and a test workspace, and judges the run by hand. The file gives the method and records each result.
+
+- When you change a step of a skill that a case covers, change the case in the same pull request.
+- When you add a job skill, add one case for it.
+- `node scripts/check.mjs` checks the format of each case. It cannot judge a run, and CI runs no case.
 
 ## Trigger tests
 
@@ -89,9 +98,19 @@ The script cannot judge which skill a client picks. When you change a descriptio
 A change to a file in `plugins/taskade/` needs a new plugin version. The version is the same in each manifest.
 
 1. Run `./scripts/bump.sh patch` for a correction, or `./scripts/bump.sh minor` for a new skill.
-2. Merge the pull request.
-3. Tag the merge commit: `git tag -a taskade--v<version> -m "taskade <version>"`, then push the tag.
-4. The workflow "Sync to taskade/mcp" (`.github/workflows/sync-mcp.yml`) runs `scripts/sync-mcp.sh` for the tag and opens a pull request in [taskade/mcp](https://github.com/taskade/mcp). Read the diff of that pull request and merge it. The workflow closes each open sync pull request of an older version, and it opens none while a sync pull request of a newer version is open. A pull request from a fork never counts as a sync.
+2. In the same pull request, add an entry for the new version at the top of `CHANGELOG.md`. Say what changed for a user of the skills, and name the pull request.
+3. Merge the pull request.
+4. Tag the merge commit with an annotated tag, and push the tag:
+
+   ```sh
+   git fetch origin main
+   git tag -a taskade--v<version> -m "taskade <version>" <merge commit>
+   git push origin taskade--v<version>
+   ```
+
+5. The workflow "Sync to taskade/mcp" (`.github/workflows/sync-mcp.yml`) runs `scripts/sync-mcp.sh` for the tag and opens a pull request in [taskade/mcp](https://github.com/taskade/mcp). Read the diff of that pull request and merge it. The workflow closes each open sync pull request of an older version, and it opens none while a sync pull request of a newer version is open. A pull request from a fork never counts as a sync.
+
+The sync also starts for a lightweight tag. The tags `taskade--v0.7.1` and `taskade--v0.7.2` are lightweight tags. A tag that a sync used stays as it is, so do not replace them. Use `git tag -a` for each new tag, because an annotated tag records who tagged the commit and when.
 
 ## The copy in taskade/mcp
 

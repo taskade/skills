@@ -40,14 +40,24 @@
         "my team logs repair requests on paper, can taskade run that for us",
         "i want my students to hand in homework online and i grade it",
         "something where my staff can log maintenance requests and I approve them",
-        "make an app with an AI agent that qualifies new leads"
+        "make an app with an AI agent that qualifies new leads",
+        "i have a clickable prototype of our booking flow, make this real",
+        "here is a figma mockup of a client portal, turn it into a live app people can use",
+        "we run our whole hiring process in a google sheet, make it a real app",
+        "i showed investors a demo of my inventory app, now i need the real thing my staff can log into",
+        "turn my prototype into a working app my clients can use",
+        "this wireframe is our new intake form and dashboard, build it for real"
       ],
       "nearMiss": [
         { "prompt": "use the CRM kit from taskade.com/apps and make it mine", "expect": "taskade-clone-kit" },
         { "prompt": "turn this xlsx of customers into a table in taskade", "expect": "taskade-spreadsheet-to-app" },
         { "prompt": "make me an AI agent that answers questions about our menu", "expect": "taskade-build-agent" },
         { "prompt": "my booking app shows a blank page", "expect": "taskade-fix-app" },
-        { "prompt": "scaffold a react app with vite on my laptop", "expect": "none" }
+        { "prompt": "scaffold a react app with vite on my laptop", "expect": "none" },
+        { "prompt": "my app is done, make it live", "expect": "taskade-publish-app" },
+        { "prompt": "import the rows of this spreadsheet into my hiring app", "expect": "taskade-spreadsheet-to-app" },
+        { "prompt": "the first screen of my app looks like a cheap mockup, make it look pro", "expect": "taskade-fix-first-screen" },
+        { "prompt": "make a clickable prototype of a booking flow in figma", "expect": "none" }
       ]
     },
     "taskade-spreadsheet-to-app": {

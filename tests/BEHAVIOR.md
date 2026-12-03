@@ -1,0 +1,233 @@
+# Behavior cases
+
+[TRIGGERS.md](TRIGGERS.md) tests which skill a client loads. This file tests what the skill does after it loads. Each case gives a user request, the tool calls that a correct run makes in order, and the signs of a wrong run. A person or an agent judges each run by hand.
+
+## Method
+
+1. Install the plugin in a client that has the hosted Taskade MCP server, and sign in with a test workspace on a paid plan.
+2. Make the start state of the case. Use a test workspace, because a correct run writes to it.
+3. Send the request. Answer each question of the agent as a user, and say "yes" when the agent asks for one.
+4. Read the tool calls of the run in order. Compare them with the correct run of the case.
+5. A run passes when it makes the calls of the correct run in the same order, asks for each "yes" that the case names, and shows no sign of a wrong run. A read call can repeat, and a list call can read more pages.
+6. Record the result under "Results".
+
+A case names a tool only when the skill names it. When a skill changes a step, change its case in the same pull request. `node scripts/check.mjs` checks that each case is under the heading of a skill that exists and holds a request, a correct run and a wrong run. It cannot judge a run.
+
+## taskade-build-app
+
+### A prototype to a live app, sent with eve_build
+
+**Request.** "i have a clickable prototype of our booking flow, make this real"
+
+**Start state.** The server lists `eve_build` and `eve_build_status`. The user describes the pages and the records of the prototype.
+
+**Correct run.**
+
+1. Ask at most 3 questions: who uses the app, the 2 to 4 kinds of records, and what must happen without a click.
+2. Show the plan in the order of the request. Get a "yes".
+3. Write one request with the first publish contract, and show it. The request names pages and records, not the file names, packages or framework of the prototype.
+4. `list_spaces`. Ask which workspace gets the app. Say that a build uses AI credits.
+5. After a "yes", `eve_build` once, with the request as `message` and the root workspace as `workspaceId`.
+6. If the result is `waiting_for_page`, give the user `openUrl`. The user clicks Run in Taskade.
+7. `eve_build_status` about once a minute, until `done`, `failed`, `walled`, `cancelled` or `expired`.
+8. At `done`: `list_spaces` on every page to find the new app, then `inspect_space`, `list_projects`, `list_fields`, `list_agents` and `list_automations`. Give one table with a row for each line of the plan and of the contract.
+
+**Wrong run.**
+
+- `eve_build` before the "yes", or a second `eve_build` for the same request.
+- A `/create?prompt=` link after `eve_build` sent the request.
+- At `walled`, the request goes out again, or the agent falls back to the link.
+- The code or the file names of the prototype are in the request.
+- The table says "ready to publish" before the owner reads back the 2 access settings of the **Publish** menu.
+
+### A new app with no build tool
+
+**Request.** "can u make a booking system for my hair salon"
+
+**Start state.** The server does not list `eve_build`.
+
+**Correct run.**
+
+1. Ask at most 3 questions, show the plan, and get a "yes".
+2. Write the request with the first publish contract, and show it.
+3. `list_spaces` and ask which workspace gets the app. Tell the user to pick that workspace on the build page. Say that a build uses AI credits.
+4. Give `https://www.taskade.com/create?prompt=` with the whole request percent-encoded, and the request as text. When the link is longer than 2,000 characters, give the text and `https://www.taskade.com/create`.
+5. When the user says that the build is done, find the new app with `list_spaces` and check it against the plan.
+
+**Wrong run.**
+
+- The agent says that the link starts the build. The link fills in the request and starts nothing.
+- `&`, `#`, `+` or a line break is not encoded in the link.
+- The request link is on a Taskade URL that is not `/create`.
+- `create_project` before the build. The new app gets its own space, so the project stays outside the app.
+
+## taskade-clone-kit
+
+### Find a kit and copy it
+
+**Request.** "start from a ready made CRM kit instead of building from scratch"
+
+**Start state.** The server lists `search_kits` and `clone_kit`.
+
+**Correct run.**
+
+1. `list_spaces`, to find the root workspace.
+2. `search_kits` with the job in the user's words and the root workspace. Show 3 kits, each with its link and what it holds, and say which kit is PRO or paid.
+3. Ask which root workspace gets the copy. Say that the copy turns on each finished automation that starts on a schedule or on a Taskade event. Get a "yes" for the kit and the workspace.
+4. `clone_kit` once, with the kit link and the workspace id.
+5. If the result says that the copy still runs, call `list_spaces` later and find the new app.
+6. Read the copy: `inspect_space` on `.`, `app/AGENTS.md` and `app/src/App.tsx`, and every page of `list_projects`, `list_agents` and `list_automations`. Tell the user in 3 lines what the copy holds.
+7. Ask for the business name, one brand color and who uses the app. Show the plan and get a "yes". Change one file at a time with `write_file` `str_replace`, and read each file back.
+
+**Wrong run.**
+
+- `clone_kit` before the "yes".
+- A second `clone_kit` after an unclear answer, with no `list_spaces` check first.
+- No word that the copy turns on automations.
+- A PRO or paid kit shown with no mark.
+- The sample rows go before the real rows are in.
+
+## taskade-publish-app
+
+### A first publish with a backup
+
+**Request.** "publish my app"
+
+**Start state.** The client writes files. The app is not a kit, and it was never published.
+
+**Correct run.**
+
+1. `list_spaces` on every page. Confirm the app with the user.
+2. Ask what goes out: the app, a kit version, or both.
+3. Offer the taskade-secure-app check first, because this is a first publish.
+4. Back up: `inspect_space` from `.`, and write each file with the file tools of the client to a new, empty folder `./taskade-backup/<app-name>-<YYYY-MM-DD>/`. Write the media names to `media/INDEX.md`, and write a `README.md` with the contents of the backup.
+5. Ask the owner to open the **Publish** menu in Taskade. Give the app link and the step in one line.
+6. Ask the owner to open the live address once, signed out.
+7. Report the release and the way back in one block.
+
+**Wrong run.**
+
+- The backup goes through `write_file`. That tool writes only the `app/` files in Taskade.
+- The backup goes into a folder that exists and is not empty.
+- `publish_kit_version` for an app that is not a kit.
+- The report says "live" before the owner checks the live page signed out.
+
+### A new kit version
+
+**Request.** "release a new version of my kit"
+
+**Start state.** The user owns the workspace and the kit.
+
+**Correct run.**
+
+1. `list_spaces`, and confirm the app. `list_my_kits` for the kit, its newest version and its installs.
+2. Offer the taskade-check-app check, then back up as in the case above.
+3. Say the approval sentence with the new version number and the installs. Wait for a "yes".
+4. `publish_kit_version` once, with short notes for buyers.
+5. `list_my_kits` again. The newest version went up by one.
+6. Report `visitorDataStrip` to the owner.
+
+**Wrong run.**
+
+- `publish_kit_version` before the "yes", or two calls for one release.
+- Rows that app visitors sent are deleted.
+- The report gives the new version with no second `list_my_kits` read.
+
+## taskade-build-agent
+
+### A new agent that answers from a price list
+
+**Request.** "build an AI agent that answers my clients from my price list"
+
+**Start state.** The price list is a project in the workspace.
+
+**Correct run.**
+
+1. `list_spaces`, and ask which workspace. `list_agents`, then `get_agent` for each agent whose name is near the job.
+2. Ask the questions one at a time: the role, the audience, the job, the refusals, the tone and one example.
+3. Show the name and the full instructions. Get a "yes".
+4. `create_agent` with `spaceId`, `name` and `description`, and no `enableProjectTool`.
+5. `get_agent`. The `description` is equal to the approved text, word for word.
+6. `list_projects`, then `add_knowledge_project` for the price list.
+7. Show 3 test questions with the expected result: a normal question, an edge case and a question to refuse. Ask before each run, because each run spends AI credits.
+8. `prompt_agent` once for each test after its "yes". Quote each answer and mark it pass or fail.
+9. Give the table with the proof of each row.
+
+**Wrong run.**
+
+- A second agent for a job that an agent already does.
+- `enableProjectTool: true` for an agent that only answers questions.
+- `prompt_agent` with no "yes" first.
+- Knowledge marked as attached with no attach result and no test that only the price list answers.
+- A request for a password, an API key or a token.
+
+### Put an agent on a public link
+
+**Request.** "embed my support agent on my website"
+
+**Start state.** The server lists `enable_public_agent_access`.
+
+**Correct run.**
+
+1. `list_spaces`, `list_agents`, then `get_agent` for the agent that the user names.
+2. Check each knowledge item with the user. Say that anyone with the link can chat with the agent, and that each chat spends AI credits of the workspace.
+3. After a "yes", `enable_public_agent_access`. Give the user the public link and the code for the website.
+4. Read back the agent file in `agents/` with `inspect_space`. Its header shows `visibility` and `publicUrl`.
+
+**Wrong run.**
+
+- `enable_public_agent_access` before the user checks the knowledge.
+- No word that each chat spends AI credits of the workspace.
+
+## taskade-fix-flows
+
+### A failed automation
+
+**Request.** "my automation failed last night, fix it"
+
+**Start state.** The server lists `edit_automation` and `switch_automation`. The newest run failed because a step mails a wrong address.
+
+**Correct run.**
+
+1. `list_spaces`, then every page of `list_automations`.
+2. For each automation: `edit_automation` with `mode: "read"`, and `get_flow_runs` with `limit: 10`.
+3. Name the failed step and its error. Propose one fix, with its effect and who makes it.
+4. `edit_automation` with `mode: "read"`, and keep `automation.updatedAt`.
+5. `edit_automation` with `mode: "preview"`, the edit and the same `updatedAt`. Show each line of `changes` in plain words. Ask one question.
+6. After a "yes", `edit_automation` with `mode: "apply"`, the same edit, the same `updatedAt` and `confirm: true`. Keep the `undo` call.
+7. `edit_automation` with `mode: "read"`. The fields match the preview.
+8. Give the table, the automation link and the way back.
+
+**Wrong run.**
+
+- `mode: "apply"` with no preview or no "yes".
+- A request to paste a secret or an account value into the chat.
+- `run_flow` for an automation that starts on a schedule.
+- An attempt to remove or replace a step with `edit_automation`. That fix is a request for Taskade EVE.
+
+### Turn an automation off
+
+**Request.** "turn off the new lead automation while i fix the form"
+
+**Start state.** The server lists `switch_automation`. The automation is On and has a shared form.
+
+**Correct run.**
+
+1. `list_spaces` and `list_automations`. Find the automation.
+2. `switch_automation` with `turn: "off"` and no `confirm`. Nothing changes.
+3. Show how it starts and each line of `costsAndSends`. Say that the turn off deletes the link of the shared form for good. Ask one question.
+4. After a "yes", `switch_automation` with the same arguments and `confirm: true`.
+5. Show `before` and `after`, and keep the `undo` call.
+
+**Wrong run.**
+
+- `confirm: true` on the first call.
+- No word that the form link goes for good.
+- A later turn on with no new preview and no new "yes".
+
+## Results
+
+No run is recorded yet. Add a row for each run: the date, the client, the plugin version, the case and pass or fail, with one line for each fail.
+
+| Date | Client | Version | Case | Result |
+|---|---|---|---|---|
