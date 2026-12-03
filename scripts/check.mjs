@@ -919,25 +919,34 @@ const SELF_TEST = [
     expect: null,
   },
   {
-    name: 'an old tool name passes after the snapshot holds only the new name',
+    name: 'an old tool name passes while the snapshot holds only the new name',
     change: (root) => {
-      const snapshot = JSON.parse(readFileSync(join(root, HOSTED_TOOLS), 'utf8'));
-      const renamed = snapshot.tools.map((tool) =>
-        RENAMED_TOOLS.has(tool.name) ? { ...tool, name: RENAMED_TOOLS.get(tool.name) } : tool,
+      const names = JSON.parse(readFileSync(join(root, HOSTED_TOOLS), 'utf8')).tools.map(
+        (tool) => tool.name,
       );
-      writeFileSync(
-        join(root, HOSTED_TOOLS),
-        formatSnapshot(toSnapshot({ ...snapshot, tools: renamed })),
+      if ([...RENAMED_TOOLS.keys()].some((name) => names.includes(name))) {
+        throw new Error('self-test: the snapshot still holds an old tool name');
+      }
+      edit(
+        root,
+        `${PLUGIN}/skills/taskade-report/SKILL.md`,
+        /$/,
+        '\nCall `eve_build`, then `eve_build_status`.\n',
       );
-      edit(root, `${PLUGIN}/skills/taskade-report/SKILL.md`, /$/, '\nCall `eve_build`.\n');
     },
     expect: null,
   },
   {
-    name: 'a new tool name before the snapshot holds it',
-    change: (root) =>
-      edit(root, `${PLUGIN}/skills/taskade-report/SKILL.md`, /$/, '\nCall `build_app`.\n'),
-    expect: 'taskade-report/SKILL.md: `build_app` is not a tool in hosted-tools.json',
+    name: 'a new tool name fails while the snapshot holds only the old name',
+    change: (root) => {
+      const oldNames = new Map([...RENAMED_TOOLS].map(([oldName, newName]) => [newName, oldName]));
+      const snapshot = JSON.parse(readFileSync(join(root, HOSTED_TOOLS), 'utf8'));
+      const tools = snapshot.tools.map((tool) =>
+        oldNames.has(tool.name) ? { ...tool, name: oldNames.get(tool.name) } : tool,
+      );
+      writeFileSync(join(root, HOSTED_TOOLS), formatSnapshot(toSnapshot({ ...snapshot, tools })));
+    },
+    expect: '`build_app` is not a tool in hosted-tools.json',
   },
   {
     name: 'a skill that the README does not list',

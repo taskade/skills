@@ -2,12 +2,22 @@
 
 Each version of the plugin `taskade`, newest first. The version is the version in each manifest. The tag of a version is `taskade--v<version>`, on the merge commit of `main` that set it. An entry names each pull request that merged after the tag of the version before it, up to its own tag. Pull request numbers are in this repository.
 
-## 0.7.4
+## 0.7.5
 
 Pull request #9.
 
 - When the front door asks the user to sign in, it says that a user with no Taskade account uses the "Sign up" link of the sign-in page. The connection continues after the sign-up. A new account is on the Free plan.
 - A request that the user pasted from a Taskade page (a kit to copy, or an app, agent or automation to build) is one job. The front door connects first when Taskade tools are listed or the client can add a server. When it cannot connect, it gives the link for that job and stops. When no page of `list_spaces` lists a workspace and the last page has `hiddenForPlan`, it shows the hint, then gives the link and stops. The link of a kit is its clone link. The link of another job is the `/create?prompt=` link with the request.
+
+## 0.7.4
+
+Pull request #11.
+
+- The build tools have new names on a newer server: `build_app` and `get_build`. The skills use the name that the server lists, and an older server keeps `eve_build` and `eve_build_status`. The front door and taskade-build-app say this once, and use the new names after it.
+- The front door states the verb rule. A `create_`, `update_` or `set_` tool writes exactly what the agent sends and calls no AI model. A `build_` tool asks Taskade EVE to make the result, spends AI credits and runs after the user clicks Run.
+- `clone_kit`, `publish_kit_version` and `delete_agent` show a preview first on a newer server, and act on a second call with `confirm: true` after the user's yes. The front door, taskade-clone-kit, taskade-publish-app and taskade-build-agent give the step, and stay true for an older server that acts on the first call.
+- taskade-clone-kit sends the kit link that the user gave. A newer server also takes the gallery link `https://www.taskade.com/apps/all/{slug}-{id}`. If the server refuses a link, the skill sends the id at the end of the link.
+- `hosted-tools.json` holds `build_app` and `get_build`. The check still accepts the old names through `RENAMED_TOOLS`. `tests/BEHAVIOR.md` follows the new names and the preview step.
 
 ## 0.7.3
 
