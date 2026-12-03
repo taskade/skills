@@ -220,7 +220,8 @@
         "my daily digest automation uses too many credits, make it cheaper",
         "turn off the new lead automation while i fix the form",
         "change the weekly summary automation so it emails me instead of the client",
-        "why does my booking automation keep failing at the gmail step"
+        "why does my booking automation keep failing at the gmail step",
+        "add a step at the end of my new lead automation that posts to slack"
       ],
       "nearMiss": [
         { "prompt": "run my daily digest automation now", "expect": "taskade" },

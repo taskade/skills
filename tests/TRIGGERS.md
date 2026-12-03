@@ -20,6 +20,7 @@ A collision is a pair of descriptions whose content words overlap at 0.14 or abo
 | Before the changes of version 0.6.3 | 202 | 199 | 3 |
 | After the changes of version 0.6.3 | 202 | 202 | 0 |
 | After the changes of version 0.7.0 | 231 | 231 | 0 |
+| After the changes of version 0.7.1 | 232 | 232 | 0 |
 
 No prompt that passed before fails after the changes.
 
@@ -403,3 +404,22 @@ A pick in bold is a miss.
 | weekly status of the dev project in taskade | near miss | taskade-report | taskade-report | taskade-report |
 | build a bug tracker app for my team | near miss | taskade-build-app | taskade-build-app | taskade-build-app |
 | fix the TODO in utils.ts | near miss | none | none | none |
+
+## Version 0.7.1
+
+Version 0.7.1 changes 1 description:
+
+- taskade-fix-flows: "It can also append a new last step to an automation that is Off." The example of a fix for Taskade EVE is now "a removed step, an approval step before a send or a different start", not "a new step".
+
+Each of the 231 prompts of version 0.7.0 was judged again against the 14 descriptions of version 0.7.1. Each keeps its pick. The nearest pairs of taskade-fix-flows stay at 0.11, so the change adds no collision. These prompts are near the change and were judged with care:
+
+| Prompt | Expected | Pick | Reason |
+|---|---|---|---|
+| set up an automation that posts to slack every monday | taskade | taskade | taskade-fix-flows still says "Not for a new automation". The new clause is about an automation that exists. |
+| change the weekly summary automation so it emails me instead of the client | taskade-fix-flows | taskade-fix-flows | No change. A step setting, not a new step. |
+
+The new prompt of version 0.7.1, with its pick:
+
+| Owner | Prompt | Kind | Expected | Pick |
+|---|---|---|---|---|
+| taskade-fix-flows | add a step at the end of my new lead automation that posts to slack | must | taskade-fix-flows | taskade-fix-flows |

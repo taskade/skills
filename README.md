@@ -133,7 +133,7 @@ flowchart LR
 
 ## What you do in Taskade
 
-Taskade EVE builds an app, creates an automation, and adds or removes its steps inside Taskade. The skills write the request for Taskade EVE, and you start it. You publish an app, choose who can use it, turn an automation On or Off (or let the skills do it with your yes), and connect a domain in Taskade.
+Taskade EVE builds an app inside Taskade, and makes the automation changes that the skills cannot make. The skills write the request for Taskade EVE, and you start it. When the server lists the tools, the skills also copy an app kit, create an automation Off and add a step at its end. You connect each account in Taskade. You publish an app, choose who can use it, turn an automation On or Off (or let the skills do it with your yes), and connect a domain in Taskade.
 
 ## Links
 

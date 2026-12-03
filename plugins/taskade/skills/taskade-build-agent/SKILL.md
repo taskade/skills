@@ -113,13 +113,13 @@ To see how people talk to the agent, read past chats:
 | Job | Who does it |
 |---|---|
 | Give the agent integration tools (Gmail, Slack and more) | The owner, in **Edit agent**, **Tools**, **Add tool**. Or Taskade EVE, from a request |
-| Make the agent public, share it or embed it | The owner, in **Edit agent**, **Share & Embed**. Or Taskade EVE, from a request |
+| Make the agent public, share it or embed it | When the server lists `enable_public_agent_access`: you, after the user's yes. It returns the public link and the code for a website. Otherwise the owner, in **Edit agent**, **Share & Embed**. Or Taskade EVE, from a request. The owner changes the look or turns public access off in the Share menu |
 | Build an agent team (Pro and up) | Taskade EVE, from a request |
 | Pick the model of the agent | The owner, in **Edit agent**, **General**, **AI Model** |
 
 For Taskade EVE, write the request text with the name of the agent and the one change. Give the workspace link `https://www.taskade.com/spaces/{spaceId}`. The user gives the request to Taskade EVE there, and connects each account when Taskade EVE asks.
 
-A visitor can ask a public agent about its knowledge. Check each knowledge item with the user before the owner makes the agent public. To read back the result, read the agent file in `agents/` with `inspect_space`. Its header shows `visibility`, and `publicUrl` for a public agent.
+A visitor can ask a public agent about its knowledge. Anyone with the public link can chat with the agent, and each chat spends AI credits from the workspace. Check each knowledge item with the user before the agent goes public. To read back the result, read the agent file in `agents/` with `inspect_space`. Its header shows `visibility`, and `publicUrl` for a public agent.
 
 ## 7. Delete an agent
 
