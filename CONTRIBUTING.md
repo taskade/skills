@@ -13,6 +13,7 @@ plugins/taskade/              the plugin, and the only copy of each skill
 .claude-plugin/               marketplace file for Claude Code
 .cursor-plugin/               marketplace file for Cursor
 .agents/plugins/              marketplace file for Codex
+hosted-tools.json             snapshot of the tool list of the hosted server
 ```
 
 Edit a skill in `plugins/taskade/skills/` only. Do not add a second copy in another folder.
@@ -51,10 +52,20 @@ Run `node scripts/check.mjs --base origin/main` before you open a pull request. 
 - The plugin version is the same in each manifest, and each marketplace file points at `./plugins/taskade`.
 - A request link uses only `https://www.taskade.com/create?prompt=`.
 - The README lists each skill.
+- Each snake_case word in backticks in a skill, such as `list_spaces`, is a tool in `hosted-tools.json`, an old name in `RENAMED_TOOLS` of `scripts/check.mjs` whose new name is in the snapshot, or a word in `NOT_TOOL_NAMES` of `scripts/check.mjs`. The check prints the file and the unknown name.
 - On a pull request: a change in `plugins/taskade/` comes with a new plugin version.
 - The rules of `scripts/check-triggers.mjs` (see "Trigger tests" below).
+- `tests/BEHAVIOR.md` exists, and each case in it is under the heading of a skill that exists, with a request, a correct run and a wrong run (see "Behavior cases" below).
 
 `node scripts/check.mjs --self-test` breaks a copy of the repository in one way for each case. Then it makes sure that the check fails. It does not have a case for each rule yet. Add a case there when you add or change a rule.
+
+## Behavior cases
+
+`tests/BEHAVIOR.md` holds behavior cases. Each case gives a user request, the tool calls that a correct run makes in order, and the signs of a wrong run. A person or an agent runs the request in a client with the plugin and a test workspace, and judges the run by hand. The file gives the method and records each result.
+
+- When you change a step of a skill that a case covers, change the case in the same pull request.
+- When you add a job skill, add one case for it.
+- `node scripts/check.mjs` checks the format of each case. It cannot judge a run, and CI runs no case.
 
 ## Trigger tests
 
@@ -71,14 +82,35 @@ The script cannot judge which skill a client picks. When you change a descriptio
 
 `./scripts/sync-mcp.sh --self-test` syncs into made-up copies of taskade/mcp. It makes sure that the script refuses an older version and a checkout with changes that are not committed, and that a failed check changes no file.
 
+## Hosted tool list
+
+`hosted-tools.json` is a snapshot of the tool list of the hosted server `https://www.taskade.com/mcp`. It holds each tool name, and the title and the read or write mark when they are known. The check uses the snapshot and no network.
+
+- `node scripts/hosted-tools.mjs sync` fetches the public tool list file `https://www.taskade.com/.well-known/mcp/tools.json` and writes the snapshot. When the file does not answer 200 with the expected shape, the script changes nothing.
+- Until that file is available, edit the snapshot by hand: keep the tools sorted by name, and set `count` to the number of tools. Then run `node scripts/check.mjs`. CI does not run the sync, so the state of that file does not fail a check.
+- When the hosted server renames a tool and keeps the old name as an alias, add the pair to `RENAMED_TOOLS` in `scripts/check.mjs`. A skill can then cite the old name before and after the snapshot changes, and the new name after the snapshot holds it. Remove the pair when no skill cites the old name.
+- When the hosted server removes a tool name with no alias, update the snapshot. Then the check names each skill that cites the old name.
+
+`node scripts/hosted-tools.mjs --self-test` gives the reader a bad list for each case. `sync-mcp.sh` does not copy the snapshot or the script, because taskade/mcp keeps its own snapshot.
+
 ## Versions and releases
 
 A change to a file in `plugins/taskade/` needs a new plugin version. The version is the same in each manifest.
 
 1. Run `./scripts/bump.sh patch` for a correction, or `./scripts/bump.sh minor` for a new skill.
-2. Merge the pull request.
-3. Tag the merge commit: `git tag -a taskade--v<version> -m "taskade <version>"`, then push the tag.
-4. The workflow "Sync to taskade/mcp" (`.github/workflows/sync-mcp.yml`) runs `scripts/sync-mcp.sh` for the tag and opens a pull request in [taskade/mcp](https://github.com/taskade/mcp). Read the diff of that pull request and merge it. The workflow closes each open sync pull request of an older version, and it opens none while a sync pull request of a newer version is open. A pull request from a fork never counts as a sync.
+2. In the same pull request, add an entry for the new version at the top of `CHANGELOG.md`. Say what changed for a user of the skills, and name the pull request.
+3. Merge the pull request.
+4. Tag the merge commit with an annotated tag, and push the tag:
+
+   ```sh
+   git fetch origin main
+   git tag -a taskade--v<version> -m "taskade <version>" <merge commit>
+   git push origin taskade--v<version>
+   ```
+
+5. The workflow "Sync to taskade/mcp" (`.github/workflows/sync-mcp.yml`) runs `scripts/sync-mcp.sh` for the tag and opens a pull request in [taskade/mcp](https://github.com/taskade/mcp). Read the diff of that pull request and merge it. The workflow closes each open sync pull request of an older version, and it opens none while a sync pull request of a newer version is open. A pull request from a fork never counts as a sync.
+
+The sync also starts for a lightweight tag. The tags `taskade--v0.7.1` and `taskade--v0.7.2` are lightweight tags. A tag that a sync used stays as it is, so do not replace them. Use `git tag -a` for each new tag, because an annotated tag records who tagged the commit and when.
 
 ## The copy in taskade/mcp
 

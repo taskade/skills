@@ -60,4 +60,7 @@ for file in "${files[@]}"; do
 done
 
 echo "Updated version: $current_version -> $new_version"
-echo "After the merge, tag the commit: git tag -a taskade--v$new_version -m \"taskade $new_version\""
+echo "Add the entry for $new_version at the top of CHANGELOG.md in the same pull request."
+echo "After the merge, tag the merge commit and push the tag:"
+echo "  git tag -a taskade--v$new_version -m \"taskade $new_version\" <merge commit>"
+echo "  git push origin taskade--v$new_version"
