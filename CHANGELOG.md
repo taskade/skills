@@ -4,7 +4,7 @@ Each version of the plugin `taskade`, newest first. The version is the version i
 
 ## 0.7.3
 
-Pull request #PR.
+Pull request #10.
 
 - taskade-build-app takes a prototype, a mockup, a design file, a demo or a spreadsheet that runs a process, when the user wants a live app that people can use. Its description now says that the skill sends the request to Taskade EVE from the chat, or gives a link that fills it in.
 - taskade-markdown has a new reference, `references/formats.md`. It gives a WRONG and a CORRECT example for each rule of the Markdown that `create_project` reads, and a checklist.
