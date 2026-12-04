@@ -2,6 +2,16 @@
 
 Each version of the plugin `taskade`, newest first. The version is the version in each manifest. The tag of a version is `taskade--v<version>`, on the merge commit of `main` that set it. An entry names each pull request that merged after the tag of the version before it, up to its own tag. Pull request numbers are in this repository.
 
+## 0.7.7
+
+Pull request #14.
+
+- taskade-build-agent asks one question at a time and adds the name of the agent as question 7. With one workspace, it names the workspace in the yes question and does not ask which one. It shows the full new text after each change and gets a new yes before `create_agent`. It calls `get_agent` at once after `create_agent`, and `list_projects` again before it attaches knowledge. One yes can cover a list of tests, when the question gives the number of tests and says that each test spends AI credits.
+- taskade-build-app shows the request first, then calls `list_spaces`. With one workspace, it asks a yes question that names it. With more, the answer that names one is the yes. It sends `build_app` only after a yes to the request and the workspace.
+- taskade-clone-kit can send a `clone_kit` preview before the yes, to get the facts for the question. The call with `confirm: true` comes only after the yes. On an older server with no `confirm` field, the first call copies, so it comes only after the yes. The edit step uses one `str_replace` for each changed part and reads each file back before a write to the next file. The answers to the 3 questions are not the yes for the plan of changes.
+- taskade-publish-app makes the backup a required step for each release. The backup is a README in `./taskade-backup/<app-name>-<YYYY-MM-DD>/` with the app link, the file names and the way back, plus a copy of each file changed in the chat. Before, the step gave a choice of methods, and an agent skipped it.
+- `tests/BEHAVIOR.md` follows each change. `scripts/check.mjs` lists `str_diff_patch` as a word that is not a tool name.
+
 ## 0.7.6
 
 Pull request #13.
