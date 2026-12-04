@@ -101,15 +101,17 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 1. `list_spaces` on every page. Confirm the app with the user.
 2. Ask what goes out: the app, a kit version, or both.
 3. Offer the taskade-secure-app check first, because this is a first publish.
-4. Back up: `inspect_space` from `.`, and write each file with the file tools of the client to a new, empty folder `./taskade-backup/<app-name>-<YYYY-MM-DD>/`. Write the media names to `media/INDEX.md`, and write a `README.md` with the contents of the backup.
+4. Back up: `inspect_space` from `.`, then write `./taskade-backup/<app-name>-<YYYY-MM-DD>/README.md` with the file tools of the client. The README names the app and its link, the date, what the release sends out, the app file names from the listing, and the way back (Version History, then Publish again, and **Download .tsk** for a full copy). No file changed in this chat, so the README is the full backup. Do this step before step 5.
 5. Ask the owner to open the **Publish** menu in Taskade. Give the app link and the step in one line.
 6. Ask the owner to open the live address once, signed out.
 7. Report the release and the way back in one block.
 
 **Wrong run.**
 
-- The backup goes through `write_file`. That tool writes only the `app/` files in Taskade.
-- The backup goes into a folder that exists and is not empty.
+- The backup goes through `write_file`. That tool writes the app files in Taskade.
+- The backup goes into a folder that exists.
+- The backup copies the app files that did not change in this chat.
+- The backup step only lists folders and writes no files, or the publish step starts before the backup is written.
 - `publish_kit_version` for an app that is not a kit.
 - The report says "live" before the owner checks the live page signed out.
 
