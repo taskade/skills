@@ -51,7 +51,7 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 1. Ask at most 3 questions, show the plan, and get a "yes" to the plan. The answers to the questions are not the "yes", also when they name a workspace.
 2. Write the request with the first publish contract, and show it.
 3. `list_spaces` and ask which workspace gets the app. With one workspace, name it in the question and get a "yes", also when the user named it before. With more, show the names and ask which one. Tell the user to pick that workspace on the build page. Say that a build uses AI credits.
-4. After the "yes" to the request and the workspace, give `https://www.taskade.com/create?prompt=` with the whole request percent-encoded, and the request as text. When the link is longer than 2,000 characters, give the text and `https://www.taskade.com/create`.
+4. After the "yes" to the request and the workspace, give `https://www.taskade.com/create?prompt=` with the whole request percent-encoded, and the request as text. When the link is longer than 2,000 characters, give the whole text again and `https://www.taskade.com/create`, in the same message.
 5. When the user says that the build is done, find the new app with `list_spaces` and check it against the plan.
 
 **Wrong run.**

@@ -114,7 +114,7 @@ Out of scope: online payments. A visitor cannot mark anything as Paid.
 - While the status is `waiting_for_page` or `waiting_for_consent`, the user has not clicked Run yet. Give `openUrl` again, ask the user to keep that tab open, signed in to the same account, and wait. After the build tool sent the request, never give the `/create` link and never ask the user to paste the request into Taskade: a second build spends the AI credits twice.
 - With no build tool, give the link only after the user's "yes" to the request and the workspace. Give the user this link: `https://www.taskade.com/create?prompt=<the request, URL-encoded>`. The link fills in the request and starts nothing. The user reads the request and starts the build.
 - Percent-encode the whole request, also `&`, `#`, `+`, parentheses and line breaks. Show the request as text too.
-- If the link is longer than 2,000 characters, give the request text and `https://www.taskade.com/create`. The user pastes the text into the prompt box there.
+- If the link is longer than 2,000 characters, give the whole request text again and `https://www.taskade.com/create`, in the same message. The user pastes the text into the prompt box there.
 - Never put `?prompt=` on any other Taskade URL.
 - Do not save the request in a project or a task. A project that you create before the build stays outside the app. To keep the request, the user copies the text.
 
