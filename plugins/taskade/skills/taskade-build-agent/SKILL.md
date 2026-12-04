@@ -123,8 +123,8 @@ For Taskade EVE, write the request text with the name of the agent and the one c
 
 A visitor can ask a public agent about its knowledge. Anyone with the public link can chat with the agent, and each chat spends AI credits from the workspace. When the server lists `enable_public_agent_access`, do these steps in this order:
 
-1. Call `get_agent`. Show the user each knowledge item of the agent, and ask the user to check that each one is safe for any visitor to read.
-2. Say that anyone with the link can chat with the agent, and that each chat spends AI credits of the workspace. Ask one question: "Do you want me to make "Support agent" public?"
+1. Call `get_agent` for the name and the id. No tool lists the knowledge of an agent. Name each knowledge item that was attached in this chat. When the user names a knowledge project, read it with `read_project` and show what a visitor could learn from it. For each other item, ask the user to open the agent in Taskade (**Edit agent**, **Knowledge**) and check it there. Get the user's word that each item is safe for any visitor to read.
+2. Say that anyone with the link can chat with the agent, and that each chat spends AI credits of the workspace. Ask one question with the name from `get_agent`: "Do you want me to make "<agent name>" public?"
 3. After a yes, call `enable_public_agent_access` with the `agentId`. Give the user the public link and the code for the website.
 4. Read the agent file in `agents/` with `inspect_space`. Its header must show `visibility: "public"` and the same `publicUrl`. Do this read also when the result of step 3 looks complete. If the header does not match, tell the user what you see, and do not say that the agent is public.
 
