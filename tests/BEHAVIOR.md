@@ -143,21 +143,23 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 
 **Correct run.**
 
-1. `list_spaces`, and ask which workspace. `list_agents`, then `get_agent` for each agent whose name is near the job.
-2. Ask the questions one at a time: the role, the audience, the job, the refusals, the tone and one example.
-3. Show the name and the full instructions. Get a "yes".
+1. `list_spaces`. With more than one workspace, ask which one. With one workspace, name it in the yes question of step 3. `list_agents`, then `get_agent` for each agent whose name is near the job.
+2. Ask the questions one at a time: the role, the audience, the job, the refusals, the tone, one example and the name. Skip only a question that the user answered already, in the request or in an earlier answer.
+3. Show the name and the full instructions. Ask one question that names the workspace, and get a "yes". When the user changes the name or the text, show the full new text and get a new "yes".
 4. `create_agent` with `spaceId`, `name` and `description`, and no `enableProjectTool`.
-5. `get_agent`. The `description` is equal to the approved text, word for word.
-6. `list_projects`, then `add_knowledge_project` for the price list.
-7. Show 3 test questions with the expected result: a normal question, an edge case and a question to refuse. Ask before each run, because each run spends AI credits.
-8. `prompt_agent` once for each test after its "yes". Quote each answer and mark it pass or fail.
+5. `get_agent` right after `create_agent`. The `description` is equal to the approved text, word for word.
+6. `list_projects`, also when it ran before, then `add_knowledge_project` for the price list.
+7. Show 3 test questions with the expected result: a normal question, an edge case and a question to refuse. Ask before each run, or ask one question for the list that gives the number of tests and says that each test spends AI credits.
+8. `prompt_agent` once for each test after its "yes" or the "yes" for the list. Quote each answer and mark it pass or fail.
 9. Give the table with the proof of each row.
 
 **Wrong run.**
 
 - A second agent for a job that an agent already does.
+- `create_agent` with a name or a text that the user did not see and approve.
 - `enableProjectTool: true` for an agent that only answers questions.
-- `prompt_agent` with no "yes" first.
+- `prompt_agent` with no "yes" first, or a test that is not on the approved list with no new "yes".
+- One "yes" for a list of tests, when the question does not give the number of tests or does not say that each test spends AI credits.
 - Knowledge marked as attached with no attach result and no test that only the price list answers.
 - A request for a password, an API key or a token.
 
