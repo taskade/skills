@@ -35,7 +35,7 @@ Agent limit for each workspace: Starter has 3 agents, and Pro and up have no lim
 
 ## 2. Write the instructions with the user
 
-Ask one question at a time, and wait for the answer before you ask the next question. Skip a question only when the user answered it already, in the request or in an earlier answer. Say the answer that you took. Do not choose an answer for the user, and do not write the instructions from a guess.
+Ask one question at a time, and wait for the answer before you ask the next question. Skip a question only when the user answered it already, in the request or in an earlier answer. Say the answer that you took. Do not choose an answer for the user, and do not write the instructions from a guess. The knowledge does not answer a question for the user. Write the instructions only after the user answered all 7 questions.
 
 1. The role: what the agent is, for example "the front desk of a dental clinic".
 2. The audience: who talks to it (the team, clients, website visitors).
@@ -78,7 +78,7 @@ To detach an item, call `remove_knowledge_project` or `remove_knowledge_media` a
 ## 4. Change an agent
 
 - Call `get_agent` first, every time. Never edit from memory.
-- `update_agent` with `description` replaces all of the instructions. It adds nothing to the old text. Write the full new text from the old text. Show the old and the new text, or the changed lines as a before and after, and get a "yes".
+- `update_agent` with `description` replaces all of the instructions. It adds nothing to the old text. Write the full new text from the old text. Show the old and the new text, or the changed lines as a before and after, and get a "yes". A request for a change does not approve the text that you write for it.
 - Never send an empty `description`. It erases the instructions.
 - Send only the inputs that change. `name` changes only the name.
 - `enableProjectTool: true` gives the agent its own tool to read and write project data, and turns knowledge on. Turn it on only when the agent must change projects, for example "add each new lead as a row". An agent that only answers questions does not need it.
