@@ -26,7 +26,7 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 1. Ask at most 3 questions: who uses the app, the 2 to 4 kinds of records, and what must happen without a click.
 2. Show the plan in the order of the request. Get a "yes".
 3. Write one request with the first publish contract, and show it. The request names pages and records, not the file names, packages or framework of the prototype.
-4. `list_spaces`. Ask which workspace gets the app. Say that a build uses AI credits.
+4. `list_spaces`. Ask which workspace gets the app. With one workspace, name it in the question and get a "yes". With more, show the names and ask which one. Say that a build uses AI credits.
 5. After a "yes", `build_app` once, with the request as `message` and the root workspace as `workspaceId`.
 6. If the result is `waiting_for_page`, give the user `openUrl`. The user clicks Run in Taskade.
 7. `get_build` about once a minute, until `done`, `failed`, `walled`, `cancelled` or `expired`.
@@ -50,7 +50,7 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 
 1. Ask at most 3 questions, show the plan, and get a "yes".
 2. Write the request with the first publish contract, and show it.
-3. `list_spaces` and ask which workspace gets the app. Tell the user to pick that workspace on the build page. Say that a build uses AI credits.
+3. `list_spaces` and ask which workspace gets the app. With one workspace, name it in the question and get a "yes". With more, show the names and ask which one. Tell the user to pick that workspace on the build page. Say that a build uses AI credits.
 4. Give `https://www.taskade.com/create?prompt=` with the whole request percent-encoded, and the request as text. When the link is longer than 2,000 characters, give the text and `https://www.taskade.com/create`.
 5. When the user says that the build is done, find the new app with `list_spaces` and check it against the plan.
 
