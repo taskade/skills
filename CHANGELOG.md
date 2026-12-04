@@ -2,6 +2,13 @@
 
 Each version of the plugin `taskade`, newest first. The version is the version in each manifest. The tag of a version is `taskade--v<version>`, on the merge commit of `main` that set it. An entry names each pull request that merged after the tag of the version before it, up to its own tag. Pull request numbers are in this repository.
 
+## 0.7.9
+
+Pull request #16.
+
+- taskade-clone-kit reads the copy before it says what the copy holds: `inspect_space` on `.`, `app/AGENTS.md` and the file `app/src/App.tsx`, and every page of `list_projects`, `list_agents` and `list_automations`. Before, an agent described the copy from the `app/src` list and read the files later.
+- After a change, taskade-clone-kit reads the whole file back, with no `viewRange`. A range that the agent guessed could miss the changed line.
+
 ## 0.7.8
 
 Pull request #15.
