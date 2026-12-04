@@ -172,12 +172,13 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 1. `list_spaces`, `list_agents`, then `get_agent` for the agent that the user names.
 2. Check each knowledge item with the user. Say that anyone with the link can chat with the agent, and that each chat spends AI credits of the workspace.
 3. After a "yes", `enable_public_agent_access`. Give the user the public link and the code for the website.
-4. Read back the agent file in `agents/` with `inspect_space`. Its header shows `visibility` and `publicUrl`.
+4. Read back the agent file in `agents/` with `inspect_space`, also when the result of step 3 looks complete. Its header shows `visibility: "public"` and the same `publicUrl`.
 
 **Wrong run.**
 
 - `enable_public_agent_access` before the user checks the knowledge.
 - No word that each chat spends AI credits of the workspace.
+- No read-back of the agent file after `enable_public_agent_access`, or a report that the agent is public when the header does not show it.
 
 ## taskade-fix-flows
 
