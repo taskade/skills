@@ -2,6 +2,14 @@
 
 Each version of the plugin `taskade`, newest first. The version is the version in each manifest. The tag of a version is `taskade--v<version>`, on the merge commit of `main` that set it. An entry names each pull request that merged after the tag of the version before it, up to its own tag. Pull request numbers are in this repository.
 
+## 0.7.5
+
+Pull request #12.
+
+- taskade-build-agent and taskade-fix-flows load before their one-tool jobs. A client that had `enable_public_agent_access` or `switch_automation` called the tool and did not load the skill. Each description now names the job, and says to load the skill before the tool, with the reason. taskade-build-agent names the public link and the website embed.
+- taskade-fix-flows asks for a yes after the preview of a turn on or a turn off, also when the first message asked for it. The old text "A turn off needs only `confirm: true`" now says that a turn off needs no `updatedAt`. The skill gives every line of `costsAndSends`.
+- `tests/triggers.json` has 4 new prompts for these jobs.
+
 ## 0.7.4
 
 Pull request #11.
