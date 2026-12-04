@@ -100,6 +100,7 @@ const START_BLOCK_EXEMPT = new Set(['taskade', 'taskade-markdown']);
 const NOT_TOOL_NAMES = new Set([
   'field_not_editable',
   'plan_required',
+  'str_diff_patch',
   'str_replace',
   'switch_refused',
   'trigger_input_enabled',
