@@ -7,6 +7,8 @@ plugins/taskade/              the plugin, and the only copy of each skill
   skills/<name>/SKILL.md      frontmatter and the guidance
   skills/<name>/references/   detail that the main file does not carry
   .claude-plugin/plugin.json  manifest for Claude Code
+  .claude-plugin/icon.png     icon of the Claude directory listing
+  assets/logo.png             logo of the Codex and Cursor manifests, same image as the icon
   .cursor-plugin/plugin.json  manifest for Cursor
   plugin.json                 manifest for Codex
   .mcp.json, mcp.json         the hosted Taskade MCP server
@@ -19,6 +21,8 @@ hosted-tools.json             snapshot of the tool list of the hosted server
 Edit a skill in `plugins/taskade/skills/` only. Do not add a second copy in another folder.
 
 The plugin folder can hold only Markdown, JSON, YAML, text and image files. Do not add a script, a symbolic link or a package manager file to it.
+
+The Claude directory reads the icon of the listing from `.claude-plugin/icon.png`, and `icon` in `.claude-plugin/plugin.json` names that path. `assets/logo.png` holds the same image, because the Codex and Cursor manifests and the listings of taskade/mcp read it. To change the icon, replace both files.
 
 ## Rules for a skill
 
@@ -48,7 +52,8 @@ Run `node scripts/check.mjs --base origin/main` before you open a pull request. 
 - Each job skill holds the "Before you start" block of `scripts/check.mjs` once, byte for byte, outside a code fence, with one "## Before you start" heading. The front door `taskade` and `taskade-markdown` do not need it.
 - Copies of one reference file in two or more skills are equal byte for byte.
 - No public text file has an em dash.
-- The plugin folder holds only the file types that a plugin directory accepts.
+- The plugin folder holds only the file types that a plugin directory accepts. `.claude-plugin/` holds only `plugin.json` and the icon.
+- `icon` of the Claude Code manifest is `./.claude-plugin/icon.png` or `./.claude-plugin/icon.jpg`. Each image path of a manifest names a file in the plugin folder.
 - The plugin version is the same in each manifest, and each marketplace file points at `./plugins/taskade`.
 - A request link uses only `https://www.taskade.com/create?prompt=`.
 - The README lists each skill.
@@ -118,8 +123,9 @@ taskade/mcp holds a generated copy of the plugin. Do not edit the skills there. 
 
 - `skills/` and `plugins/taskade/skills/`, equal to `plugins/taskade/skills/` here
 - `plugins/taskade/README.md`, with a note of the version
-- `.mcp.json` and `assets/logo.png`, at the root and in `plugins/taskade/`
+- `.mcp.json`, `assets/logo.png` and `.claude-plugin/icon.png`, at the root and in `plugins/taskade/`
 - The plugin version in each manifest, and the description of the Claude Code, Cursor and Codex manifests and of the Claude Code marketplace
+- `icon` of each Claude Code manifest that has the field
 
 Each manifest in taskade/mcp keeps its other fields, because the install commands and the listings of taskade/mcp read them.
 
