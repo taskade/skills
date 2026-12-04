@@ -520,3 +520,7 @@ A second judge, an agent that read only the 14 names and descriptions of version
 | how do i turn on two factor login for my taskade account | taskade | none | The front door does not quote an account setting. This version does not change the front door. |
 | move my notion notes into taskade | taskade-markdown | no answer | The judge left it out. This version does not change taskade-markdown. |
 | whats the weather in lisbon tomorrow | none | no answer | The judge left it out. |
+
+## Version 0.7.6
+
+Version 0.7.6 changes no `name` and no `description`. It changes only the body of taskade-build-agent. The picks of version 0.7.5 hold, and no prompt needs a new judgment.

@@ -2,6 +2,12 @@
 
 Each version of the plugin `taskade`, newest first. The version is the version in each manifest. The tag of a version is `taskade--v<version>`, on the merge commit of `main` that set it. An entry names each pull request that merged after the tag of the version before it, up to its own tag. Pull request numbers are in this repository.
 
+## 0.7.6
+
+Pull request #13.
+
+- taskade-build-agent gives the steps to make an agent public in order: check each knowledge item with the user, say that anyone with the link can chat and that each chat spends AI credits, ask one question, call `enable_public_agent_access` after a yes, then read the agent file back with `inspect_space`. Before, one paragraph at the end of "Jobs that MCP does not do" held these rules, and an agent left out the read-back in 1 of 3 live runs.
+
 ## 0.7.5
 
 Pull request #12.
