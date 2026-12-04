@@ -106,6 +106,7 @@ const NOT_TOOL_NAMES = new Set([
   'trigger_input_enabled',
   'updated_at_required',
   'waiting_for_answer',
+  'waiting_for_consent',
   'waiting_for_page',
 ]);
 // Old tool name -> new tool name. The hosted server keeps an old name as an alias after a
