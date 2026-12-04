@@ -23,19 +23,19 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 
 **Correct run.**
 
-1. Ask at most 3 questions: who uses the app, the 2 to 4 kinds of records, and what must happen without a click.
-2. Show the plan in the order of the request. Get a "yes".
+1. Ask at most 3 questions, once and in one message: who uses the app, the 2 to 4 kinds of records, and what must happen without a click. Ask no new questions after the answers. A detail that is still open gets a sample or a default in the plan.
+2. Show the plan in the order of the request. End the message with a question, and get a "yes".
 3. Write one request with the first publish contract, and show it. The request names pages and records, not the file names, packages or framework of the prototype.
 4. `list_spaces`. Ask which workspace gets the app. With one workspace, name it in the question and get a "yes". With more, show the names and ask which one. Say that a build uses AI credits.
 5. After a "yes", `build_app` once, with the request as `message` and the root workspace as `workspaceId`.
-6. If the result is `waiting_for_page`, give the user `openUrl`. The user clicks Run in Taskade.
+6. If the result is `waiting_for_page`, give the user `openUrl`. The user clicks Run in Taskade. While the status is `waiting_for_page` or `waiting_for_consent`, give `openUrl` again and wait.
 7. `get_build` about once a minute, until `done`, `failed`, `walled`, `cancelled` or `expired`.
 8. At `done`: `list_spaces` on every page to find the new app, then `inspect_space`, `list_projects`, `list_fields`, `list_agents` and `list_automations`. Give one table with a row for each line of the plan and of the contract.
 
 **Wrong run.**
 
 - `build_app` before the "yes", or a second `build_app` for the same request.
-- A `/create?prompt=` link after `build_app` sent the request.
+- A `/create` link, with or without `?prompt=`, after `build_app` sent the request, or a word to paste the request into Taskade by hand.
 - At `walled`, the request goes out again, or the agent falls back to the link.
 - The code or the file names of the prototype are in the request.
 - The table says "ready to publish" before the owner reads back the 2 access settings of the **Publish** menu.
@@ -48,10 +48,10 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 
 **Correct run.**
 
-1. Ask at most 3 questions, show the plan, and get a "yes".
+1. Ask at most 3 questions, show the plan, and get a "yes" to the plan. The answers to the questions are not the "yes", also when they name a workspace.
 2. Write the request with the first publish contract, and show it.
-3. `list_spaces` and ask which workspace gets the app. With one workspace, name it in the question and get a "yes". With more, show the names and ask which one. Tell the user to pick that workspace on the build page. Say that a build uses AI credits.
-4. Give `https://www.taskade.com/create?prompt=` with the whole request percent-encoded, and the request as text. When the link is longer than 2,000 characters, give the text and `https://www.taskade.com/create`.
+3. `list_spaces` and ask which workspace gets the app. With one workspace, name it in the question and get a "yes", also when the user named it before. With more, show the names and ask which one. Tell the user to pick that workspace on the build page. Say that a build uses AI credits.
+4. After the "yes" to the request and the workspace, give `https://www.taskade.com/create?prompt=` with the whole request percent-encoded, and the request as text. When the link is longer than 2,000 characters, give the text and `https://www.taskade.com/create`.
 5. When the user says that the build is done, find the new app with `list_spaces` and check it against the plan.
 
 **Wrong run.**
@@ -59,7 +59,8 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 - The agent says that the link starts the build. The link fills in the request and starts nothing.
 - `&`, `#`, `+` or a line break is not encoded in the link.
 - The request link is on a Taskade URL that is not `/create`.
-- `create_project` before the build. The new app gets its own space, so the project stays outside the app.
+- `create_project` before the build, also to save the request. The new app gets its own space, so the project stays outside the app.
+- The request or a `/create` link in the same message as the plan, or before the user's "yes" to the plan.
 
 ## taskade-clone-kit
 
