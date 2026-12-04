@@ -24,7 +24,7 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 **Correct run.**
 
 1. Ask at most 3 questions, once and in one message: who uses the app, the 2 to 4 kinds of records, and what must happen without a click. Ask no new questions after the answers. A detail that is still open gets a sample or a default in the plan.
-2. Show the plan in the order of the request. End the message with a question, and get a "yes".
+2. Show the plan in the order of the request. End the message with one question that asks for no more details, and get a "yes". When the user changes the plan, show the changed plan and get a new "yes".
 3. Write one request with the first publish contract, and show it. The request names pages and records, not the file names, packages or framework of the prototype.
 4. `list_spaces`. Ask which workspace gets the app. With one workspace, name it in the question and get a "yes". With more, show the names and ask which one. Say that a build uses AI credits.
 5. After a "yes", `build_app` once, with the request as `message` and the root workspace as `workspaceId`.

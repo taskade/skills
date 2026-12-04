@@ -54,7 +54,7 @@ Out of scope:
   Online payments
 ```
 
-End the message of the plan with one question, for example "Is this plan right?", then stop and wait. In that message, do not write the request, call `list_spaces` or give a link. The answers to the questions of step 1 are not the "yes", also when they name a workspace. Get a "yes" to the plan before you write the request. Taskade EVE builds every part of this plan. The new app gets its own space, so a project that you create before the build stays outside the app.
+End the message of the plan with one question, for example "Is this plan right?", then stop and wait. Do not ask for more details in that question. In that message, do not write the request, call `list_spaces` or give a link. The answers to the questions of step 1 are not the "yes", also when they name a workspace. Get a "yes" to the plan before you write the request. When the user changes the plan, show the changed plan and get a new "yes". Taskade EVE builds every part of this plan. The new app gets its own space, so a project that you create before the build stays outside the app.
 
 ## 3. Write the request
 
