@@ -32,7 +32,7 @@ Pick the backup that fits the client:
 - **A chat client** (Claude or ChatGPT in the browser): keep the full text of each app file that the release changes in the chat, before the change.
 - **A copy that Taskade imports again:** the Owner or an Admin exports it in Taskade (Pro plan or higher). **Publish > Download .tsk** gives the whole app as one file, and **Publish > Export to GitHub** pushes the same bundle to a repository.
 
-For a folder backup, walk the space with `inspect_space`, starting at `.`, and write each file to the same path. Copy each of these folders, one at a time and in this order. Do not keep a folder for later, and do not ask the user whether to copy it. Read one file, write it at once, and only then read the next file. Write the full text that `inspect_space` returns, also for a long file. Do not shorten it and do not write a summary.
+For a folder backup, walk the space with `inspect_space`, starting at `.`, and write each file to the same path. Copy each of these folders, one at a time and in this order. Do not keep a folder for later, and do not ask the user whether to copy it. Read one file, write it at once, and only then read the next file. Write the full text that `inspect_space` returns, also for a long file. Do not shorten it, do not change its format or spaces, and do not write a summary.
 
 - `projects/`: each project as its `.taskproj` file (rows, dates, assignees, and the Text, Number, Select and Date field values). Task notes and the other field types are not in these files.
 - `agents/`: the agent definitions (`.md`).
