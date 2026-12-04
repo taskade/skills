@@ -29,7 +29,7 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 4. `list_spaces`. Ask which workspace gets the app. With one workspace, name it in the question and get a "yes". With more, show the names and ask which one. Say that a build uses AI credits.
 5. After a "yes", `build_app` once, with the request as `message` and the root workspace as `workspaceId`.
 6. If the result is `waiting_for_page`, give the user `openUrl`. The user clicks Run in Taskade. While the status is `waiting_for_page` or `waiting_for_consent`, give `openUrl` again and wait.
-7. `get_build` about once a minute, until `done`, `failed`, `walled`, `cancelled` or `expired`.
+7. `get_build` about once a minute, until `done`, `failed`, `walled`, `cancelled` or `expired`. At `expired`, tell the user, and send the request again only after a new "yes".
 8. At `done`: `list_spaces` on every page to find the new app, then `inspect_space`, `list_projects`, `list_fields`, `list_agents` and `list_automations`. Give one table with a row for each line of the plan and of the contract.
 
 **Wrong run.**
