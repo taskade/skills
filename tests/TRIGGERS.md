@@ -532,3 +532,7 @@ Version 0.7.7 changes no `name` and no `description`. It changes only the bodies
 ## Version 0.7.8
 
 Version 0.7.8 changes no `name` and no `description`. It changes only the body of taskade-build-app. The picks of version 0.7.5 hold, and no prompt needs a new judgment.
+
+## Version 0.7.9
+
+Version 0.7.9 changes no `name` and no `description`. It changes only the body of taskade-clone-kit. The picks of version 0.7.5 hold, and no prompt needs a new judgment.
