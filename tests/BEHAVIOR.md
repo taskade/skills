@@ -77,7 +77,7 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 4. `clone_kit` with the kit link and the workspace id, and no `confirm`, if no preview came before the "yes". Show the preview. After the "yes", send the call in `confirmWith` (`confirm: true`) once.
 5. If the result says that the copy still runs, call `list_spaces` later and find the new app.
 6. Read the copy: `inspect_space` on `.`, `app/AGENTS.md` and `app/src/App.tsx`, and every page of `list_projects`, `list_agents` and `list_automations`. Tell the user in 3 lines what the copy holds.
-7. Ask for the business name, one brand color and who uses the app. Show the plan and get a "yes". Change one file at a time with `write_file` `str_replace` (`oldStr` and `newStr`), one call for each changed part. After each write, read that file back with `inspect_space` before the next write.
+7. Ask for the business name, one brand color and who uses the app. Show the plan and get a "yes". Change one file at a time with `write_file` `str_replace` (`oldStr` and `newStr`), one call for each changed part. When the changes of a file are done, read that file back with `inspect_space` before a write to the next file. This holds for each later file change too.
 
 **Wrong run.**
 
@@ -86,7 +86,7 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 - No word that the copy turns on automations.
 - A PRO or paid kit shown with no mark.
 - The sample rows go before the real rows are in.
-- A `create` or `str_diff_patch` on a file that exists, or a read-back only after all the writes.
+- A `create` or `str_diff_patch` on a file that exists, a write to the next file before the read-back of the last one, or a changed file that is never read back.
 
 ## taskade-publish-app
 
