@@ -7,10 +7,13 @@
 #   - skills/ and plugins/taskade/skills/: equal to plugins/taskade/skills/ here. The script
 #     copies each skill and removes each other file from the two folders.
 #   - plugins/taskade/README.md: the README of the plugin here, with a note of the version.
-#   - .mcp.json and assets/logo.png, at the root and in plugins/taskade/.
+#   - .mcp.json, assets/logo.png and .claude-plugin/icon.png, at the root and in
+#     plugins/taskade/.
 #   - The plugin version in each manifest, and the description of the Claude Code, Cursor
 #     and Codex manifests and of the Claude Code marketplace. Each manifest keeps its other
 #     fields, because the install commands and the listings of taskade/mcp read them.
+#   - The icon field of each Claude Code manifest that has the field. The Claude directory
+#     reads the listing icon from the path in that field.
 # With skill names, the script copies only those skills into the two folders.
 # The script refuses a version that is older than the version in taskade/mcp. It also
 # refuses a checkout of taskade/mcp with changes that are not committed in a path that it
@@ -31,6 +34,7 @@ usage() {
 outputs=(
   skills plugins/taskade/skills plugins/taskade/README.md
   .mcp.json plugins/taskade/.mcp.json assets/logo.png plugins/taskade/assets/logo.png
+  .claude-plugin/icon.png plugins/taskade/.claude-plugin/icon.png
   plugin.json .claude-plugin/plugin.json plugins/taskade/.claude-plugin/plugin.json
   .cursor-plugin/plugin.json .claude-plugin/marketplace.json gemini-extension.json
 )
@@ -56,9 +60,10 @@ const { writeFileSync } = require('node:fs');
 const [dir, version] = process.argv.slice(2);
 const manifest = { name: 'taskade', version, description: 'old' };
 const write = (file, json) => writeFileSync(`${dir}/${file}`, `${JSON.stringify(json, null, 2)}\n`);
-for (const file of ['plugin.json', '.claude-plugin/plugin.json', 'plugins/taskade/.claude-plugin/plugin.json', '.cursor-plugin/plugin.json']) {
+for (const file of ['plugin.json', '.claude-plugin/plugin.json', '.cursor-plugin/plugin.json']) {
   write(file, manifest);
 }
+write('plugins/taskade/.claude-plugin/plugin.json', { ...manifest, icon: './assets/logo.png' });
 write('.claude-plugin/marketplace.json', { name: 'taskade', plugins: [{ name: 'taskade', description: 'old', version }] });
 write('gemini-extension.json', { name: 'taskade', version });
 NODE
@@ -87,6 +92,13 @@ NODE
   run || fail "a sync into an older copy stopped: $(cat "$work/out.txt")"
   [[ -f "$mcp/skills/taskade/SKILL.md" && ! -e "$mcp/skills/old-skill" ]] || fail "the skill folder is not equal to the plugin"
   [[ "$(node -p 'require(process.argv[1]).version' "$mcp/gemini-extension.json")" == "$version" ]] || fail "the version was not set"
+  icon_source="$work/skills/plugins/taskade/.claude-plugin/icon.png"
+  for icon_copy in "$mcp/.claude-plugin/icon.png" "$mcp/plugins/taskade/.claude-plugin/icon.png"; do
+    cmp -s "$icon_source" "$icon_copy" || fail "the sync did not copy the icon to $icon_copy"
+  done
+  icon_field="$(node -p 'require(process.argv[1]).icon' "$work/skills/plugins/taskade/.claude-plugin/plugin.json")"
+  [[ "$(node -p 'require(process.argv[1]).icon' "$mcp/plugins/taskade/.claude-plugin/plugin.json")" == "$icon_field" ]] || fail "the icon field was not set"
+  [[ "$(node -p 'require(process.argv[1]).icon' "$mcp/.claude-plugin/plugin.json")" == "undefined" ]] || fail "the sync added an icon field to a manifest that had none"
 
   commit_mcp "$mcp"
   before="$(tree_hash "$mcp")"
@@ -253,8 +265,9 @@ done
 if [[ $# -eq 0 ]]; then
   for target in "$out_dir" "$out_dir/plugins/taskade"; do
     cp plugins/taskade/.mcp.json "$target/.mcp.json"
-    mkdir -p "$target/assets"
+    mkdir -p "$target/assets" "$target/.claude-plugin"
     cp plugins/taskade/assets/logo.png "$target/assets/logo.png"
+    cp plugins/taskade/.claude-plugin/icon.png "$target/.claude-plugin/icon.png"
   done
 
   # The note is an HTML comment, so that the listing does not show it.
@@ -287,6 +300,11 @@ const descriptionPattern = (file) =>
   file.endsWith('marketplace.json')
     ? /^      "description": "(?:[^"\\]|\\.)*"/m
     : /^  "description": "(?:[^"\\]|\\.)*"/m;
+// The Claude directory reads the listing icon from the path in this field. The sync sets the
+// value in each Claude Code manifest that has the field, and adds the field to none.
+const iconSource = JSON.parse(readFileSync('plugins/taskade/.claude-plugin/plugin.json', 'utf8')).icon;
+const iconPattern = /^  "icon": "(?:[^"\\]|\\.)*"/m;
+const iconFiles = new Set(['.claude-plugin/plugin.json', 'plugins/taskade/.claude-plugin/plugin.json']);
 
 for (const [file, source] of Object.entries(manifests)) {
   const path = join(mcpDir, file);
@@ -304,6 +322,9 @@ for (const [file, source] of Object.entries(manifests)) {
     const indent = match[0].slice(0, match[0].indexOf('"'));
     const description = descriptionOf(JSON.parse(readFileSync(source, 'utf8')));
     text = text.replace(pattern, () => `${indent}"description": ${JSON.stringify(description)}`);
+  }
+  if (iconFiles.has(file) && typeof iconSource === 'string' && iconPattern.test(text)) {
+    text = text.replace(iconPattern, () => `  "icon": ${JSON.stringify(iconSource)}`);
   }
   JSON.parse(text);
   writeFileSync(path, text);

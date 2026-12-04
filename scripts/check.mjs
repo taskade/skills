@@ -44,6 +44,26 @@ const MARKETPLACE_FILES = [
   '.agents/plugins/marketplace.json',
 ];
 
+// The Claude directory reads the listing icon only from one of these paths of the plugin folder.
+const CLAUDE_ICON_FILES = ['.claude-plugin/icon.png', '.claude-plugin/icon.jpg'];
+
+// Each manifest field that names an image in the plugin folder. The Codex manifest keeps its
+// images in extensions["com.openai"].interface.
+const MANIFEST_IMAGES = [
+  { file: `${PLUGIN}/.claude-plugin/plugin.json`, field: 'icon', get: (json) => json.icon },
+  { file: `${PLUGIN}/.cursor-plugin/plugin.json`, field: 'logo', get: (json) => json.logo },
+  {
+    file: `${PLUGIN}/plugin.json`,
+    field: 'logo',
+    get: (json) => json.extensions?.['com.openai']?.interface?.logo,
+  },
+  {
+    file: `${PLUGIN}/plugin.json`,
+    field: 'composerIcon',
+    get: (json) => json.extensions?.['com.openai']?.interface?.composerIcon,
+  },
+];
+
 // The behavior cases, and the parts that each case holds (see checkBehaviorCases).
 const BEHAVIOR_FILE = 'tests/BEHAVIOR.md';
 const BEHAVIOR_PARTS = ['**Request.**', '**Correct run.**', '**Wrong run.**'];
@@ -208,8 +228,12 @@ function checkPluginFiles(root) {
       const nested = entry.path !== '.claude-plugin' && name === '.claude-plugin';
       return nested || name === '.claude' ? [`${label}: folder is not allowed`] : [];
     }
-    if (entry.path.startsWith('.claude-plugin/') && entry.path !== '.claude-plugin/plugin.json') {
-      return [`${label}: .claude-plugin/ can hold only plugin.json`];
+    if (
+      entry.path.startsWith('.claude-plugin/') &&
+      entry.path !== '.claude-plugin/plugin.json' &&
+      !CLAUDE_ICON_FILES.includes(entry.path)
+    ) {
+      return [`${label}: .claude-plugin/ can hold only plugin.json and the icon`];
     }
     if (REFUSED_FILE_NAMES.has(name)) {
       return [`${label}: package manager file is not allowed`];
@@ -393,6 +417,40 @@ function checkManifests(root) {
   return problems;
 }
 
+// The Claude directory reads the icon from .claude-plugin/ only (ICON_PLACED_ELSEWHERE). Each
+// image path of a manifest is relative to the plugin folder, starts with ./ and names a file there.
+function checkManifestImages(root) {
+  const problems = [];
+  const pluginDir = resolve(root, PLUGIN);
+  for (const { file, field, get } of MANIFEST_IMAGES) {
+    if (!existsSync(join(root, file))) {
+      continue; // checkManifests reports a missing manifest.
+    }
+    const value = get(readJson(root, file));
+    if (typeof value !== 'string') {
+      problems.push(`${file}: the field ${field} is missing`);
+      continue;
+    }
+    const target = resolve(pluginDir, value);
+    if (!value.startsWith('./') || !target.startsWith(`${pluginDir}${sep}`)) {
+      problems.push(
+        `${file}: ${field} ${value} is outside the plugin folder or does not start with ./`,
+      );
+    } else if (!existsSync(target) || !lstatSync(target).isFile()) {
+      problems.push(`${file}: ${field} names ${value}, and the file does not exist`);
+    }
+  }
+  const icon = MANIFEST_IMAGES[0];
+  const iconValue = existsSync(join(root, icon.file)) ? icon.get(readJson(root, icon.file)) : null;
+  const iconPaths = CLAUDE_ICON_FILES.map((path) => `./${path}`);
+  if (typeof iconValue === 'string' && !iconPaths.includes(iconValue)) {
+    problems.push(
+      `${icon.file}: icon must be ${iconPaths.join(' or ')}, the path that the Claude directory reads. It is ${iconValue}.`,
+    );
+  }
+  return problems;
+}
+
 function publicTextFiles(root) {
   const pluginFiles = walk(join(root, PLUGIN))
     .filter((entry) => !entry.isDirectory && !entry.isSymlink)
@@ -487,6 +545,7 @@ function checkAll(root) {
     ...checkReferenceCopies(root),
     ...checkToolNames(root),
     ...checkManifests(root),
+    ...checkManifestImages(root),
     ...checkText(root),
     ...checkReadme(root),
     ...checkBehaviorCases(root),
@@ -746,6 +805,38 @@ const SELF_TEST = [
         '"version": "9.9.9"',
       ),
     expect: 'not the same in each manifest',
+  },
+  {
+    name: 'another file in .claude-plugin',
+    change: (root) => writeFileSync(join(root, PLUGIN, '.claude-plugin/notes.md'), 'Notes.\n'),
+    expect: '.claude-plugin/ can hold only plugin.json and the icon',
+  },
+  {
+    name: 'a Claude icon at the old path',
+    change: (root) =>
+      edit(
+        root,
+        `${PLUGIN}/.claude-plugin/plugin.json`,
+        '"icon": "./.claude-plugin/icon.png"',
+        '"icon": "./assets/logo.png"',
+      ),
+    expect: 'icon must be ./.claude-plugin/icon.png',
+  },
+  {
+    name: 'a Claude icon file that does not exist',
+    change: (root) => rmSync(join(root, PLUGIN, '.claude-plugin/icon.png')),
+    expect: 'icon names ./.claude-plugin/icon.png, and the file does not exist',
+  },
+  {
+    name: 'a Codex logo outside the plugin folder',
+    change: (root) =>
+      edit(
+        root,
+        `${PLUGIN}/plugin.json`,
+        '"logo": "./assets/logo.png"',
+        '"logo": "../../assets/banner.png"',
+      ),
+    expect: 'logo ../../assets/banner.png is outside the plugin folder',
   },
   {
     name: 'a marketplace that points at the repository root',

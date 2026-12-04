@@ -2,6 +2,15 @@
 
 Each version of the plugin `taskade`, newest first. The version is the version in each manifest. The tag of a version is `taskade--v<version>`, on the merge commit of `main` that set it. An entry names each pull request that merged after the tag of the version before it, up to its own tag. Pull request numbers are in this repository.
 
+## 0.7.10
+
+Pull request #17.
+
+- The icon of the Claude directory listing is at `.claude-plugin/icon.png`, and `icon` in the Claude Code manifest names that path. Before, the field named `assets/logo.png`, and the directory did not show the icon.
+- The icon is the Taskade app icon of 2026-12-04. `assets/logo.png` holds the same image, for the Codex and Cursor manifests and the listings of taskade/mcp.
+- `scripts/sync-mcp.sh` copies the icon into taskade/mcp and sets the `icon` field there. `scripts/check.mjs` fails when a manifest names an image that is not in the plugin folder, or when the Claude icon is at another path.
+- No skill text changed.
+
 ## 0.7.9
 
 Pull request #16.
