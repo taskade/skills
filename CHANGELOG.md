@@ -2,6 +2,15 @@
 
 Each version of the plugin `taskade`, newest first. The version is the version in each manifest. The tag of a version is `taskade--v<version>`, on the merge commit of `main` that set it. An entry names each pull request that merged after the tag of the version before it, up to its own tag. Pull request numbers are in this repository.
 
+## 0.7.8
+
+Pull request #15.
+
+- taskade-build-app asks its questions once, in one message, and picks a sample for each open detail in the plan. The plan ends with one question, and the agent waits for the yes. The answers to the questions are not the yes, also when they name a workspace. Before, the 0.7.7 sentence "An answer that names one of them is the yes" let an agent skip the plan yes when the user named a workspace early.
+- After `build_app` sent the request, the skill never gives the `/create` link or asks the user to paste the request, because a second build spends the AI credits twice. While the status is `waiting_for_page` or `waiting_for_consent`, it gives `openUrl` again and waits.
+- With no build tool, the link comes only after the yes to the request and the workspace. The skill does not save the request in a project.
+- `tests/BEHAVIOR.md` follows each change. `scripts/check.mjs` lists `waiting_for_consent` as a word that is not a tool name.
+
 ## 0.7.7
 
 Pull request #14.
