@@ -100,7 +100,7 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 1. `list_spaces` on every page. Confirm the app with the user.
 2. Ask what goes out: the app, a kit version, or both.
 3. Offer the taskade-secure-app check first, because this is a first publish.
-4. Back up: `inspect_space` from `.`, and write each file with the file tools of the client to a new, empty folder `./taskade-backup/<app-name>-<YYYY-MM-DD>/`. Write the media names to `media/INDEX.md`, and write a `README.md` with the contents of the backup. Do this step before step 5, also when the release changes no file.
+4. Back up: `inspect_space` from `.`, and write each file with the file tools of the client to a new, empty folder `./taskade-backup/<app-name>-<YYYY-MM-DD>/`. Copy each file as `inspect_space` returns it, not a summary. From `app/`, leave out only the shared template folders that the skill names. Write the media names to `media/INDEX.md`, also when there are none, and write a `README.md` with the contents of the backup and the folders that it leaves out. Do this step before step 5, also when the release changes no file.
 5. Ask the owner to open the **Publish** menu in Taskade. Give the app link and the step in one line.
 6. Ask the owner to open the live address once, signed out.
 7. Report the release and the way back in one block.

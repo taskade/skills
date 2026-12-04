@@ -32,13 +32,13 @@ Pick the backup that fits the client:
 - **A chat client** (Claude or ChatGPT in the browser): keep the full text of each app file that the release changes in the chat, before the change.
 - **A copy that Taskade imports again:** the Owner or an Admin exports it in Taskade (Pro plan or higher). **Publish > Download .tsk** gives the whole app as one file, and **Publish > Export to GitHub** pushes the same bundle to a repository.
 
-For a folder backup, walk the space with `inspect_space`, starting at `.`, and write each file to the same path:
+For a folder backup, walk the space with `inspect_space`, starting at `.`, and write each file to the same path. Write the text that `inspect_space` returns, not a summary.
 
-- `app/`: the Taskade Genesis app source (React, CSS, config).
+- `app/`: the Taskade Genesis app source (React, CSS, config), with `package.json` and the hooks. Leave out only the shared folders that each Taskade Genesis app starts with: `app/docs/`, `app/src/components/ui/`, `app/src/components/ai-elements/`, `app/src/components/blocks/`, `app/src/lib/agent-chat/`, `app/src/lib/genesis-data/` and `app/src/lib/genesis-flows/`. Version History and **Download .tsk** keep them.
 - `projects/`: each project as its `.taskproj` file (rows, dates, assignees, and the Text, Number, Select and Date field values). Task notes and the other field types are not in these files.
 - `agents/`: the agent definitions (`.md`).
 - `automations/`: the automation definitions (`.taskflow`).
-- `media/`: the file list only. Write the names to `media/INDEX.md` and do not download the files.
+- `media/`: the file list only. Write the names to `media/INDEX.md`, also when the list is empty, and do not download the files.
 
 Read large files in parts with `viewRange` if a read is cut off. The user's role decides which folders exist: `app/` and `media/` need the Editor role or higher, and `automations/` needs the Checker role or higher. A folder listing shows at most the 100 newest projects, agents or automations: page with `list_projects`, `list_agents` and `list_automations`, read a missing project with `read_project` and a missing agent with `get_agent`. Write a `README.md` in the folder with the app name, the date, the projects (name, rows), the agents, the automations and the pages. List each item that the backup leaves out. The backup is done when each file and the `README.md` are written. Tell the user the folder and the number of files, then go to step 3.
 
