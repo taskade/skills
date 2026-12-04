@@ -28,12 +28,12 @@ Do this step before step 3 for each release, also for a first publish and for a 
 
 Write the backup with the client's own file tool, such as `Write`. Never use `write_file` for the backup: that tool writes the app files in Taskade.
 
-1. Read the file names of the app with `inspect_space`, starting at `.`.
+1. List the app files with `inspect_space`: first `.`, then each folder under it. Read only the names, not the file text.
 2. Write `./taskade-backup/<app-name>-<YYYY-MM-DD>/README.md`. If that folder exists, add `-2`, `-3` and so on to its name. The README names:
-   - the app and its link `https://www.taskade.com/spaces/{spaceId}`
+   - the app and its `viewUrl` from `list_spaces`
    - the date
    - what this release sends out: the app, a kit version, or both
-   - the app files from the `inspect_space` listing (names only)
+   - the names of the app files from that listing
    - the way back: restore the earlier version in Version History in Taskade, then publish again. For a full copy, the owner uses **Publish > Download .tsk**.
 3. Copy each app file that was changed in this chat before the release (for example by an edit that the user asked for). Write its full text, word for word, at the same path in the backup folder. Do not copy the other files. For a first publish with no change in this chat, the README is the full backup.
 
