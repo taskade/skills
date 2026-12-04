@@ -500,7 +500,7 @@ Before:
 
 After:
 
-> Fix, turn on or turn off the user's Taskade automations. Load it before any change or switch of an automation, because each one needs a preview of what the automation spends or sends, the owner's yes and a way back, and a turn off deletes the link of a shared form. It reads each automation and its last runs, finds the ones that are off, incomplete or failing, changes the value of a step setting, and can add a last step to an automation that is Off. A fix that the tools cannot make, for example a removed step, an approval step before a send or a different start, becomes a request for Taskade EVE. Use when the user says "my automation failed", "my automation does not run", "it uses too many credits", "the email never arrived", "turn my automation on", "turn off this automation" or "pause my automation". Not for a new automation or one run of an automation now (the front door taskade), a status report of the workspace (taskade-report), or the automations of a kit that the user just copied (taskade-clone-kit).
+> Fix, turn on or turn off the user's Taskade automations. Load it before any change or switch of an automation, because each one needs a preview, the owner's yes and a way back, and a turn off deletes the link of a shared form. It reads each automation and its last runs, finds the ones that are off, incomplete or failing, changes the value of a step setting, and can add a last step to an automation that is Off. A fix that the tools cannot make, for example a removed step, an approval step before a send or a different start, becomes a request for Taskade EVE. Use when the user says "my automation failed", "my automation does not run", "it uses too many credits", "the email never arrived", "turn my automation on", "turn off this automation" or "pause my automation". Not for a new automation or one run of an automation now (the front door taskade), a status report of the workspace (taskade-report), or the automations of a kit that the user just copied (taskade-clone-kit).
 
 The new prompts of version 0.7.5, with their picks:
 
@@ -511,10 +511,12 @@ The new prompts of version 0.7.5, with their picks:
 | taskade-fix-flows | pause the invoice reminder automation for the holidays | must | taskade-fix-flows | taskade-fix-flows |
 | taskade-fix-flows | switch off the slack alert automation over the weekend | must | taskade-fix-flows | taskade-fix-flows |
 
-A second judge, an agent that read only the 14 names and descriptions of version 0.7.5 and saw no expected skill, picked a skill for each of the 239 different prompts once. It gave no pick for 2 prompts that the change does not touch ("whats the weather in lisbon tomorrow", "move my notion notes into taskade"). It agreed on 235 of the other 237. It picked another skill for 3 prompts. None of them is near the change, so the record keeps their picks and names the risk:
+A second judge, an agent that read only the 14 names and descriptions of version 0.7.5 and saw no expected skill, judged each of the 239 different prompts once. It gave no answer for 2 prompts. It picked a skill for the other 237, and agreed on 234 of them. The record keeps the expected picks and names the risk of each difference:
 
 | Prompt | Expected | Second pick | Risk |
 |---|---|---|---|
-| the form on my app stopped sending me the email | taskade-fix-app | taskade-fix-flows | The same risk as in the record of version 0.7.3. |
-| how much does taskade cost for a team of 5 | taskade | none | The front door does not quote a price question. |
-| how do i turn on two factor login for my taskade account | taskade | none | The front door does not quote an account setting. |
+| the form on my app stopped sending me the email | taskade-fix-app | taskade-fix-flows | The record of version 0.7.3 names this risk. This version adds "a shared form" to the description of taskade-fix-flows, so the risk can be larger. The body of taskade-fix-app sends an automation cause to taskade-fix-flows. |
+| how much does taskade cost for a team of 5 | taskade | none | The front door does not quote a price question. This version does not change the front door. |
+| how do i turn on two factor login for my taskade account | taskade | none | The front door does not quote an account setting. This version does not change the front door. |
+| move my notion notes into taskade | taskade-markdown | no answer | The judge left it out. This version does not change taskade-markdown. |
+| whats the weather in lisbon tomorrow | none | no answer | The judge left it out. |

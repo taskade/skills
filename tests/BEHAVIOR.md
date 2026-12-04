@@ -224,6 +224,7 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 - `confirm: true` on the first call.
 - No word that the form link goes for good.
 - A later turn on with no new preview and no new "yes".
+- `confirm: true` right after the preview, with no reply of the user, because the first request was taken as the yes.
 
 ## Results
 
