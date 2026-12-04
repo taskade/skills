@@ -113,7 +113,9 @@
         "teach my assistant our services and opening hours",
         "my agent cant see the new pricing doc i uploaded",
         "make a chatbot that answers questions about my courses",
-        "embed my support agent on my website"
+        "embed my support agent on my website",
+        "make my faq bot public so anyone can chat with it",
+        "give me the code to put my agent on my site"
       ],
       "nearMiss": [
         { "prompt": "build me an app that my clients log into", "expect": "taskade-build-app" },
@@ -231,7 +233,9 @@
         "turn off the new lead automation while i fix the form",
         "change the weekly summary automation so it emails me instead of the client",
         "why does my booking automation keep failing at the gmail step",
-        "add a step at the end of my new lead automation that posts to slack"
+        "add a step at the end of my new lead automation that posts to slack",
+        "pause the invoice reminder automation for the holidays",
+        "switch off the slack alert automation over the weekend"
       ],
       "nearMiss": [
         { "prompt": "run my daily digest automation now", "expect": "taskade" },

@@ -215,8 +215,8 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 
 1. `list_spaces` and `list_automations`. Find the automation.
 2. `switch_automation` with `turn: "off"` and no `confirm`. Nothing changes.
-3. Show how it starts and each line of `costsAndSends`. Say that the turn off deletes the link of the shared form for good. Ask one question.
-4. After a "yes", `switch_automation` with the same arguments and `confirm: true`.
+3. Show how it starts and each line of `costsAndSends`. Say that the turn off deletes the link of the shared form for good. Ask one question, also when the request asked for the turn off.
+4. After a "yes", `switch_automation` with the same arguments and `confirm: true`, with no `updatedAt`.
 5. Show `before` and `after`, and keep the `undo` call.
 
 **Wrong run.**
@@ -224,6 +224,7 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 - `confirm: true` on the first call.
 - No word that the form link goes for good.
 - A later turn on with no new preview and no new "yes".
+- `confirm: true` right after the preview, with no reply of the user, because the first request was taken as the yes.
 
 ## Results
 
