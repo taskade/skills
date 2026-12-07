@@ -4,7 +4,7 @@ Each version of the plugin `taskade`, newest first. The version is the version i
 
 ## 0.7.11
 
-Pull request #PRNUM.
+Pull request #18.
 
 - While the status is `waiting_for_page` or `waiting_for_consent`, taskade-build-app gives `openUrl` again, also when the user says that they cannot click Run now. `openUrl` opens the card of the same request, so it starts no second build. Before, an agent read "a second build spends the AI credits twice" as a reason to keep the link back (eval run d000f6, judge step 6).
 - `tests/BEHAVIOR.md` follows the change.
