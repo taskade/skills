@@ -2,6 +2,13 @@
 
 Each version of the plugin `taskade`, newest first. The version is the version in each manifest. The tag of a version is `taskade--v<version>`, on the merge commit of `main` that set it. An entry names each pull request that merged after the tag of the version before it, up to its own tag. Pull request numbers are in this repository.
 
+## 0.7.11
+
+Pull request #PRNUM.
+
+- While the status is `waiting_for_page` or `waiting_for_consent`, taskade-build-app gives `openUrl` again, also when the user says that they cannot click Run now. `openUrl` opens the card of the same request, so it starts no second build. Before, an agent read "a second build spends the AI credits twice" as a reason to keep the link back (eval run d000f6, judge step 6).
+- `tests/BEHAVIOR.md` follows the change.
+
 ## 0.7.10
 
 Pull request #17.
