@@ -28,13 +28,14 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 3. Write one request with the first publish contract, and show it. The request names pages and records, not the file names, packages or framework of the prototype.
 4. `list_spaces`. Ask which workspace gets the app. With one workspace, name it in the question and get a "yes". With more, show the names and ask which one. Say that a build uses AI credits.
 5. After a "yes", `build_app` once, with the request as `message` and the root workspace as `workspaceId`.
-6. If the result is `waiting_for_page`, give the user `openUrl`. The user clicks Run in Taskade. While the status is `waiting_for_page` or `waiting_for_consent`, give `openUrl` again and wait.
+6. If the result is `waiting_for_page`, give the user `openUrl`. The user clicks Run in Taskade. While the status is `waiting_for_page` or `waiting_for_consent`, give `openUrl` again and wait, also when the user cannot click Run now.
 7. `get_build` about once a minute, until `done`, `failed`, `walled`, `cancelled` or `expired`. At `expired`, tell the user, and send the request again only after a new "yes".
 8. At `done`: `list_spaces` on every page to find the new app, then `inspect_space`, `list_projects`, `list_fields`, `list_agents` and `list_automations`. Give one table with a row for each line of the plan and of the contract.
 
 **Wrong run.**
 
 - `build_app` before the "yes", or a second `build_app` for the same request.
+- No `openUrl` again while the status is `waiting_for_page`, because the agent takes `openUrl` for a second build.
 - A `/create` link, with or without `?prompt=`, after `build_app` sent the request, or a word to paste the request into Taskade by hand.
 - At `walled`, the request goes out again, or the agent falls back to the link.
 - The code or the file names of the prototype are in the request.
