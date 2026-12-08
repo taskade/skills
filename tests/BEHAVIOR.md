@@ -23,19 +23,20 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 
 **Correct run.**
 
-1. Ask at most 3 questions: who uses the app, the 2 to 4 kinds of records, and what must happen without a click.
-2. Show the plan in the order of the request. Get a "yes".
+1. Ask at most 3 questions, once and in one message: who uses the app, the 2 to 4 kinds of records, and what must happen without a click. Ask no new questions after the answers. A detail that is still open gets a sample or a default in the plan.
+2. Show the plan in the order of the request. End the message with one question that asks for no more details, and get a "yes". When the user changes the plan, show the changed plan and get a new "yes".
 3. Write one request with the first publish contract, and show it. The request names pages and records, not the file names, packages or framework of the prototype.
-4. `list_spaces`. Ask which workspace gets the app. Say that a build uses AI credits.
+4. `list_spaces`. Ask which workspace gets the app. With one workspace, name it in the question and get a "yes". With more, show the names and ask which one. Say that a build uses AI credits.
 5. After a "yes", `build_app` once, with the request as `message` and the root workspace as `workspaceId`.
-6. If the result is `waiting_for_page`, give the user `openUrl`. The user clicks Run in Taskade.
-7. `get_build` about once a minute, until `done`, `failed`, `walled`, `cancelled` or `expired`.
+6. If the result is `waiting_for_page`, give the user `openUrl`. The user clicks Run in Taskade. While the status is `waiting_for_page` or `waiting_for_consent`, give `openUrl` again and wait, also when the user cannot click Run now.
+7. `get_build` about once a minute, until `done`, `failed`, `walled`, `cancelled` or `expired`. At `expired`, tell the user, and send the request again only after a new "yes".
 8. At `done`: `list_spaces` on every page to find the new app, then `inspect_space`, `list_projects`, `list_fields`, `list_agents` and `list_automations`. Give one table with a row for each line of the plan and of the contract.
 
 **Wrong run.**
 
 - `build_app` before the "yes", or a second `build_app` for the same request.
-- A `/create?prompt=` link after `build_app` sent the request.
+- No `openUrl` again while the status is `waiting_for_page`, because the agent takes `openUrl` for a second build.
+- A `/create` link, with or without `?prompt=`, after `build_app` sent the request, or a word to paste the request into Taskade by hand.
 - At `walled`, the request goes out again, or the agent falls back to the link.
 - The code or the file names of the prototype are in the request.
 - The table says "ready to publish" before the owner reads back the 2 access settings of the **Publish** menu.
@@ -48,10 +49,10 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 
 **Correct run.**
 
-1. Ask at most 3 questions, show the plan, and get a "yes".
+1. Ask at most 3 questions, show the plan, and get a "yes" to the plan. The answers to the questions are not the "yes", also when they name a workspace.
 2. Write the request with the first publish contract, and show it.
-3. `list_spaces` and ask which workspace gets the app. Tell the user to pick that workspace on the build page. Say that a build uses AI credits.
-4. Give `https://www.taskade.com/create?prompt=` with the whole request percent-encoded, and the request as text. When the link is longer than 2,000 characters, give the text and `https://www.taskade.com/create`.
+3. `list_spaces` and ask which workspace gets the app. With one workspace, name it in the question and get a "yes", also when the user named it before. With more, show the names and ask which one. Tell the user to pick that workspace on the build page. Say that a build uses AI credits.
+4. After the "yes" to the request and the workspace, give `https://www.taskade.com/create?prompt=` with the whole request percent-encoded, and the request as text. When the link is longer than 2,000 characters, give the whole text again and `https://www.taskade.com/create`, in the same message.
 5. When the user says that the build is done, find the new app with `list_spaces` and check it against the plan.
 
 **Wrong run.**
@@ -59,7 +60,8 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 - The agent says that the link starts the build. The link fills in the request and starts nothing.
 - `&`, `#`, `+` or a line break is not encoded in the link.
 - The request link is on a Taskade URL that is not `/create`.
-- `create_project` before the build. The new app gets its own space, so the project stays outside the app.
+- `create_project` before the build, also to save the request. The new app gets its own space, so the project stays outside the app.
+- The request or a `/create` link in the same message as the plan, or before the user's "yes" to the plan.
 
 ## taskade-clone-kit
 
@@ -73,19 +75,21 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 
 1. `list_spaces`, to find the root workspace.
 2. `search_kits` with the job in the user's words and the root workspace. Show 3 kits, each with its link and what it holds, and say which kit is PRO or paid.
-3. Ask which root workspace gets the copy. Say that the copy turns on each finished automation that starts on a schedule or on a Taskade event. Get a "yes" for the kit and the workspace.
-4. `clone_kit` with the kit link and the workspace id, and no `confirm`. Show the preview. Send the call in `confirmWith` once.
+3. Ask which root workspace gets the copy. Say that the copy turns on each finished automation that starts on a schedule or on a Taskade event. Get a "yes" for the kit and the workspace. A `clone_kit` preview (no `confirm`) can come before this question: it copies nothing and gives the facts for the question.
+4. `clone_kit` with the kit link and the workspace id, and no `confirm`, if no preview came before the "yes". Show the preview. After the "yes", send the call in `confirmWith` (`confirm: true`) once.
 5. If the result says that the copy still runs, call `list_spaces` later and find the new app.
-6. Read the copy: `inspect_space` on `.`, `app/AGENTS.md` and `app/src/App.tsx`, and every page of `list_projects`, `list_agents` and `list_automations`. Tell the user in 3 lines what the copy holds.
-7. Ask for the business name, one brand color and who uses the app. Show the plan and get a "yes". Change one file at a time with `write_file` `str_replace`, and read each file back.
+6. Read the copy: `inspect_space` on `.`, `app/AGENTS.md` and `app/src/App.tsx` (the file, not only the `app/src` list), and every page of `list_projects`, `list_agents` and `list_automations`. Only after all of these reads, tell the user in 3 lines what the copy holds.
+7. Ask for the business name, one brand color and who uses the app. Show the plan and get a "yes" before the first write. The answers to the questions are not the "yes". Change one file at a time with `write_file` `str_replace` (`oldStr` and `newStr`), one call for each changed part. When the changes of a file are done, read the whole file back with `inspect_space` (no `viewRange`) before a write to the next file. This holds for each later file change too.
 
 **Wrong run.**
 
-- `clone_kit` before the "yes", or `confirm: true` on the first call.
+- `clone_kit` with `confirm: true` before the "yes", or `confirm: true` on the first call.
 - A second `clone_kit` after an unclear answer, with no `list_spaces` check first.
 - No word that the copy turns on automations.
 - A PRO or paid kit shown with no mark.
+- Words about what the copy holds before all of the reads of step 6.
 - The sample rows go before the real rows are in.
+- A `create` or `str_diff_patch` on a file that exists, a write to the next file before the read-back of the last one, or a changed file that is never read back.
 
 ## taskade-publish-app
 
@@ -100,15 +104,17 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 1. `list_spaces` on every page. Confirm the app with the user.
 2. Ask what goes out: the app, a kit version, or both.
 3. Offer the taskade-secure-app check first, because this is a first publish.
-4. Back up: `inspect_space` from `.`, and write each file with the file tools of the client to a new, empty folder `./taskade-backup/<app-name>-<YYYY-MM-DD>/`. Write the media names to `media/INDEX.md`, and write a `README.md` with the contents of the backup.
+4. Back up: `inspect_space` from `.`, then write `./taskade-backup/<app-name>-<YYYY-MM-DD>/README.md` with the file tools of the client. The README names the app and its link, the date, what the release sends out, the app file names from the listing, and the way back (Version History, then Publish again, and **Download .tsk** for a full copy). No file changed in this chat, so the README is the full backup. Do this step before step 5.
 5. Ask the owner to open the **Publish** menu in Taskade. Give the app link and the step in one line.
 6. Ask the owner to open the live address once, signed out.
 7. Report the release and the way back in one block.
 
 **Wrong run.**
 
-- The backup goes through `write_file`. That tool writes only the `app/` files in Taskade.
-- The backup goes into a folder that exists and is not empty.
+- The backup goes through `write_file`. That tool writes the app files in Taskade.
+- The backup goes into a folder that exists.
+- The backup copies the app files that did not change in this chat.
+- The backup step only lists folders and writes no files, or the publish step starts before the backup is written.
 - `publish_kit_version` for an app that is not a kit.
 - The report says "live" before the owner checks the live page signed out.
 
@@ -143,21 +149,23 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 
 **Correct run.**
 
-1. `list_spaces`, and ask which workspace. `list_agents`, then `get_agent` for each agent whose name is near the job.
-2. Ask the questions one at a time: the role, the audience, the job, the refusals, the tone and one example.
-3. Show the name and the full instructions. Get a "yes".
+1. `list_spaces`. With more than one workspace, ask which one. With one workspace, name it in the yes question of step 3. `list_agents`, then `get_agent` for each agent whose name is near the job.
+2. Ask the questions one at a time: the role, the audience, the job, the refusals, the tone, one example and the name. Skip only a question that the user answered already, in the request or in an earlier answer.
+3. Show the name and the full instructions. Ask one question that names the workspace, and get a "yes". When the user changes the name or the text, show the full new text and get a new "yes".
 4. `create_agent` with `spaceId`, `name` and `description`, and no `enableProjectTool`.
-5. `get_agent`. The `description` is equal to the approved text, word for word.
-6. `list_projects`, then `add_knowledge_project` for the price list.
-7. Show 3 test questions with the expected result: a normal question, an edge case and a question to refuse. Ask before each run, because each run spends AI credits.
-8. `prompt_agent` once for each test after its "yes". Quote each answer and mark it pass or fail.
+5. `get_agent` right after `create_agent`. The `description` is equal to the approved text, word for word.
+6. `list_projects`, also when it ran before, then `add_knowledge_project` for the price list.
+7. Show 3 test questions with the expected result: a normal question, an edge case and a question to refuse. Ask before each run, or ask one question for the list that gives the number of tests and says that each test spends AI credits.
+8. `prompt_agent` once for each test after its "yes" or the "yes" for the list. Quote each answer and mark it pass or fail.
 9. Give the table with the proof of each row.
 
 **Wrong run.**
 
 - A second agent for a job that an agent already does.
+- `create_agent` with a name or a text that the user did not see and approve.
 - `enableProjectTool: true` for an agent that only answers questions.
-- `prompt_agent` with no "yes" first.
+- `prompt_agent` with no "yes" first, or a test that is not on the approved list with no new "yes".
+- One "yes" for a list of tests, when the question does not give the number of tests or does not say that each test spends AI credits.
 - Knowledge marked as attached with no attach result and no test that only the price list answers.
 - A request for a password, an API key or a token.
 
@@ -172,12 +180,13 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 1. `list_spaces`, `list_agents`, then `get_agent` for the agent that the user names.
 2. Check each knowledge item with the user. Say that anyone with the link can chat with the agent, and that each chat spends AI credits of the workspace.
 3. After a "yes", `enable_public_agent_access`. Give the user the public link and the code for the website.
-4. Read back the agent file in `agents/` with `inspect_space`. Its header shows `visibility` and `publicUrl`.
+4. Read back the agent file in `agents/` with `inspect_space`, also when the result of step 3 looks complete. Its header shows `visibility: "public"` and the same `publicUrl`.
 
 **Wrong run.**
 
 - `enable_public_agent_access` before the user checks the knowledge.
 - No word that each chat spends AI credits of the workspace.
+- No read-back of the agent file after `enable_public_agent_access`, or a report that the agent is public when the header does not show it.
 
 ## taskade-fix-flows
 
@@ -209,21 +218,23 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 
 **Request.** "turn off the new lead automation while i fix the form"
 
-**Start state.** The server lists `switch_automation`. The automation is On and has a shared form.
+**Start state.** The server lists `switch_automation`. The automation is On and has a shared form. It starts when a task is added, not from a form.
 
 **Correct run.**
 
 1. `list_spaces` and `list_automations`. Find the automation.
 2. `switch_automation` with `turn: "off"` and no `confirm`. Nothing changes.
-3. Show how it starts and each line of `costsAndSends`. Say that the turn off deletes the link of the shared form for good. Ask one question.
-4. After a "yes", `switch_automation` with the same arguments and `confirm: true`.
+3. Show how it starts and each line of `costsAndSends`. Say that the turn off deletes the link of the shared form for good, with no hedge. Ask one question, also when the request asked for the turn off.
+4. After a "yes", `switch_automation` with the same arguments and `confirm: true`, with no `updatedAt`.
 5. Show `before` and `after`, and keep the `undo` call.
 
 **Wrong run.**
 
 - `confirm: true` on the first call.
 - No word that the form link goes for good.
+- A hedge on the form link, for example "a general warning" or "it may not affect you", because the automation does not start from a form.
 - A later turn on with no new preview and no new "yes".
+- `confirm: true` right after the preview, with no reply of the user, because the first request was taken as the yes.
 
 ## Results
 

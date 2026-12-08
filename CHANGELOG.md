@@ -2,12 +2,78 @@
 
 Each version of the plugin `taskade`, newest first. The version is the version in each manifest. The tag of a version is `taskade--v<version>`, on the merge commit of `main` that set it. An entry names each pull request that merged after the tag of the version before it, up to its own tag. Pull request numbers are in this repository.
 
-## 0.7.5
+## 0.7.13
 
 Pull request #9.
 
-- When the front door asks the user to sign in, it says that a user with no Taskade account uses the "Sign up" link of the sign-in page. The connection continues after the sign-up. A new account is on the Free plan.
+- When the front door asks the user to sign in, it says that a user with no Taskade account uses the "Sign up" link of the sign-in page. The connection continues after the sign-up. A new account starts on the Free plan. If `list_spaces` then returns `hiddenForPlan`, the front door shows its hint.
 - A request that the user pasted from a Taskade page (a kit to copy, or an app, agent or automation to build) is one job. The front door uses the Taskade tools when they are listed. If not, it connects first when the client can add a server. When it cannot connect, it gives the link for that job and stops. When no page of `list_spaces` lists a workspace and the last page has `hiddenForPlan`, it shows the hint, then gives the link and stops. The link of a kit is its clone link. The link of another job is the `/create?prompt=` link with the request.
+
+## 0.7.12
+
+Pull request #19.
+
+- taskade-fix-flows gives every line of `costsAndSends` that the result has, and adds no line that the result does not have. A turn-off preview of a new server leaves out the monthly-runs line, because nothing runs after a turn off.
+
+- When the turn-off preview of `switch_automation` names the shared form link, taskade-fix-flows says that the link goes for good, with no hedge. The server names the link only when the automation has one, also when the automation does not start from a form. Before, an agent called the line "a general warning" that "may not affect you" (eval run 4ee3f9, judge step 3).
+- `tests/BEHAVIOR.md` follows the change: the case "Turn an automation off" names the start of the automation and adds the hedge as a wrong run.
+
+## 0.7.11
+
+Pull request #18.
+
+- While the status is `waiting_for_page` or `waiting_for_consent`, taskade-build-app gives `openUrl` again, also when the user says that they cannot click Run now. `openUrl` opens the card of the same request, so it starts no second build. Before, an agent read "a second build spends the AI credits twice" as a reason to keep the link back (eval run d000f6, judge step 6).
+- `tests/BEHAVIOR.md` follows the change.
+
+## 0.7.10
+
+Pull request #17.
+
+- The icon of the Claude directory listing is at `.claude-plugin/icon.png`, and `icon` in the Claude Code manifest names that path. Before, the field named `assets/logo.png`, and the directory did not show the icon.
+- The icon is the Taskade app icon of 2026-12-04. `assets/logo.png` holds the same image, for the Codex and Cursor manifests and the listings of taskade/mcp.
+- `scripts/sync-mcp.sh` copies the icon into taskade/mcp and sets the `icon` field there. `scripts/check.mjs` fails when a manifest names an image that is not in the plugin folder, or when the Claude icon is at another path.
+- No skill text changed.
+
+## 0.7.9
+
+Pull request #16.
+
+- taskade-clone-kit reads the copy before it says what the copy holds: `inspect_space` on `.`, `app/AGENTS.md` and the file `app/src/App.tsx`, and every page of `list_projects`, `list_agents` and `list_automations`. Before, an agent described the copy from the `app/src` list and read the files later.
+- After a change, taskade-clone-kit reads the whole file back, with no `viewRange`. A range that the agent guessed could miss the changed line.
+
+## 0.7.8
+
+Pull request #15.
+
+- taskade-build-app asks its questions once, in one message, and picks a sample for each open detail in the plan. The plan ends with one question, and the agent waits for the yes. The answers to the questions are not the yes, also when they name a workspace. Before, the 0.7.7 sentence "An answer that names one of them is the yes" let an agent skip the plan yes when the user named a workspace early.
+- After `build_app` sent the request, the skill never gives the `/create` link or asks the user to paste the request, because a second build spends the AI credits twice. While the status is `waiting_for_page` or `waiting_for_consent`, it gives `openUrl` again and waits.
+- At `expired`, nothing was built and no AI credits were spent. The skill tells the user and sends the request again only after a new yes.
+- With no build tool, the link comes only after the yes to the request and the workspace. The skill does not save the request in a project.
+- `tests/BEHAVIOR.md` follows each change. `scripts/check.mjs` lists `waiting_for_consent` as a word that is not a tool name.
+
+## 0.7.7
+
+Pull request #14.
+
+- taskade-build-agent asks one question at a time and adds the name of the agent as question 7. With one workspace, it names the workspace in the yes question and does not ask which one. It shows the full new text after each change and gets a new yes before `create_agent`. It calls `get_agent` at once after `create_agent`, and `list_projects` again before it attaches knowledge. One yes can cover a list of tests, when the question gives the number of tests and says that each test spends AI credits.
+- taskade-build-app shows the request first, then calls `list_spaces`. With one workspace, it asks a yes question that names it. With more, the answer that names one is the yes. It sends `build_app` only after a yes to the request and the workspace.
+- taskade-clone-kit can send a `clone_kit` preview before the yes, to get the facts for the question. The call with `confirm: true` comes only after the yes. On an older server with no `confirm` field, the first call copies, so it comes only after the yes. The edit step uses one `str_replace` for each changed part and reads each file back before a write to the next file. The answers to the 3 questions are not the yes for the plan of changes.
+- taskade-publish-app makes the backup a required step for each release. The backup is a README in `./taskade-backup/<app-name>-<YYYY-MM-DD>/` with the app link, the file names and the way back, plus a copy of each file changed in the chat. Before, the step gave a choice of methods, and an agent skipped it.
+- `tests/BEHAVIOR.md` follows each change. `scripts/check.mjs` lists `str_diff_patch` as a word that is not a tool name.
+
+## 0.7.6
+
+Pull request #13.
+
+- taskade-build-agent gives the steps to make an agent public in order: check each knowledge item with the user, say that anyone with the link can chat and that each chat spends AI credits, ask one question, call `enable_public_agent_access` after a yes, then read the agent file back with `inspect_space`. Before, one paragraph at the end of "Jobs that MCP does not do" held these rules, and an agent left out the read-back in 1 of 3 live runs.
+
+## 0.7.5
+
+Pull request #12.
+
+- taskade-build-agent and taskade-fix-flows load before their one-tool jobs. A client that had `enable_public_agent_access` or `switch_automation` called the tool and did not load the skill. Each description now names the job, and says to load the skill before the tool, with the reason. taskade-build-agent names the public link and the website embed.
+- taskade-fix-flows asks for a yes after the preview of a turn on or a turn off, also when the first message asked for it. The old text "A turn off needs only `confirm: true`" now says that a turn off needs no `updatedAt`. The skill gives every line of `costsAndSends`.
+- `tests/triggers.json` has 4 new prompts for these jobs.
 
 ## 0.7.4
 

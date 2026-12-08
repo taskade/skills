@@ -22,6 +22,7 @@ A collision is a pair of descriptions whose content words overlap at 0.14 or abo
 | After the changes of version 0.7.0 | 231 | 231 | 0 |
 | After the changes of version 0.7.1 | 232 | 232 | 0 |
 | After the changes of version 0.7.3 | 242 | 242 | 0 |
+| After the changes of version 0.7.5 | 246 | 246 | 0 |
 
 No prompt that passed before fails after the changes.
 
@@ -475,3 +476,71 @@ A second judge, an agent that read only the 14 names and descriptions and saw no
 ## Version 0.7.4
 
 Version 0.7.4 changes no `name` and no `description`. It changes only the bodies of skills. The picks of version 0.7.3 hold, and no prompt needs a new judgment.
+
+## Version 0.7.5
+
+Version 0.7.5 changes 2 descriptions. A pick on paper did not find the defect. The MCP behavior eval of taskade/taskcade runs the cases of `BEHAVIOR.md` in a real client against the staging server. In it, a client with `enable_public_agent_access` or `switch_automation` called the tool at once for "embed my support agent on my website" and "turn off the new lead automation while i fix the form", and loaded no skill in 5 of 5 runs. Both prompts are `must` prompts of this file, and both pass on paper. A pick on paper answers "which skill fits?". A live client also answers "a skill, or the tool now?". When one tool fits the request, a live client can skip the skill. So each description now says to load the skill before that tool, and why.
+
+- taskade-build-agent names the public link and the website embed, and quotes "make my agent public" and "embed my agent on my website". It says to load the skill before an agent goes public, because the user must check each knowledge item first, and each visitor chat spends AI credits of the workspace.
+- taskade-fix-flows starts with "Fix, turn on or turn off", and quotes "pause my automation". It says to load the skill before any change or switch of an automation, because each one needs a preview, the owner's yes and a way back, and a turn off deletes the link of a shared form.
+
+After the change, the skill loaded in 9 of 9 live runs of these 2 cases.
+
+Before:
+
+> Create, tune and test a custom AI agent in the user's Taskade workspace, with instructions that the user approves, the projects and files that it must know, and a few approved test questions with each answer shown. Use when the user says "make me an agent", "build an AI agent in Taskade", "train an agent on my docs", "teach my agent about my business", "my agent gives wrong answers", "change my agent's instructions", "test my agent" or "delete my agent". Not for asking an agent to do work (the front door taskade), an automation (Taskade EVE builds it, see the front door taskade), a broken app (taskade-fix-app) or a new app (taskade-build-app).
+
+After:
+
+> Create, tune, test and share a custom AI agent in the user's Taskade workspace, with instructions that the user approves, the projects and files that it must know, a few approved test questions with each answer shown, and a public link or a website embed. Load it before you make an agent public, because the user must check each knowledge item first, and each visitor chat spends AI credits of the workspace. Use when the user says "make me an agent", "build an AI agent in Taskade", "train an agent on my docs", "teach my agent about my business", "my agent gives wrong answers", "change my agent's instructions", "test my agent", "make my agent public", "embed my agent on my website" or "delete my agent". Not for asking an agent to do work (the front door taskade), an automation (Taskade EVE builds it, see the front door taskade), a broken app (taskade-fix-app) or a new app (taskade-build-app).
+
+Before:
+
+> Make the user's Taskade automations work. It reads each automation and its last runs, finds the ones that are off, incomplete or failing, changes the value of a step setting with a preview and the owner's yes, turns an automation on or off with a preview and a yes, and gives the way back. It can also append a new last step to an automation that is Off. A fix that the tools cannot make, for example a removed step, an approval step before a send or a different start, becomes a request for Taskade EVE. Use when the user says "my automation failed", "my automation does not run", "it uses too many credits", "the email never arrived", "turn my automation on" or "turn off this automation". Not for a new automation or one run of an automation now (the front door taskade), a status report of the workspace (taskade-report), or the automations of a kit that the user just copied (taskade-clone-kit).
+
+After:
+
+> Fix, turn on or turn off the user's Taskade automations. Load it before any change or switch of an automation, because each one needs a preview, the owner's yes and a way back, and a turn off deletes the link of a shared form. It reads each automation and its last runs, finds the ones that are off, incomplete or failing, changes the value of a step setting, and can add a last step to an automation that is Off. A fix that the tools cannot make, for example a removed step, an approval step before a send or a different start, becomes a request for Taskade EVE. Use when the user says "my automation failed", "my automation does not run", "it uses too many credits", "the email never arrived", "turn my automation on", "turn off this automation" or "pause my automation". Not for a new automation or one run of an automation now (the front door taskade), a status report of the workspace (taskade-report), or the automations of a kit that the user just copied (taskade-clone-kit).
+
+The new prompts of version 0.7.5, with their picks:
+
+| Owner | Prompt | Kind | Expected | Pick |
+|---|---|---|---|---|
+| taskade-build-agent | make my faq bot public so anyone can chat with it | must | taskade-build-agent | taskade-build-agent |
+| taskade-build-agent | give me the code to put my agent on my site | must | taskade-build-agent | taskade-build-agent |
+| taskade-fix-flows | pause the invoice reminder automation for the holidays | must | taskade-fix-flows | taskade-fix-flows |
+| taskade-fix-flows | switch off the slack alert automation over the weekend | must | taskade-fix-flows | taskade-fix-flows |
+
+A second judge, an agent that read only the 14 names and descriptions of version 0.7.5 and saw no expected skill, judged each of the 239 different prompts once. It gave no answer for 2 prompts. It picked a skill for the other 237, and agreed on 234 of them. The record keeps the expected picks and names the risk of each difference:
+
+| Prompt | Expected | Second pick | Risk |
+|---|---|---|---|
+| the form on my app stopped sending me the email | taskade-fix-app | taskade-fix-flows | The record of version 0.7.3 names this risk. This version adds "a shared form" to the description of taskade-fix-flows, so the risk can be larger. The body of taskade-fix-app sends an automation cause to taskade-fix-flows. |
+| how much does taskade cost for a team of 5 | taskade | none | The front door does not quote a price question. This version does not change the front door. |
+| how do i turn on two factor login for my taskade account | taskade | none | The front door does not quote an account setting. This version does not change the front door. |
+| move my notion notes into taskade | taskade-markdown | no answer | The judge left it out. This version does not change taskade-markdown. |
+| whats the weather in lisbon tomorrow | none | no answer | The judge left it out. |
+
+## Version 0.7.6
+
+Version 0.7.6 changes no `name` and no `description`. It changes only the body of taskade-build-agent. The picks of version 0.7.5 hold, and no prompt needs a new judgment.
+
+## Version 0.7.7
+
+Version 0.7.7 changes no `name` and no `description`. It changes only the bodies of taskade-build-agent, taskade-build-app, taskade-clone-kit and taskade-publish-app. The picks of version 0.7.5 hold, and no prompt needs a new judgment.
+
+## Version 0.7.8
+
+Version 0.7.8 changes no `name` and no `description`. It changes only the body of taskade-build-app. The picks of version 0.7.5 hold, and no prompt needs a new judgment.
+
+## Version 0.7.9
+
+Version 0.7.9 changes no `name` and no `description`. It changes only the body of taskade-clone-kit. The picks of version 0.7.5 hold, and no prompt needs a new judgment.
+
+## Version 0.7.11
+
+Version 0.7.11 changes no `name` and no `description`. It changes only the body of taskade-build-app. The picks of version 0.7.5 hold, and no prompt needs a new judgment.
+
+## Version 0.7.12
+
+Version 0.7.12 changes no `name` and no `description`. It changes only the body of taskade-fix-flows. The picks of version 0.7.5 hold, and no prompt needs a new judgment.
