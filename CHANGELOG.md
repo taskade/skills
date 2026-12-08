@@ -7,6 +7,7 @@ Each version of the plugin `taskade`, newest first. The version is the version i
 Pull request #19.
 
 - When the turn-off preview of `switch_automation` names the shared form link, taskade-fix-flows says that the link goes for good, with no hedge. The server names the link only when the automation has one, also when the automation does not start from a form. Before, an agent called the line "a general warning" that "may not affect you" (eval run 4ee3f9, judge step 3).
+- `tests/BEHAVIOR.md` follows the change: the case "Turn an automation off" names the start of the automation and adds the hedge as a wrong run.
 
 ## 0.7.11
 
