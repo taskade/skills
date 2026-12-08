@@ -2,6 +2,15 @@
 
 Each version of the plugin `taskade`, newest first. The version is the version in each manifest. The tag of a version is `taskade--v<version>`, on the merge commit of `main` that set it. An entry names each pull request that merged after the tag of the version before it, up to its own tag. Pull request numbers are in this repository.
 
+## 0.7.12
+
+Pull request #19.
+
+- taskade-fix-flows gives every line of `costsAndSends` that the result has, and adds no line that the result does not have. A turn-off preview of a new server leaves out the monthly-runs line, because nothing runs after a turn off.
+
+- When the turn-off preview of `switch_automation` names the shared form link, taskade-fix-flows says that the link goes for good, with no hedge. The server names the link only when the automation has one, also when the automation does not start from a form. Before, an agent called the line "a general warning" that "may not affect you" (eval run 4ee3f9, judge step 3).
+- `tests/BEHAVIOR.md` follows the change: the case "Turn an automation off" names the start of the automation and adds the hedge as a wrong run.
+
 ## 0.7.11
 
 Pull request #18.

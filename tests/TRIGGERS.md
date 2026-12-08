@@ -540,3 +540,7 @@ Version 0.7.9 changes no `name` and no `description`. It changes only the body o
 ## Version 0.7.11
 
 Version 0.7.11 changes no `name` and no `description`. It changes only the body of taskade-build-app. The picks of version 0.7.5 hold, and no prompt needs a new judgment.
+
+## Version 0.7.12
+
+Version 0.7.12 changes no `name` and no `description`. It changes only the body of taskade-fix-flows. The picks of version 0.7.5 hold, and no prompt needs a new judgment.

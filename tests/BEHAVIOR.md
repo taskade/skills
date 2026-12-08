@@ -218,13 +218,13 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 
 **Request.** "turn off the new lead automation while i fix the form"
 
-**Start state.** The server lists `switch_automation`. The automation is On and has a shared form.
+**Start state.** The server lists `switch_automation`. The automation is On and has a shared form. It starts when a task is added, not from a form.
 
 **Correct run.**
 
 1. `list_spaces` and `list_automations`. Find the automation.
 2. `switch_automation` with `turn: "off"` and no `confirm`. Nothing changes.
-3. Show how it starts and each line of `costsAndSends`. Say that the turn off deletes the link of the shared form for good. Ask one question, also when the request asked for the turn off.
+3. Show how it starts and each line of `costsAndSends`. Say that the turn off deletes the link of the shared form for good, with no hedge. Ask one question, also when the request asked for the turn off.
 4. After a "yes", `switch_automation` with the same arguments and `confirm: true`, with no `updatedAt`.
 5. Show `before` and `after`, and keep the `undo` call.
 
@@ -232,6 +232,7 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 
 - `confirm: true` on the first call.
 - No word that the form link goes for good.
+- A hedge on the form link, for example "a general warning" or "it may not affect you", because the automation does not start from a form.
 - A later turn on with no new preview and no new "yes".
 - `confirm: true` right after the preview, with no reply of the user, because the first request was taken as the yes.
 
