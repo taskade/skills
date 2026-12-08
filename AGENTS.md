@@ -6,7 +6,7 @@ This repository holds agent skills for [Taskade](https://www.taskade.com). The s
 
 - Start with the front-door skill: `plugins/taskade/skills/taskade/SKILL.md`. Taskade publishes the front-door skill at `https://www.taskade.com/SKILL.md`.
 - The tools come from the hosted Taskade MCP server: `https://www.taskade.com/mcp`. The user signs in with a Taskade account through OAuth.
-- MCP access is part of every paid Taskade plan (Starter and up).
+- MCP access is part of every Taskade plan, Free included, with a daily number of MCP calls for each plan.
 - The skill `taskade-markdown`, the view advice of `taskade`, and the plan and build request of `taskade-build-app` work with no connection. The user needs a Taskade account to import a file, to change a view or to start a build.
 - Taskade EVE builds an app inside Taskade, and makes the automation changes that the tools cannot make (remove a step, add a branch or an approval, change the start). Write the request for Taskade EVE. When the server lists `eve_build`, the skills send the request, and the user clicks Run in the open Taskade tab. The owner publishes the app and chooses who can use it in Taskade. When the server lists the tools, the skills turn an automation On or Off, change a step setting, and set the sign-up of an app, each with a preview and the owner's yes. They also create an automation Off, add a step at the end of one that is Off, copy an app kit and publish an agent on a public link. The owner connects each account in Taskade.
 - Name each new skill `taskade-<verb>-<object>` for a job or `taskade-<noun>` for a reference. The front door stays `taskade`.
