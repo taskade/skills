@@ -2,6 +2,14 @@
 
 Each version of the plugin `taskade`, newest first. The version is the version in each manifest. The tag of a version is `taskade--v<version>`, on the merge commit of `main` that set it. An entry names each pull request that merged after the tag of the version before it, up to its own tag. Pull request numbers are in this repository.
 
+## 0.7.14
+
+Pull request #21.
+
+- The front door names three app tools of the hosted server in "Jobs and tools": `list_my_apps` finds an app and checks its health, `app_versions` lists the versions of an app and puts the app back to one of them, and `export_app` downloads an app as a .tsk backup file. The server lists the three tools, and its instructions tell an agent to call `list_my_apps` to find an app and check its health.
+- Two new rules. A restore with `app_versions` shows what will change first and needs the user's "yes". The download link of `export_app` goes only to the user.
+- `hosted-tools.json` is synced from the public tool list (`node scripts/hosted-tools.mjs sync`). It now also holds `search`, `fetch` and `set_app_list_private`, and the title and the flags of each tool.
+
 ## 0.7.13
 
 Pull request #9.

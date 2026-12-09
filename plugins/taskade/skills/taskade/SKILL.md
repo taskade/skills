@@ -138,6 +138,9 @@ Do one job at a time. Start a job only after the user picks it.
 | Find an app kit and copy it into a workspace (when the server lists the tools) | `search_kits`, `clone_kit` |
 | Publish an agent on a public link, with the code for a website (when the server lists the tool) | `enable_public_agent_access` |
 | See who can use each list of an app, or set who can sign up (when the server lists the tools) | `app_access`, `app_users` |
+| Find an app and check its health (when the server lists the tool) | `list_my_apps` |
+| See the versions of an app, or put the app back to an earlier version (when the server lists the tool) | `app_versions` |
+| Download an app as a .tsk backup file (when the server lists the tool) | `export_app` |
 | Learn how the parts of Taskade fit together, or get a step-by-step recipe (when the server lists the tool) | `learn_taskade` |
 | Build a new app, or a job in the Taskade EVE row above | Write the request, then `build_app` and `get_build` when the server lists them (see "Hand off to Taskade EVE") |
 
@@ -237,6 +240,8 @@ An app kit is a finished Taskade Genesis app that anyone can copy into a workspa
 - Never put a password, an API key or a token in a request for Taskade EVE or in a link.
 - Never ask the user to paste a personal access token into the chat. The user puts the token in the client configuration. If the user pastes one anyway, do not repeat it. Tell the user to revoke it under "Personal access tokens" at `https://www.taskade.com/settings/api`, and to create a new one there.
 - `enable_share_link` makes a project open to anyone who has the link. Get the user's "yes" first.
+- `app_versions` with `mode` "restore" puts the app back to an earlier version. A call without `confirm: true` changes nothing and shows what will change. Show it, and get the user's "yes" first. On an app that publishes on its own, the restored version goes live when its build passes.
+- `export_app` gives a download link that works for a short time. Anyone who has the link can download the whole app, with its projects and rows. Download the file at once, or give the link only to the user. Do not store the link.
 - `publish_kit_version` releases a version to new buyers, and it can email the buyers. Show the kit and the notes, and get a "yes" first.
 - `clone_kit` makes a new app, and the copy turns on each finished automation that starts on a schedule or on a Taskade event, so its AI steps can spend credits. Name the kit and the workspace, and get a "yes" first. Make one confirmed copy for each copy that the user asks for. If the result says that the copy still runs, or a refusal says to check, call `list_spaces` and look for the new app. If it shows, use it. Do not call `clone_kit` again unless the user asks for a new copy after that check.
 - `clone_kit`, `publish_kit_version` and `delete_agent` show a preview first on a newer server. A call without `confirm: true` changes nothing and returns the preview, with `confirmWith`, the exact second call. Show the preview to the user. When the user already said yes to this exact action, or says yes now, send the call in `confirmWith`. An older server acts on the first call, so get the user's yes before the first call. If the first answer says that the copy started, the version is out or the agent is deleted, make no second call.
