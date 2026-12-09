@@ -2,9 +2,9 @@
 
 Each version of the plugin `taskade`, newest first. The version is the version in each manifest. The tag of a version is `taskade--v<version>`, on the merge commit of `main` that set it. An entry names each pull request that merged after the tag of the version before it, up to its own tag. Pull request numbers are in this repository.
 
-## Unreleased
+## 0.7.15
 
-Not tagged yet. The owner sets the version and the tag after the hosted Taskade MCP server opens MCP to Free.
+Pull request #20. Not tagged yet. The owner pushes the tag after the hosted Taskade MCP server opens MCP to Free.
 
 - Each skill says that MCP access is part of every Taskade plan, Free included, and that each person has a daily number of MCP calls, set by the plan of the workspace. Before, the skills said that Free has no MCP access.
 - The front door `taskade` names the daily calls of each plan (Free 100, Starter 1,000, Pro 2,000, Business 5,000, Max and Enterprise 10,000), the reset at midnight, the warning line near the limit, and what stops at the limit. It says that `prompt_agent` and `build_app` spend AI credits, which a Free account does not have until it earns or buys them. It says that a Free account needs a verified email address.
