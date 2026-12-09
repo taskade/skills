@@ -10,6 +10,13 @@ Pull request #21.
 - Two new rules. A restore with `app_versions` shows what will change first and needs the user's "yes". The download link of `export_app` goes only to the user.
 - `hosted-tools.json` is synced from the public tool list (`node scripts/hosted-tools.mjs sync`). It now also holds `search`, `fetch` and `set_app_list_private`, and the title and the flags of each tool.
 
+## 0.7.13
+
+Pull request #9.
+
+- When the front door asks the user to sign in, it says that a user with no Taskade account uses the "Sign up" link of the sign-in page. The connection continues after the sign-up. A new account starts on the Free plan. If `list_spaces` then returns `hiddenForPlan`, the front door shows its hint.
+- A request that the user pasted from a Taskade page (a kit to copy, or an app, agent or automation to build) is one job. The front door uses the Taskade tools when they are listed. If not, it connects first when the client can add a server. When it cannot connect, it gives the link for that job and stops. When no page of `list_spaces` lists a workspace and the last page has `hiddenForPlan`, it shows the hint, then gives the link and stops. The link of a kit is its clone link. The link of another job is the `/create?prompt=` link with the request.
+
 ## 0.7.12
 
 Pull request #19.
