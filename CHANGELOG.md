@@ -10,6 +10,21 @@ Pull request #20. Not tagged yet. The owner pushes the tag after the hosted Task
 - The front door `taskade` names the daily calls of each plan (Free 100, Starter 1,000, Pro 2,000, Business 5,000, Max and Enterprise 10,000), the reset at midnight, the warning line near the limit, and what stops at the limit. It says that `prompt_agent` and `build_app` spend AI credits, which a Free account does not have until it earns or buys them. It says that a Free account needs a verified email address.
 - The manifests, the READMEs and `AGENTS.md` say that the connection works on every plan, Free included.
 
+## 0.7.14
+
+Pull request #21.
+
+- The front door names three app tools of the hosted server in "Jobs and tools": `list_my_apps` finds an app and checks its health, `app_versions` lists the versions of an app and puts the app back to one of them, and `export_app` downloads an app as a .tsk backup file. The server lists the three tools, and its instructions tell an agent to call `list_my_apps` to find an app and check its health.
+- Two new rules. A restore with `app_versions` shows what will change first and needs the user's "yes". The download link of `export_app` goes only to the user.
+- `hosted-tools.json` is synced from the public tool list (`node scripts/hosted-tools.mjs sync`). It now also holds `search`, `fetch` and `set_app_list_private`, and the title and the flags of each tool.
+
+## 0.7.13
+
+Pull request #9.
+
+- When the front door asks the user to sign in, it says that a user with no Taskade account uses the "Sign up" link of the sign-in page. The connection continues after the sign-up. A new account starts on the Free plan. If `list_spaces` then returns `hiddenForPlan`, the front door shows its hint.
+- A request that the user pasted from a Taskade page (a kit to copy, or an app, agent or automation to build) is one job. The front door uses the Taskade tools when they are listed. If not, it connects first when the client can add a server. When it cannot connect, it gives the link for that job and stops. When no page of `list_spaces` lists a workspace and the last page has `hiddenForPlan`, it shows the hint, then gives the link and stops. The link of a kit is its clone link. The link of another job is the `/create?prompt=` link with the request.
+
 ## 0.7.12
 
 Pull request #19.

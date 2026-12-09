@@ -210,6 +210,7 @@ node scripts/check.mjs          # check the plugin folder, the skills and the ma
 
 ## Related
 
+- [taskade/app-kit-template](https://github.com/taskade/app-kit-template): a template for your own App Kit, as files that you edit in a repository and import into a Taskade workspace.
 - [taskade/tasks.md](https://github.com/taskade/tasks.md): TASKS.md, the open format for the build record that a coding agent keeps.
 - [Taskade help center](https://help.taskade.com/en/)
 
