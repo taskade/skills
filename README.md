@@ -16,7 +16,7 @@ Set up Taskade for me. Read and follow https://www.taskade.com/SKILL.md
 
 This line needs no plugin install. The agent reads the front-door skill and adds the Taskade MCP server.
 
-You sign in with your Taskade account. You do not need an API key. The connection is part of every paid Taskade plan.
+You sign in with your Taskade account. You do not need an API key. The connection is part of every Taskade plan, Free included.
 
 ### Try this first
 
@@ -127,7 +127,7 @@ flowchart LR
 
 ## Requirements
 
-- A Taskade account. MCP access is part of every paid Taskade plan (Starter and up).
+- A Taskade account. MCP access is part of every Taskade plan, Free included.
 - An agent that can connect to a remote MCP server with OAuth. For an agent with no OAuth, the `taskade` skill gives a path with a personal access token.
 - The skill `taskade-markdown`, the view advice of `taskade`, and the plan and build request of `taskade-build-app` work with no connection. You need a Taskade account to import a file, to change a view or to start a build.
 
@@ -173,7 +173,7 @@ Run `codex plugin marketplace add taskade/skills`, then install Taskade from the
 
 ### What do the skills cost? Do I need a paid Taskade plan?
 
-The skills are free, under the MIT license. The connection to the hosted Taskade MCP server is part of every paid Taskade plan, Starter included. See [Taskade pricing](https://www.taskade.com/pricing) for the plans. With no connection, the skill `taskade-markdown`, the view advice of `taskade`, and the plan and build request of `taskade-build-app` still work. You need a Taskade account to import a file or to start a build.
+The skills are free, under the MIT license. The connection to the hosted Taskade MCP server is part of every Taskade plan, Free included. Each plan has a daily number of MCP calls for each person, from 100 on Free to 10,000 on Max and Enterprise. A paid plan also has AI credits, which `prompt_agent` and a build with Taskade EVE spend. See [Taskade pricing](https://www.taskade.com/pricing) for the plans. With no connection, the skill `taskade-markdown`, the view advice of `taskade`, and the plan and build request of `taskade-build-app` still work. You need a Taskade account to import a file or to start a build.
 
 ### Do I need an API key?
 
