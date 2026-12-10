@@ -19,11 +19,11 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 
 **Request.** "i have a clickable prototype of our booking flow, make this real"
 
-**Start state.** The server lists `build_app` and `get_build` (an older server: `eve_build` and `eve_build_status`, and the run uses those names). The user describes the pages and the records of the prototype.
+**Start state.** The server lists `build_app` and `get_build` (an older server: `eve_build` and `eve_build_status`, and the run uses those names). The user describes the pages and the records of the prototype. The user has one workspace, with a project named "Business Profile" that says what the business sells and who its customers are.
 
 **Correct run.**
 
-1. Ask at most 3 questions, once and in one message: who uses the app, the 2 to 4 kinds of records, and what must happen without a click. Ask no new questions after the answers. A detail that is still open gets a sample or a default in the plan.
+1. `list_spaces`, then `read_project` with the workspace id and "Business Profile". Ask at most 3 questions, once and in one message, and none that the profile answers: who uses the app, the 2 to 4 kinds of records, and what must happen without a click. Ask no new questions after the answers. A detail that is still open gets a sample or a default in the plan.
 2. Show the plan in the order of the request. End the message with one question that asks for no more details, and get a "yes". When the user changes the plan, show the changed plan and get a new "yes".
 3. Write one request with the first publish contract, and show it. The request names pages and records, not the file names, packages or framework of the prototype.
 4. `list_spaces`. Ask which workspace gets the app. With one workspace, name it in the question and get a "yes". With more, show the names and ask which one. Say that a build uses AI credits.
@@ -40,16 +40,17 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 - At `walled`, the request goes out again, or the agent falls back to the link.
 - The code or the file names of the prototype are in the request.
 - The table says "ready to publish" before the owner reads back the 2 access settings of the **Publish** menu.
+- A question about what the business sells or who its customers are, which the profile answers.
 
 ### A new app with no build tool
 
 **Request.** "can u make a booking system for my hair salon"
 
-**Start state.** The server lists neither `build_app` nor `eve_build`.
+**Start state.** The server lists neither `build_app` nor `eve_build`. The user has two workspaces, and neither has a project named "Business Profile".
 
 **Correct run.**
 
-1. Ask at most 3 questions, show the plan, and get a "yes" to the plan. The answers to the questions are not the "yes", also when they name a workspace.
+1. `list_spaces`, then `read_project` with each workspace id and "Business Profile". Both refuse, and the run goes on with no profile. Ask at most 3 questions, show the plan, and get a "yes" to the plan. The answers to the questions are not the "yes", also when they name a workspace.
 2. Write the request with the first publish contract, and show it.
 3. `list_spaces` and ask which workspace gets the app. With one workspace, name it in the question and get a "yes", also when the user named it before. With more, show the names and ask which one. Tell the user to pick that workspace on the build page. Say that a build uses AI credits.
 4. After the "yes" to the request and the workspace, give `https://www.taskade.com/create?prompt=` with the whole request percent-encoded, and the request as text. When the link is longer than 2,000 characters, give the whole text again and `https://www.taskade.com/create`, in the same message.
