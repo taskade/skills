@@ -88,7 +88,7 @@ After a "yes" to the text that you showed last, call `create_project` once, with
 
 - Call `read_project`, then `list_tasks` for the id of each row.
 - Show each change as "old" and "new", and the "Last update" row with the date of today. Get one "yes" for the list.
-- To change a fact, call `update_task` with the new text. It takes one line.
+- To change a fact, call `update_task` with the new text and its source. It takes one line.
 - To add a fact, call `create_task` with the id of its section row as `taskId` and `placement` "beforeend".
 - To remove a fact, call `delete_task` on that row only. `delete_task` also deletes every row under the row. Never delete a section row.
 - Read the project again with `read_project`, and compare it with the approved list.
@@ -106,7 +106,7 @@ Then:
 2. After a "yes" for the named agents in the workspace, call `add_knowledge_project` once for each agent, with `spaceId`, `agentId` and the profile id as `projectId`. For an agent in an app, see the copy below. It also turns on the knowledge switch of the agent.
 3. Check: each call returns `ok: true`. No tool lists the knowledge of an agent, so write each agent and its id into the report. To test an agent with a question, use the skill taskade-build-agent. A test spends AI credits.
 
-An agent reads knowledge only from its own space, and each Taskade Genesis app has its own space. For an agent in an app, offer a copy of the profile in the app space with `copy_project` (`destinationSpaceId` is the app space). Say that the copy does not change when the profile changes. Get a "yes" first, then attach the copy to that agent.
+An agent reads knowledge only from its own space, and each Taskade Genesis app has its own space. For an agent in an app, offer a copy of the profile in the app space with `copy_project` (`destinationSpaceId` is the app space). Say that the copy does not change when the profile changes. Get a "yes" first. Then read the copy with `read_project` and compare it with the profile, and attach the copy to that agent only when they match.
 
 ## 7. Use the profile in later jobs
 
