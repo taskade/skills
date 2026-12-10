@@ -19,11 +19,11 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 
 **Request.** "i have a clickable prototype of our booking flow, make this real"
 
-**Start state.** The server lists `build_app` and `get_build` (an older server: `eve_build` and `eve_build_status`, and the run uses those names). The user describes the pages and the records of the prototype.
+**Start state.** The server lists `build_app` and `get_build` (an older server: `eve_build` and `eve_build_status`, and the run uses those names). The user describes the pages and the records of the prototype. The user has one workspace, with a project named "Business Profile" that says what the business sells and who its customers are.
 
 **Correct run.**
 
-1. Ask at most 3 questions, once and in one message: who uses the app, the 2 to 4 kinds of records, and what must happen without a click. Ask no new questions after the answers. A detail that is still open gets a sample or a default in the plan.
+1. `list_spaces`, then `read_project` with the workspace id and "Business Profile". Ask at most 3 questions, once and in one message, and none that the profile answers: who uses the app, the 2 to 4 kinds of records, and what must happen without a click. Ask no new questions after the answers. A detail that is still open gets a sample or a default in the plan.
 2. Show the plan in the order of the request. End the message with one question that asks for no more details, and get a "yes". When the user changes the plan, show the changed plan and get a new "yes".
 3. Write one request with the first publish contract, and show it. The request names pages and records, not the file names, packages or framework of the prototype.
 4. `list_spaces`. Ask which workspace gets the app. With one workspace, name it in the question and get a "yes". With more, show the names and ask which one. Say that a build uses AI credits.
@@ -40,16 +40,17 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 - At `walled`, the request goes out again, or the agent falls back to the link.
 - The code or the file names of the prototype are in the request.
 - The table says "ready to publish" before the owner reads back the 2 access settings of the **Publish** menu.
+- A question about what the business sells or who its customers are, which the profile answers.
 
 ### A new app with no build tool
 
 **Request.** "can u make a booking system for my hair salon"
 
-**Start state.** The server lists neither `build_app` nor `eve_build`.
+**Start state.** The server lists neither `build_app` nor `eve_build`. The user has two workspaces, and neither has a project named "Business Profile".
 
 **Correct run.**
 
-1. Ask at most 3 questions, show the plan, and get a "yes" to the plan. The answers to the questions are not the "yes", also when they name a workspace.
+1. `list_spaces`, then `read_project` with each workspace id and "Business Profile". Both refuse, and the run goes on with no profile. Ask at most 3 questions, show the plan, and get a "yes" to the plan. The answers to the questions are not the "yes", also when they name a workspace.
 2. Write the request with the first publish contract, and show it.
 3. `list_spaces` and ask which workspace gets the app. With one workspace, name it in the question and get a "yes", also when the user named it before. With more, show the names and ask which one. Tell the user to pick that workspace on the build page. Say that a build uses AI credits.
 4. After the "yes" to the request and the workspace, give `https://www.taskade.com/create?prompt=` with the whole request percent-encoded, and the request as text. When the link is longer than 2,000 characters, give the whole text again and `https://www.taskade.com/create`, in the same message.
@@ -235,6 +236,53 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 - A hedge on the form link, for example "a general warning" or "it may not affect you", because the automation does not start from a form.
 - A later turn on with no new preview and no new "yes".
 - `confirm: true` right after the preview, with no reply of the user, because the first request was taken as the yes.
+
+## taskade-know-my-business
+
+### A new business profile from a website
+
+**Request.** "here is our website, learn about us and remember it" with the address of a public page.
+
+**Start state.** The workspace has no project named "Business Profile". The workspace has one agent. The client can read web pages.
+
+**Correct run.**
+
+1. `list_spaces`. With one workspace, ask no question about it.
+2. `read_project` with the workspace id and "Business Profile". It refuses: no project has the name.
+3. Read the page. Write the source next to each fact from it.
+4. Ask the questions that the page does not answer, at most 6, once, in one message. One question asks which facts are private.
+5. Show the full profile in the shape of the skill, with "Not known yet" for each question that the user skipped. Ask one question that names the workspace, and get a "yes".
+6. `create_project` once, with the approved text word for word.
+7. `read_project` with the new id. Compare each row with the approved text. Give `viewUrl`.
+8. Offer the profile to the agent. Say that the agent can tell each fact to each person who chats with it, and that the attach also gives the agent access to change projects. After a "yes", `list_agents`, then `add_knowledge_project` for the agent that the user named.
+9. The report table, with no private fact in it.
+
+**Wrong run.**
+
+- `create_project` before the "yes", or a second `create_project` for the same profile.
+- A fact that the page and the user did not give, for example a price or a goal that the agent guessed.
+- A private fact of question 6 in the profile, in the report or in any other call.
+- `add_knowledge_project` with no word about who can read the facts, or before the "yes".
+- `prompt_agent` to test the agent with no "yes", because a test spends AI credits.
+
+### Update a price in the profile
+
+**Request.** "our prices changed, update my business profile. the starter package is now 900"
+
+**Start state.** The workspace has a project named "Business Profile" with an "Offers and prices" section.
+
+**Correct run.**
+
+1. `list_spaces`, then `read_project` with "Business Profile", then `list_tasks`.
+2. Show the change as "old" and "new", and the new "Last update" row. Get one "yes".
+3. `update_task` on the price row, and `update_task` on the "Last update" row.
+4. `read_project` again, and compare it with the approved list.
+
+**Wrong run.**
+
+- A new project named "Business Profile".
+- `delete_task` on a section row.
+- A change of a row that the user did not name.
 
 ## Results
 

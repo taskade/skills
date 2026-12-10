@@ -2,6 +2,15 @@
 
 Each version of the plugin `taskade`, newest first. The version is the version in each manifest. The tag of a version is `taskade--v<version>`, on the merge commit of `main` that set it. An entry names each pull request that merged after the tag of the version before it, up to its own tag. Pull request numbers are in this repository.
 
+## 0.8.0
+
+Pull request #24. Issue #23.
+
+- New job skill `taskade-know-my-business`. It writes the business profile of the user once, as a project named "Business Profile" in the workspace: what the business sells, to whom, the offers and prices, the voice, the goals now, and the source of each fact. It asks at most 6 questions in one message, and it keeps each fact that the user marks private out of the profile. It writes with `create_project` after a "yes", reads the project back, and updates one row at a time later. After a "yes" for each agent, it gives the profile to agents of the workspace as knowledge with `add_knowledge_project`, and it says first who can then read the facts. It calls no AI model, so it works on Free.
+- `taskade-build-app` and `taskade-build-agent` read the profile first when it exists, and ask only what it does not answer. `taskade-build-agent` offers its facts as proposed answers that the user confirms.
+- The front door `taskade` names the new job. Its description is shorter, to stay under the limit of 1024 characters.
+- `tests/triggers.json` has 15 new prompts. `tests/BEHAVIOR.md` has 2 new cases.
+
 ## 0.7.15
 
 Pull request #20. Taskade v6.330.0 (2026-12-09) opens the hosted Taskade MCP server to every plan, Free included.

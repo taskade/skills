@@ -123,7 +123,28 @@
         { "prompt": "set up an automation that posts to slack every monday", "expect": "taskade" },
         { "prompt": "ask my sales agent which deals are closing this week", "expect": "taskade" },
         { "prompt": "the contact form on my app does nothing when I click send", "expect": "taskade-fix-app" },
-        { "prompt": "write a system prompt for my custom gpt in chatgpt", "expect": "none" }
+        { "prompt": "write a system prompt for my custom gpt in chatgpt", "expect": "none" },
+        { "prompt": "save what we sell and our prices once, so every agent and app in taskade starts from it", "expect": "taskade-know-my-business" }
+      ]
+    },
+    "taskade-know-my-business": {
+      "must": [
+        "know my business",
+        "learn my business so you stop asking me the same questions",
+        "here is our website, learn about us and remember it",
+        "set up a business profile in taskade",
+        "remember what my company does for every app we build",
+        "our prices changed, update my business profile",
+        "write down our offers and brand voice in taskade once",
+        "tell taskade who our customers are and what we sell",
+        "save our company info so all my agents can use it"
+      ],
+      "nearMiss": [
+        { "prompt": "teach my support agent our refund policy", "expect": "taskade-build-agent" },
+        { "prompt": "build me a client portal for my agency", "expect": "taskade-build-app" },
+        { "prompt": "weekly status report of my workspace", "expect": "taskade-report" },
+        { "prompt": "write a business plan for my bakery", "expect": "none" },
+        { "prompt": "write our company profile as a markdown file i can import into taskade", "expect": "taskade-markdown" }
       ]
     },
     "taskade-check-app": {
