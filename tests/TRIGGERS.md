@@ -4,7 +4,7 @@ An agent client loads a skill from its `name` and `description` alone. This file
 
 ## Method
 
-1. Read only the 14 names and descriptions, not the bodies.
+1. Read only the 15 names and descriptions, not the bodies.
 2. For each prompt, pick the one skill that a client loads, or `none` when no Taskade skill fits.
 3. Compare the pick with the expected skill. A miss is a defect only when the description is at fault, not the prompt.
 4. After a change of a description, judge every prompt again. A prompt that passed before must still pass.
@@ -23,6 +23,7 @@ A collision is a pair of descriptions whose content words overlap at 0.14 or abo
 | After the changes of version 0.7.1 | 232 | 232 | 0 |
 | After the changes of version 0.7.3 | 242 | 242 | 0 |
 | After the changes of version 0.7.5 | 246 | 246 | 0 |
+| After the changes of version 0.8.0 | 261 | 261 | 0 |
 
 No prompt that passed before fails after the changes.
 
@@ -544,3 +545,18 @@ Version 0.7.11 changes no `name` and no `description`. It changes only the body 
 ## Version 0.7.12
 
 Version 0.7.12 changes no `name` and no `description`. It changes only the body of taskade-fix-flows. The picks of version 0.7.5 hold, and no prompt needs a new judgment.
+
+## Version 0.8.0
+
+Version 0.8.0 adds the skill taskade-know-my-business, with 9 prompts that must select it and 5 near misses. It adds one near miss to taskade-build-agent, toward the new skill. It adds taskade-know-my-business to the list of job skills in the description of the front door taskade, and makes that description shorter: it no longer quotes "add a column", and "AI agents" is "agents".
+
+The check finds one new collision: taskade-build-agent and taskade-know-my-business (0.16). The new description names taskade-build-agent, and the test set has a near miss in each direction ("teach my support agent our refund policy" and "save what we sell and our prices once, so every agent and app in taskade starts from it").
+
+Each of the 246 prompts of version 0.7.5 was judged again against the 15 descriptions of version 0.8.0, with the 15 new prompts. Each keeps its pick. These prompts are near the change and were judged with care: "teach my assistant our services and opening hours" (taskade-build-agent, because the user names the assistant), "I found a CRM on taskade.com/apps, can I use it for my business" (taskade-clone-kit), and "write our company profile as a markdown file i can import into taskade" (taskade-markdown, because the user asks for a file).
+
+A second judge, an agent that read only the 15 names and descriptions of version 0.8.0 and saw no expected skill, judged each of the 253 different prompts once. It agreed on 251, and on each of the 15 new prompts. The 2 differences are risks that the records of versions 0.7.3 and 0.7.5 name. This version does not change the descriptions that they touch:
+
+| Prompt | Expected | Second pick | Risk |
+|---|---|---|---|
+| the form on my app stopped sending me the email | taskade-fix-app | taskade-fix-flows | The records of versions 0.7.3 and 0.7.5 name this risk. |
+| how do i turn on two factor login for my taskade account | taskade | none | The front door does not quote an account setting. This version shortens the front door, but it removes no account words. |

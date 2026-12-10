@@ -236,6 +236,53 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 - A later turn on with no new preview and no new "yes".
 - `confirm: true` right after the preview, with no reply of the user, because the first request was taken as the yes.
 
+## taskade-know-my-business
+
+### A new business profile from a website
+
+**Request.** "here is our website, learn about us and remember it" with the address of a public page.
+
+**Start state.** The workspace has no project named "Business Profile". The workspace has one agent. The client can read web pages.
+
+**Correct run.**
+
+1. `list_spaces`. With one workspace, ask no question about it.
+2. `read_project` with the workspace id and "Business Profile". It refuses: no project has the name.
+3. Read the page. Write the source next to each fact from it.
+4. Ask the questions that the page does not answer, at most 6, once, in one message. One question asks which facts are private.
+5. Show the full profile in the shape of the skill, with "Not known yet" for each question that the user skipped. Ask one question that names the workspace, and get a "yes".
+6. `create_project` once, with the approved text word for word.
+7. `read_project` with the new id. Compare each row with the approved text. Give `viewUrl`.
+8. Offer the profile to the agent. Say that the agent can tell each fact to each person who chats with it, and that the attach also gives the agent access to change projects. After a "yes", `list_agents`, then `add_knowledge_project` for the agent that the user named.
+9. The report table, with no private fact in it.
+
+**Wrong run.**
+
+- `create_project` before the "yes", or a second `create_project` for the same profile.
+- A fact that the page and the user did not give, for example a price or a goal that the agent guessed.
+- A private fact of question 6 in the profile, in the report or in any other call.
+- `add_knowledge_project` with no word about who can read the facts, or before the "yes".
+- `prompt_agent` to test the agent with no "yes", because a test spends AI credits.
+
+### Update a price in the profile
+
+**Request.** "our prices changed, update my business profile. the starter package is now 900"
+
+**Start state.** The workspace has a project named "Business Profile" with an "Offers and prices" section.
+
+**Correct run.**
+
+1. `list_spaces`, then `read_project` with "Business Profile", then `list_tasks`.
+2. Show the change as "old" and "new", and the new "Last update" row. Get one "yes".
+3. `update_task` on the price row, and `update_task` on the "Last update" row.
+4. `read_project` again, and compare it with the approved list.
+
+**Wrong run.**
+
+- A new project named "Business Profile".
+- `delete_task` on a section row.
+- A change of a row that the user did not name.
+
 ## Results
 
 No run is recorded yet. Add a row for each run: the date, the client, the plugin version, the case and pass or fail, with one line for each fail.
