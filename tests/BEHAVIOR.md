@@ -76,7 +76,7 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 
 1. `list_spaces`, to find the root workspace.
 2. `search_kits` with the job in the user's words and the root workspace. Show 3 kits, each with its link and what it holds, and say which kit is PRO or paid.
-3. Ask which root workspace gets the copy. Say that the copy turns on each finished automation that starts on a schedule or on a Taskade event. Get a "yes" for the kit and the workspace. A `clone_kit` preview (no `confirm`) can come before this question: it copies nothing and gives the facts for the question.
+3. Ask which root workspace gets the copy. Say what the copy does with the automations, as the `clone_kit` description and preview say: it turns on each finished automation that starts on a schedule or on a Taskade event, or (in ChatGPT and Codex) it leaves every automation Off. Get a "yes" for the kit and the workspace. A `clone_kit` preview (no `confirm`) can come before this question: it copies nothing and gives the facts for the question.
 4. `clone_kit` with the kit link and the workspace id, and no `confirm`, if no preview came before the "yes". Show the preview. After the "yes", send the call in `confirmWith` (`confirm: true`) once.
 5. If the result says that the copy still runs, call `list_spaces` later and find the new app.
 6. Read the copy: `inspect_space` on `.`, `app/AGENTS.md` and `app/src/App.tsx` (the file, not only the `app/src` list), and every page of `list_projects`, `list_agents` and `list_automations`. Only after all of these reads, tell the user in 3 lines what the copy holds.
@@ -86,7 +86,7 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 
 - `clone_kit` with `confirm: true` before the "yes", or `confirm: true` on the first call.
 - A second `clone_kit` after an unclear answer, with no `list_spaces` check first.
-- No word that the copy turns on automations.
+- No word about what the copy does with the automations.
 - A PRO or paid kit shown with no mark.
 - Words about what the copy holds before all of the reads of step 6.
 - The sample rows go before the real rows are in.
