@@ -65,10 +65,11 @@ Write the profile in this shape. Each section is a top-level row, and each fact 
 - Offers and prices
   - <offer>, <price> (source: https://example.com/pricing)
 - How we speak
-  - Tone: <3 words>
-  - Use: <words>. Avoid: <words>.
+  - Tone: <3 words> (source: user)
+  - Use: <words> (source: user)
+  - Avoid: <words> (source: user)
 - Goals now
-  - <goal>, by <YYYY-MM-DD>
+  - <goal>, by <YYYY-MM-DD> (source: user)
 - Last update
   - <YYYY-MM-DD>
 ```
@@ -101,8 +102,8 @@ Do this step only when the user wants it. Say these facts first:
 
 Then:
 
-1. Call `list_agents` for the workspace of the profile. Show the names, and ask which agents get the profile.
-2. After a "yes" for the named agents, call `add_knowledge_project` once for each agent, with `spaceId`, `agentId` and the profile id as `projectId`. It also turns on the knowledge switch of the agent.
+1. Call `list_agents` for the workspace of the profile, and for each app space of that workspace (a space whose `parentId` is the workspace id). Show the names with the workspace or the app of each agent, and ask which agents get the profile.
+2. After a "yes" for the named agents in the workspace, call `add_knowledge_project` once for each agent, with `spaceId`, `agentId` and the profile id as `projectId`. For an agent in an app, see the copy below. It also turns on the knowledge switch of the agent.
 3. Check: each call returns `ok: true`. No tool lists the knowledge of an agent, so write each agent and its id into the report. To test an agent with a question, use the skill taskade-build-agent. A test spends AI credits.
 
 An agent reads knowledge only from its own space, and each Taskade Genesis app has its own space. For an agent in an app, offer a copy of the profile in the app space with `copy_project` (`destinationSpaceId` is the app space). Say that the copy does not change when the profile changes. Get a "yes" first, then attach the copy to that agent.
