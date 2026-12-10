@@ -4,7 +4,7 @@ Each version of the plugin `taskade`, newest first. The version is the version i
 
 ## 0.8.0
 
-Pull request #<PR>. Issue #23.
+Pull request #24. Issue #23.
 
 - New job skill `taskade-know-my-business`. It writes the business profile of the user once, as a project named "Business Profile" in the workspace: what the business sells, to whom, the offers and prices, the voice, the goals now, and the source of each fact. It asks at most 6 questions in one message, and it keeps each fact that the user marks private out of the profile. It writes with `create_project` after a "yes", reads the project back, and updates one row at a time later. After a "yes" for each agent, it gives the profile to agents of the workspace as knowledge with `add_knowledge_project`, and it says first who can then read the facts. It calls no AI model, so it works on Free.
 - `taskade-build-app` and `taskade-build-agent` read the profile first when it exists, and ask only what it does not answer. `taskade-build-agent` offers its facts as proposed answers that the user confirms.
