@@ -2,6 +2,14 @@
 
 Each version of the plugin `taskade`, newest first. The version is the version in each manifest. The tag of a version is `taskade--v<version>`, on the merge commit of `main` that set it. An entry names each pull request that merged after the tag of the version before it, up to its own tag. Pull request numbers are in this repository.
 
+## 0.8.1
+
+Pull request #25. Taskade issue taskade/taskcade#35421 (the OpenAI plugin review of 2026-12-08).
+
+- The hosted server gives ChatGPT and Codex no `list_automation_pieces`, `create_automation`, `add_automation_step`, `edit_automation`, `switch_automation` or `run_flow`, and a `clone_kit` copy from them leaves every automation Off. The skills follow it. `taskade-clone-kit` says what the copy does with the automations as the `clone_kit` description and preview say, and without `switch_automation` it gives the user the automations link of the result. `taskade-fix-flows` says that ChatGPT and Codex read the automations and write the fixes for Taskade EVE, and runs a test only when the server lists `run_flow`. The front door `taskade` lists a run of an automation with the tools that the server lists only sometimes.
+- The plugin description says "find and fix what stops your automations", not "make your automations work". The OpenAI `longDescription` says that in ChatGPT and Codex the plugin reads automations and their runs, and that a kit copy keeps its automations Off.
+- `tests/BEHAVIOR.md`: the `taskade-clone-kit` case checks that the agent says what the copy does with the automations.
+
 ## 0.8.0
 
 Pull request #24. Issue #23.

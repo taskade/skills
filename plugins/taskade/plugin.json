@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "taskade",
-  "version": "0.8.0",
-  "description": "Use Taskade from your AI tool: plan a new Taskade Genesis app for Taskade EVE to build, check your apps, fix an app with proof, make the first screen work on a phone, make an app safe to share, make your automations work, clone an app kit, turn a spreadsheet into an app, publish with a way back, build and test an AI agent, turn the plan of a code repository into a project, and report on your projects and automations. Connects to the hosted Taskade MCP server with your Taskade login. The connection works on every Taskade plan, Free included. The Markdown skill works with no connection.",
+  "version": "0.8.1",
+  "description": "Use Taskade from your AI tool: plan a new Taskade Genesis app for Taskade EVE to build, check your apps, fix an app with proof, make the first screen work on a phone, make an app safe to share, find and fix what stops your automations, clone an app kit, turn a spreadsheet into an app, publish with a way back, build and test an AI agent, turn the plan of a code repository into a project, and report on your projects and automations. Connects to the hosted Taskade MCP server with your Taskade login. The connection works on every Taskade plan, Free included. The Markdown skill works with no connection.",
   "author": {
     "name": "Taskade",
     "email": "hello@taskade.com",
@@ -28,7 +28,7 @@
       "interface": {
         "displayName": "Taskade",
         "shortDescription": "Projects, agents and apps",
-        "longDescription": "Plan a new Taskade Genesis app and check the build against the plan, turn a spreadsheet into a Taskade project, fix an app with a checked change, get a status report from your projects and automations, check an app and make it safe to share, clone an app kit, or publish with a backup and a way back. Make the first screen work on a phone, build and test an AI agent, or turn the plan of a code repository into a project. Sign in with your Taskade account. Taskade EVE, the builder inside Taskade, builds apps and automations from the request that the plugin writes. You publish an app in Taskade.",
+        "longDescription": "Plan a new Taskade Genesis app and check the build against the plan, turn a spreadsheet into a Taskade project, fix an app with a checked change, get a status report from your projects and automations, check an app and make it safe to share, clone an app kit, or publish with a backup and a way back. Make the first screen work on a phone, build and test an AI agent, or turn the plan of a code repository into a project. Sign in with your Taskade account. Taskade EVE, the builder inside Taskade, builds apps and automations from the request that the plugin writes. In ChatGPT and Codex the plugin reads your automations and their runs, and you build, change, turn on and run them in Taskade. A copy of an app kit keeps its automations Off until you turn them on. You publish an app in Taskade.",
         "developerName": "Taskade",
         "category": "Productivity",
         "capabilities": [
