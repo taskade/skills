@@ -8,7 +8,7 @@ These skills let your AI agent work in your [Taskade](https://www.taskade.com) w
 
 ## Start here
 
-Paste this line into Claude, Cursor, Codex or any AI agent:
+Paste this line into Claude, Grok Build (formerly Cursor), Codex or any AI agent:
 
 ```text
 Set up Taskade for me. Read and follow https://www.taskade.com/SKILL.md
@@ -52,7 +52,7 @@ Then install Taskade from the plugin list in Codex.
 </details>
 
 <details>
-<summary><b>Cursor and any other agent</b>: <code>npx skills add taskade/skills</code></summary>
+<summary><b>Grok Build (formerly Cursor) and any other agent</b>: <code>npx skills add taskade/skills</code></summary>
 
 ```sh
 npx skills add taskade/skills
@@ -60,7 +60,7 @@ npx skills add taskade/skills
 
 This command installs the skills only. Then connect the hosted Taskade MCP server:
 
-- Cursor: open the [Taskade install link for Cursor](https://cursor.com/install-mcp?name=taskade&config=eyJ1cmwiOiJodHRwczovL3d3dy50YXNrYWRlLmNvbS9tY3AifQ%3D%3D).
+- Grok Build (formerly Cursor): open the [Taskade install link for Grok Build](https://cursor.com/install-mcp?name=taskade&config=eyJ1cmwiOiJodHRwczovL3d3dy50YXNrYWRlLmNvbS9tY3AifQ%3D%3D).
 - Any other agent: add the server `https://www.taskade.com/mcp` and sign in.
 
 </details>
@@ -158,15 +158,15 @@ The MCP server gives your agent the tools, and a skill tells the agent how to us
 
 ### Which AI agents work with Taskade skills?
 
-Any agent that reads `SKILL.md` files can use the skills. [Other ways to install](#other-ways-to-install) has the steps for Claude Code, Codex, Cursor, the GitHub CLI and Claude on the web and desktop. Gemini CLI and GitHub Copilot CLI install the plugin from [taskade/mcp](https://github.com/taskade/mcp). To use the Taskade tools, the agent must connect to a remote MCP server.
+Any agent that reads `SKILL.md` files can use the skills. [Other ways to install](#other-ways-to-install) has the steps for Claude Code, Codex, Grok Build (formerly Cursor), the GitHub CLI and Claude on the web and desktop. Gemini CLI and GitHub Copilot CLI install the plugin from [taskade/mcp](https://github.com/taskade/mcp). To use the Taskade tools, the agent must connect to a remote MCP server.
 
 ### How do I use Taskade from Claude Code?
 
 Run `claude plugin marketplace add taskade/skills`, then `claude plugin install taskade@taskade-skills`. Run `/mcp`, select **taskade** and sign in with your Taskade account. Then ask Claude Code to do a job in Taskade.
 
-### How do I use Taskade from Cursor?
+### How do I use Taskade from Grok Build (formerly Cursor)?
 
-Run `npx skills add taskade/skills` to install the skills. Then open the Taskade install link for Cursor in [Other ways to install](#other-ways-to-install) and sign in. Cursor then has the skills and the Taskade tools.
+Run `npx skills add taskade/skills` to install the skills. Then open the Taskade install link for Grok Build in [Other ways to install](#other-ways-to-install) and sign in. Grok Build then has the skills and the Taskade tools.
 
 ### How do I use Taskade from Codex?
 
