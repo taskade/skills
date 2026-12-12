@@ -1,0 +1,129 @@
+name: Release
+
+# For each version tag taskade--v<version>, this workflow creates the GitHub Release of the tag.
+# The notes are the entry of the version in CHANGELOG.md, from scripts/release-notes.mjs, with
+# the install command and a link to the changelog. The release is the latest release only when
+# its tag is the highest version. The workflow never changes a release that exists.
+#
+# The job creates the release with GITHUB_TOKEN. A release that GITHUB_TOKEN creates starts no
+# other workflow. GitHub reads the workflow of a release event from the commit of the tag, and
+# an older tag holds a copy of sync-mcp.yml that starts on a release. So a release of an older
+# tag must come from this workflow, not from a person. Run it by hand from main with the tag.
+#
+# Each action is pinned to a full commit SHA. The comment gives the version of that commit.
+
+on:
+  push:
+    tags:
+      - 'taskade--v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The tag to release, for example taskade--v0.8.3. Use the workflow from main.
+        required: true
+
+permissions: {}
+
+# One group for each tag. Two runs for one tag do not run at the same time.
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Create the GitHub Release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      # A run by hand reads the notes and the script from its branch, so it must run from main.
+      - name: Check the tag name
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::Run this workflow by hand from main, not from $GITHUB_REF."
+            exit 1
+          fi
+          if [[ ! "$TAG" =~ ^taskade--v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::$TAG is not a plugin version tag. Use a tag such as taskade--v0.8.3."
+            exit 1
+          fi
+          echo "VERSION=${TAG#taskade--v}" >> "$GITHUB_ENV"
+
+      # The checkout is the commit of the run: the tag for a tag push, main for a run by hand.
+      # The notes come from its CHANGELOG.md. fetch-depth 0 fetches each branch and each tag.
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # A tag can point at any commit. Only a commit on main gets a release.
+      - name: Check that the tag is on main and names the plugin version
+        run: |
+          git fetch --quiet --no-tags origin +refs/heads/main:refs/remotes/origin/main
+          if ! commit="$(git rev-parse --verify --quiet "refs/tags/$TAG^{commit}")"; then
+            echo "::error::The tag $TAG does not exist."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$commit" origin/main; then
+            echo "::error title=Tag not on main::The commit $commit of $TAG is not on main."
+            exit 1
+          fi
+          if ! git cat-file -e "$commit:plugins/taskade/plugin.json" 2> /dev/null; then
+            echo "::error::The commit $commit of $TAG has no plugins/taskade/plugin.json."
+            exit 1
+          fi
+          version="$(git show "$commit:plugins/taskade/plugin.json" | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version")"
+          if [ "$version" != "$VERSION" ]; then
+            echo "::error::The tag $TAG does not match the plugin version $version of its commit."
+            exit 1
+          fi
+
+      # A run for a tag that has a release stops here, before the notes.
+      - name: Look for the release of the tag
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "::notice title=Release exists::The release of $TAG exists. This run does not change it."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install Node.js
+        if: steps.release.outputs.exists != 'true'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+
+      - name: Write the release notes
+        if: steps.release.outputs.exists != 'true'
+        run: node scripts/release-notes.mjs "$VERSION" > "$RUNNER_TEMP/notes.md"
+
+      # When a release of the tag comes into existence after the look, gh release create fails.
+      # It does not change that release.
+      - name: Create the release
+        if: steps.release.outputs.exists != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # The highest version of a version tag on main. A tag of another form, or a tag on
+          # a commit that is not on main, does not count.
+          newest="$(git tag --list 'taskade--v*' | while read -r name; do
+            if [[ "$name" =~ ^taskade--v[0-9]+\.[0-9]+\.[0-9]+$ ]] &&
+              git merge-base --is-ancestor "refs/tags/$name^{commit}" origin/main; then
+              echo "${name#taskade--v}"
+            fi
+          done | sort -V | tail -n 1)"
+          latest=false
+          if [ "$VERSION" = "$newest" ]; then
+            latest=true
+          fi
+          gh release create "$TAG" --verify-tag --title "taskade $VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" --latest="$latest"

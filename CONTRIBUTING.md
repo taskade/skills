@@ -114,8 +114,13 @@ A change to a file in `plugins/taskade/` needs a new plugin version. The version
    ```
 
 5. The workflow "Sync to taskade/mcp" (`.github/workflows/sync-mcp.yml`) runs `scripts/sync-mcp.sh` for the tag and opens a pull request in [taskade/mcp](https://github.com/taskade/mcp). Read the diff of that pull request and merge it. The workflow closes each open sync pull request of an older version, and it opens none while a sync pull request of a newer version is open. A pull request from a fork never counts as a sync.
+6. The workflow "Release" (`.github/workflows/release.yml`) creates the GitHub Release of the tag. The notes are the entry of the version in `CHANGELOG.md`, with the install command and a link to the changelog. The release is the latest release only when its tag is the highest version. The workflow never changes a release that exists.
 
 The sync also starts for a lightweight tag. The tags `taskade--v0.7.1` and `taskade--v0.7.2` are lightweight tags. A tag that a sync used stays as it is, so do not replace them. Use `git tag -a` for each new tag, because an annotated tag records who tagged the commit and when.
+
+Do not create a release by hand in GitHub. GitHub reads the workflow of a release event from the commit of the tag, and an older tag holds a copy of `sync-mcp.yml` that starts on a release. Thus a release by hand of that tag opens a sync pull request with its older files. A release that the workflow creates with `GITHUB_TOKEN` starts no other workflow. To create the release of an older tag, run the workflow "Release" by hand from `main`, and type the tag name.
+
+The notes are public. The workflow stops and creates no release when the entry cites an issue or a pull request of another repository, or names a test host, a local address, a co-author or an email address. Correct the entry on `main`, then run the workflow again. `node scripts/release-notes.mjs <version>` prints the notes, and `node scripts/release-notes.mjs --self-test` gives the reader a bad entry for each case.
 
 ## The copy in taskade/mcp
 
