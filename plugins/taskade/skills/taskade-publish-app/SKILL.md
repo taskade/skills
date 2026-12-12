@@ -45,7 +45,7 @@ Write the local files with the client's own file tool, such as `Write`. Never us
    - each pre-change copy
    - the way back: restore the earlier version in Version History in Taskade, then publish again.
 
-Check: list the folder and read the README back. Make sure that the README, each pre-change copy and a downloaded .tsk file are in the folder, and that the .tsk file is not empty.
+Check: list the folder and read the README back. Make sure that the README and each pre-change copy are in the folder. If you downloaded the .tsk file, make sure that it is in the folder and is not empty. If the link went to the user, or the owner downloads the file, the folder holds no .tsk file: make sure that the README says which of the two it is.
 
 A chat client with no file tool (Claude or ChatGPT in the browser) gives the `export_app` link only to the user, or asks the owner to use **Publish > Download .tsk** and waits for the reply. Then it shows the release note text in the chat, and says that no local folder exists. For such a client, the release note in the chat takes the place of the check.
 
