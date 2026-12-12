@@ -37,6 +37,7 @@ outputs=(
   .claude-plugin/icon.png plugins/taskade/.claude-plugin/icon.png
   plugin.json .claude-plugin/plugin.json plugins/taskade/.claude-plugin/plugin.json
   .cursor-plugin/plugin.json .claude-plugin/marketplace.json gemini-extension.json
+  .antigravity-plugin/plugin.json
 )
 
 if [[ "${1:-}" == "--self-test" ]]; then
@@ -53,7 +54,7 @@ if [[ "${1:-}" == "--self-test" ]]; then
   # Writes a made-up taskade/mcp checkout with each manifest at the given version.
   make_mcp() {
     rm -rf "${1:?}"
-    mkdir -p "$1/skills/old-skill" "$1/plugins/taskade/skills" "$1/plugins/taskade/.claude-plugin" "$1/.claude-plugin" "$1/.cursor-plugin"
+    mkdir -p "$1/skills/old-skill" "$1/plugins/taskade/skills" "$1/plugins/taskade/.claude-plugin" "$1/.claude-plugin" "$1/.cursor-plugin" "$1/.antigravity-plugin"
     echo old > "$1/skills/old-skill/SKILL.md"
     node - "$1" "$2" <<'NODE'
 const { writeFileSync } = require('node:fs');
@@ -66,6 +67,7 @@ for (const file of ['plugin.json', '.claude-plugin/plugin.json', '.cursor-plugin
 write('plugins/taskade/.claude-plugin/plugin.json', { ...manifest, icon: './assets/logo.png' });
 write('.claude-plugin/marketplace.json', { name: 'taskade', plugins: [{ name: 'taskade', description: 'old', version }] });
 write('gemini-extension.json', { name: 'taskade', version });
+write('.antigravity-plugin/plugin.json', { name: 'taskade', displayName: 'Taskade', version, description: 'old' });
 NODE
     git -C "$1" init --quiet
     commit_mcp "$1"
@@ -92,6 +94,8 @@ NODE
   run || fail "a sync into an older copy stopped: $(cat "$work/out.txt")"
   [[ -f "$mcp/skills/taskade/SKILL.md" && ! -e "$mcp/skills/old-skill" ]] || fail "the skill folder is not equal to the plugin"
   [[ "$(node -p 'require(process.argv[1]).version' "$mcp/gemini-extension.json")" == "$version" ]] || fail "the version was not set"
+  [[ "$(node -p 'require(process.argv[1]).version' "$mcp/.antigravity-plugin/plugin.json")" == "$version" ]] || fail "the version of the Antigravity manifest was not set"
+  [[ "$(node -p 'require(process.argv[1]).description' "$mcp/.antigravity-plugin/plugin.json")" == "old" ]] || fail "the sync changed the description of the Antigravity manifest"
   icon_source="$work/skills/plugins/taskade/.claude-plugin/icon.png"
   for icon_copy in "$mcp/.claude-plugin/icon.png" "$mcp/plugins/taskade/.claude-plugin/icon.png"; do
     cmp -s "$icon_source" "$icon_copy" || fail "the sync did not copy the icon to $icon_copy"
@@ -223,7 +227,8 @@ fi
 newest="$(node - "$mcp_dir" "$version" <<'NODE'
 const { existsSync, readFileSync } = require('node:fs');
 const files = ['plugin.json', '.claude-plugin/plugin.json', 'plugins/taskade/.claude-plugin/plugin.json',
-  '.cursor-plugin/plugin.json', '.claude-plugin/marketplace.json', 'gemini-extension.json'];
+  '.cursor-plugin/plugin.json', '.claude-plugin/marketplace.json', 'gemini-extension.json',
+  '.antigravity-plugin/plugin.json'];
 const [dir, source] = process.argv.slice(2);
 const parse = (v) => v.split('.').map(Number);
 const newer = (a, b) => { const [x, y] = [parse(a), parse(b)]; return (x[0] - y[0] || x[1] - y[1] || x[2] - y[2]) > 0; };
@@ -291,6 +296,7 @@ const manifests = {
   '.cursor-plugin/plugin.json': 'plugins/taskade/.cursor-plugin/plugin.json',
   '.claude-plugin/marketplace.json': '.claude-plugin/marketplace.json',
   'gemini-extension.json': null,
+  '.antigravity-plugin/plugin.json': null,
 };
 const versionPattern = /"version": "[0-9]+\.[0-9]+\.[0-9]+"/g;
 // A manifest holds its description at the top level. A marketplace file holds it in the
