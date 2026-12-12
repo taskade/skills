@@ -7,8 +7,8 @@
 //   node scripts/release-notes.mjs --self-test   give the reader bad entries, one for each case
 //
 // The notes are public. The script refuses an entry that cites an issue or a pull request of
-// another repository, or names a test host, a local address, a co-author or a personal email
-// address. Then the workflow creates no release. A number such as #28 cites this repository.
+// another repository, or names a test host, a local address, a co-author or an email address.
+// Then the workflow creates no release. A number such as #28 cites this repository.
 
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -38,10 +38,8 @@ const NOT_PUBLIC = [
   { pattern: /staging/i, name: 'a test host' },
   { pattern: /localhost|127\.0\.0\.1/i, name: 'a local address' },
   { pattern: /co-authored-by/i, name: 'a co-author' },
-  {
-    pattern: /[\w.+-]+@(?:gmail|googlemail|outlook|hotmail|yahoo|icloud|proton)\.[a-z]+/i,
-    name: 'a personal email address',
-  },
+  // Any email address. A version pin such as @taskade/cli@0.2.0 is not an address.
+  { pattern: /[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\b/i, name: 'an email address' },
 ];
 
 // Returns the text of the entry "## <version>": the lines after the heading, up to the next
@@ -186,13 +184,13 @@ const SELF_TEST = [
     name: 'a test host and a co-author',
     version: '2.0.0',
     changelog: '## 2.0.0\n\n- See staging.example.com.\n\nCo-authored-by: A <a@example.com>\n',
-    expect: 'names a test host, a co-author',
+    expect: 'names a test host, a co-author, an email address',
   },
   {
-    name: 'a personal email address',
+    name: 'an email address',
     version: '2.0.0',
-    changelog: '## 2.0.0\n\n- Write to someone@gmail.com.\n',
-    expect: 'names a personal email address',
+    changelog: '## 2.0.0\n\n- Write to someone@example.com.\n',
+    expect: 'names an email address',
   },
   {
     name: 'a local address',
@@ -235,7 +233,8 @@ function selfTest() {
     }
   }
   // A citation of this repository passes, in each form.
-  const own = '## 2.0.0\n\n- Pull request #28, taskade/skills#28 and https://github.com/taskade/skills/pull/28.\n';
+  const own =
+    '## 2.0.0\n\n- Pull request #28, taskade/skills#28 and https://github.com/taskade/skills/pull/28. Run `npx @taskade/cli@0.2.0`.\n';
   try {
     notesOf(own, '2.0.0');
   } catch (error) {

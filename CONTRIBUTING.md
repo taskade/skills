@@ -120,7 +120,7 @@ The sync also starts for a lightweight tag. The tags `taskade--v0.7.1` and `task
 
 Do not create a release by hand in GitHub. GitHub reads the workflow of a release event from the commit of the tag, and an older tag holds a copy of `sync-mcp.yml` that starts on a release. Thus a release by hand of that tag opens a sync pull request with its older files. A release that the workflow creates with `GITHUB_TOKEN` starts no other workflow. To create the release of an older tag, run the workflow "Release" by hand from `main`, and type the tag name.
 
-The notes are public. The workflow stops and creates no release when the entry cites an issue or a pull request of another repository, or names a test host, a local address, a co-author or a personal email address. Correct the entry on `main`, then run the workflow again. `node scripts/release-notes.mjs <version>` prints the notes, and `node scripts/release-notes.mjs --self-test` gives the reader a bad entry for each case.
+The notes are public. The workflow stops and creates no release when the entry cites an issue or a pull request of another repository, or names a test host, a local address, a co-author or an email address. Correct the entry on `main`, then run the workflow again. `node scripts/release-notes.mjs <version>` prints the notes, and `node scripts/release-notes.mjs --self-test` gives the reader a bad entry for each case.
 
 ## The copy in taskade/mcp
 
