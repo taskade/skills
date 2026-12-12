@@ -658,3 +658,7 @@ The new prompts of version 0.9.0, with their picks:
 | taskade-build-app | check the build request you wrote before i send it to eve | must | taskade-build-app | taskade-build-app |
 | taskade-build-app | launch an app for my dog walking business and send me the live link | near miss | taskade-launch-app | taskade-launch-app |
 | taskade-launch-app | write the build request for a client portal, but do not send it yet | near miss | taskade-build-app | taskade-build-app |
+
+## Version 0.9.2
+
+Version 0.9.2 changes no `name` and no `description`. It changes only the bodies of taskade, taskade-fix-flows and taskade-publish-app. The front door lists each job skill in its new section "Route each job", not in "First look at the workspace". The picks of version 0.9.0 hold, and no prompt needs a new judgment.

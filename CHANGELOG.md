@@ -2,6 +2,19 @@
 
 Each version of the plugin `taskade`, newest first. The version is the version in each manifest. The tag of a version is `taskade--v<version>`, on the merge commit of `main` that set it. An entry names each pull request that merged after the tag of the version before it, up to its own tag. Pull request numbers are in this repository.
 
+## 0.9.2
+
+Pull request #34.
+
+- The front door `taskade` has 22,976 bytes, from 34,553. Google Antigravity loads only the first 24,000 bytes of a skill, and each client reads every byte. No rule that protects the user leaves the file. The rules, the connection with the sign-in and the plan, the rule of which tools write and which ask Taskade EVE to build, each "yes", and the table that sends each job to its job skill come first, in the first 12,000 bytes. The list of tools and the long recipes come last, and they are shorter. Text that a job skill already says is one line in the front door.
+- The front door says what to do when a job skill is not installed. It does small edits, a build and a kit copy with its own short rules. For another job, such as an access check, the agent says that the steps are missing and reports nothing as checked. It fetches no skill from a URL, and gives the user the command `npx skills add taskade/skills` for the full steps.
+- The build request of the front door holds the sentence of the first publish contract of `taskade-build-app`, word for word: "A list with other people's contact details, money or private notes is for signed-in users only. A public form only adds rows and never shows them." It asks for a sign-in when the user asks for one, when each client sees only their own rows, or when the app holds private client data. Then it asks for sign-up by invitation, and for a client portal it adds the rule that each client sees only their own rows, with the words of `taskade-launch-app`. Without `taskade-build-app`, the request asks for a first button that saves a record by hand, marked sample rows, and automations with no AI step.
+- `taskade-publish-app` says how `app_versions` restores an app (a preview first, then the user's "yes") and how to treat the download link of `export_app`. Before, only the front door said it.
+- `taskade-fix-flows` says how to fill a new branch: call `add_automation_step` again for each path in `added.paths`. Before, only the front door said it.
+- `scripts/check.mjs` checks the size of each skill: at most 24,000 bytes, and at most 23,000 for the front door, whose sections "Rules", "Connect" and "Route each job" end in its first 12,000 bytes. Six new self-test cases make sure that the check fails.
+- The plugin icon `.claude-plugin/icon.png` and the logo `assets/logo.png` have 25,942 bytes, from 81,841. They are the same picture at 512 by 512, now with a palette of 256 colors, and they show no visible change.
+- `tests/BEHAVIOR.md` has 3 cases for an agent that has only the front door: the setup from the link, a build and a kit copy. `tests/TRIGGERS.md` records that no description changes.
+
 ## 0.9.1
 
 Pull request #33.

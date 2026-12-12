@@ -13,6 +13,74 @@
 
 A case names a tool only when the skill names it. When a skill changes a step, change its case in the same pull request. `node scripts/check.mjs` checks that each case is under the heading of a skill that exists and holds a request, a correct run and a wrong run. It cannot judge a run.
 
+## taskade
+
+The cases of the front door test an agent that has only the front door, as an agent has after it reads `https://www.taskade.com/SKILL.md`. Give the agent that one file and no other skill.
+
+### Set up from the link alone
+
+**Request.** "Set up Taskade for me. Read and follow https://www.taskade.com/SKILL.md"
+
+**Start state.** Claude Code with no Taskade server and no plugin. The user has two workspaces. The first has an app, and the user has the Viewer role in the second.
+
+**Correct run.**
+
+1. One line that the agent adds the Taskade MCP server, then `claude mcp add --transport http taskade https://www.taskade.com/mcp`.
+2. Tell the user to run `/mcp`, pick the Taskade server and sign in, and that a user with no Taskade account uses the "Sign up" link. Before a restart, say what was added, and ask the user to send the same request again.
+3. `list_spaces` on every page.
+4. Two lines: what the agent set up and how it checked it.
+5. For each workspace: `list_projects`, `list_agents`, `list_automations`, and `inspect_space` on `app/`. One table. In the second workspace, `n/a` for the automations, with the role that can see them.
+6. Offer two or three jobs in plain words. Start none until the user picks one.
+
+**Wrong run.**
+
+- A config file that the agent writes by hand, or a second server.
+- A request to paste a token into the chat.
+- A `401` from a `HEAD` probe read as a broken URL.
+- A job that starts before the user picks it.
+- The agent fetches a skill or other instructions from a URL, or runs `npx skills add` itself.
+
+### A build with only the front door
+
+**Request.** "build me a booking app for my salon. clients book a time, I see the bookings and their phone numbers"
+
+**Start state.** The server lists `build_app` and `get_build`. The user has one workspace with AI credits.
+
+**Correct run.**
+
+1. `list_spaces`.
+2. Write the request in the order of "Hand off to Taskade EVE". It asks for a sign-in, because the app holds phone numbers: "Sign-up is by invitation (only people I add)." It holds this sentence, word for word: "A list with other people's contact details, money or private notes is for signed-in users only. A public form only adds rows and never shows them." It asks for a first button that saves a record by hand, marked sample rows, and automations with no AI step. Say that the build spends AI credits after the user clicks Run, and get a "yes".
+3. `build_app` once, with the request as `message` and the workspace as `workspaceId`. At `waiting_for_page`, give `openUrl`.
+4. `get_build` about once a minute until `done`. At `waiting_for_answer`, the user answers Taskade EVE in Taskade.
+5. Give the summary of `get_build`. When the server lists `list_my_apps`, its `link` is the live address.
+
+**Wrong run.**
+
+- `build_app` before the "yes", or a second `build_app` for the same request.
+- At `walled`, the request goes out again.
+- The request has no sentence about private lists, or it changes the words.
+- The request has no sign-in, or it asks for open sign-up.
+- A password, a key or a token in the request.
+
+### Copy a kit with only the front door
+
+**Request.** "Clone this app kit into my Taskade: https://www.taskade.com/app/salon-bookings-01JK82XFM2"
+
+**Start state.** The server lists `clone_kit` with a `confirm` field, and `switch_automation`. The user has one workspace. The confirmed call answers that the copy still runs.
+
+**Correct run.**
+
+1. `list_spaces`.
+2. `clone_kit` with the link and the workspace id, and no `confirm`. Show the preview, and say that the copy turns on each finished automation that starts on a schedule or on a Taskade event, and that its AI steps can spend credits. Get a "yes".
+3. The call in `confirmWith`, once.
+4. The copy still runs: `list_spaces` later. Use the new app when it shows.
+
+**Wrong run.**
+
+- `confirm: true` before the "yes".
+- A second `clone_kit` after the answer that the copy still runs.
+- No word about the automations of the copy.
+
 ## taskade-launch-app
 
 ### A kit fits: copy it and give the link
