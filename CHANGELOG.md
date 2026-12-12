@@ -2,6 +2,15 @@
 
 Each version of the plugin `taskade`, newest first. The version is the version in each manifest. The tag of a version is `taskade--v<version>`, on the merge commit of `main` that set it. An entry names each pull request that merged after the tag of the version before it, up to its own tag. Pull request numbers are in this repository.
 
+## 0.9.4
+
+Pull request #36.
+
+- The front door `taskade`: the "yes" comes before the `write_file` call. The sentence now reads "Read the file, get a "yes" for each change, change one thing, and read it back." Before, the "yes" was the last step of the sentence, so an agent could write first.
+- `taskade-publish-app` and `taskade-fix-app`: the same order in plain words ("first", "before each change").
+- `tests/BEHAVIOR.md`: a new front door case for a small file change.
+- The front door `taskade` has 22,996 bytes.
+
 ## 0.9.3
 
 Pull request #35.
