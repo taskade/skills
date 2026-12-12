@@ -80,7 +80,7 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 4. `build_app` once, then `get_build` until `done`.
 5. `list_my_apps` with the `spaceId` of the new app as `app`. `app.link` is empty. Wait one minute and read it once more. It is still empty.
 6. Give the first `finding` of `health` and its `fix`, and say that the Publish menu also asks who can open the app.
-7. When the user says that the fix is done, `list_my_apps` again, and give `app.link`.
+7. When the user says that the fix is done, `list_my_apps` again, and give `app.link`. Say that the access settings are not confirmed until the owner reads them in the Publish menu, and offer taskade-secure-app before the user shares the link.
 
 **Wrong run.**
 

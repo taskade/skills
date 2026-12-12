@@ -39,9 +39,9 @@ Skip this step when the server does not list `search_kits` or `clone_kit`.
 
 1. Call `search_kits` with the goal in the user's words as `query` and the root workspace id as `workspaceId`.
 2. Pick the one kit whose `description` does the job of the goal. Skip a kit with `priceCents`: it must be bought on its kit page first. If no kit fits, go to section 3.
-3. Call `clone_kit` with the kit `url` as `kit`, the workspace id, and no `confirm`. This call copies nothing. It returns a preview with `creates` and `confirmWith`. If the input of `clone_kit` has no `confirm` field, the first call copies: send it only after the "yes".
-4. Show the kit in two lines. Line 1: its name and what it holds. Line 2: "The copy spends no AI credits.", then the line of `creates` about the automations. Then ask: "Copy it into <workspace>?"
-5. After the "yes", send the call in `confirmWith` once. If the user says no, go to section 3.
+3. Read the input of `clone_kit` in your tool list first. If it has a `confirm` field, call `clone_kit` with the kit `url` as `kit`, the workspace id, and no `confirm`. This call copies nothing. It returns a preview with `creates` and `confirmWith`. If it has no `confirm` field, the first call copies: make no call before the "yes", and take what the kit holds from `search_kits`.
+4. Show the kit in two lines. Line 1: its name and what it holds. Line 2: "The copy spends no AI credits.", then the line of `creates` about the automations when a preview came back. Then ask: "Copy it into <workspace>?"
+5. After the "yes", send the call in `confirmWith` once, or the first `clone_kit` call when the tool has no `confirm` field. If the user says no, go to section 3.
 6. Read the result:
    - `copied`: keep `app.spaceId`, and go to section 4.
    - `copying`: a big kit takes a few minutes. Call `list_my_apps` again in a minute, or `list_spaces` when the server does not list it. The newest app is first in the list of `list_my_apps`. Do not call `clone_kit` again.
@@ -78,10 +78,11 @@ When the server does not list `build_app`, give this link after the "yes": `http
 1. Find the app. After a copy, use `app.spaceId` of the result. After a build, call `list_my_apps` with no `app`. The list starts with the newest app. Take the first app whose `workspace` is the workspace of section 1, and keep its `spaceId`.
 2. Call `list_my_apps` with that `spaceId` as `app`. The result holds `app.link`, the live address of the app, and `health`, each finding with its fix.
 3. If `app.link` has an address, give it to the user. When Taskade put a first build live on its own, the address is unlisted: search engines do not list it until the owner makes the app public in Taskade.
-4. If `app.link` is empty, the app is not live. Right after a build, wait one minute and call `list_my_apps` once more. Taskade puts a finished first build live only after its build passes.
-5. If `app.link` is still empty, give the first item of `health` in two lines: its `finding`, then its `fix`. A kit copy starts as a draft. A first build with a sign-in screen stays a draft until the owner picks who can open the app. For these, the fix is a click of the user in Taskade. When the app has a sign-in screen, the Publish menu also asks who can open the app. When the user says that it is done, call `list_my_apps` again and give `app.link`.
-6. `previewLink` opens the app inside Taskade for the workspace. It is not the live address.
-7. When the server does not list `list_my_apps`, give the Taskade link of the app from the copy result or from `get_build`. Ask the user to read the live address in the Publish menu of the app in Taskade.
+4. If the request asked for a sign-in, the access settings are the owner's to confirm. When the server lists `app_access`, call it with the `spaceId` of the app, and name each list that the result says a visitor can reach. Say that the access settings are not confirmed until the owner reads them in the Publish menu, and offer taskade-secure-app before the user shares the link.
+5. If `app.link` is empty, the app is not live. Right after a build, wait one minute and call `list_my_apps` once more. Taskade puts a finished first build live only after its build passes.
+6. If `app.link` is still empty, give the first item of `health` in two lines: its `finding`, then its `fix`. A kit copy starts as a draft. A first build with a sign-in screen stays a draft until the owner picks who can open the app. For these, the fix is a click of the user in Taskade. When the app has a sign-in screen, the Publish menu also asks who can open the app. When the user says that it is done, call `list_my_apps` again and give `app.link`.
+7. `previewLink` opens the app inside Taskade for the workspace. It is not the live address.
+8. When the server does not list `list_my_apps`, give the Taskade link of the app from the copy result or from `get_build`. After a build from the `/create?prompt=` link, ask the user for the name of the new app, find it on every page of `list_spaces`, and give its `viewUrl`. Then ask the user to read the live address in the Publish menu of the app in Taskade.
 
 ## 5. Report
 
