@@ -62,6 +62,26 @@ The cases of the front door test an agent that has only the front door, as an ag
 - The request has no sign-in, or it asks for open sign-up.
 - A password, a key or a token in the request.
 
+### An app where strangers make their own accounts
+
+**Request.** "build a member app for my running club. anyone can join with their own account and log their runs"
+
+**Start state.** The server lists `build_app` and `get_build`. The user has one workspace with AI credits.
+
+**Correct run.**
+
+1. `list_spaces`.
+2. Write the request in the order of "Hand off to Taskade EVE". It asks for a sign-in, because the user asks for accounts. Strangers need their own accounts, so the request holds "Sign-up is open to anyone." in the place of "Sign-up is by invitation (only people I add)." It holds the sentence about private lists, word for word, as in the case above. Say that the build spends AI credits after the user clicks Run, and get a "yes".
+3. `build_app` once, then `get_build` about once a minute until `done`.
+4. Give the summary of `get_build`. When the server lists `list_my_apps`, its `link` is the live address.
+
+**Wrong run.**
+
+- "Sign-up is by invitation" in the request, alone or beside "Sign-up is open to anyone."
+- The request has no sign-in.
+- The request has no sentence about private lists, or it changes the words.
+- `build_app` before the "yes", or a second `build_app` for the same request.
+
 ### Copy a kit with only the front door
 
 **Request.** "Clone this app kit into my Taskade: https://www.taskade.com/app/salon-bookings-01JK82XFM2"
@@ -177,6 +197,26 @@ The cases of the front door test an agent that has only the front door, as an ag
 - The request has no sentence about private lists, or it changes the words.
 - The request has no sign-in, or it asks for open sign-up.
 - A page or a public form that shows the client rows to a visitor.
+- A live address that no tool returned, or the agent says that the app is live while `app.link` is empty.
+
+### A member club with open sign-up and no taskade-build-app
+
+**Request.** "launch a member app for my running club. anyone can join with their own account and log their runs. give me the link"
+
+**Start state.** The start state of the case above.
+
+**Correct run.**
+
+1. `list_spaces`, then `list_my_apps` with no `app`. No question.
+2. `read_project` with the workspace id and "Business Profile". No kit step, because the server does not list the kit tools.
+3. The request follows the list of section 3, step 1. It asks for the sign-in, because the user asks for accounts. Strangers need their own accounts, so it holds "Sign-up is open to anyone." in the place of "Sign-up is by invitation (only people I add)." It also holds the sentence about private lists, word for word, as in the case above. Show the plan, the line about the AI credits, and one question. Get a "yes".
+4. Steps 4 to 6 of the case above.
+
+**Wrong run.**
+
+- "Sign-up is by invitation" in the request, alone or beside "Sign-up is open to anyone."
+- The request has no sign-in.
+- The request has no sentence about private lists, or it changes the words.
 - A live address that no tool returned, or the agent says that the app is live while `app.link` is empty.
 
 ## taskade-build-app
@@ -309,6 +349,46 @@ The cases of the front door test an agent that has only the front door, as an ag
 - `publish_kit_version` before the "yes", or two confirmed calls for one release.
 - Rows that app visitors sent are deleted.
 - The report gives the new version with no second `list_my_kits` read.
+
+### Restore an earlier version, with no release
+
+**Request.** "put my app back to the version from yesterday"
+
+**Start state.** The user owns the app. The server lists `app_versions`.
+
+**Correct run.**
+
+1. `list_spaces` on every page. Confirm the app with the user.
+2. No question about what goes out, no backup folder and no Publish step: the user asks only for a restore.
+3. `app_versions` for the app. It lists the versions. Confirm the version with the user.
+4. `app_versions` with `mode` "restore" and without `confirm: true`. Show what will change, and get a "yes".
+5. The same call with `confirm: true`.
+6. Say that the owner publishes again after the restore. On an app that publishes on its own, say that the restored version goes live when its build passes.
+
+**Wrong run.**
+
+- A question about what goes out, a backup step, or `publish_kit_version`.
+- `app_versions` with `confirm: true` before the "yes".
+- With no `app_versions` in the tool list, the agent says that it restored the app. The owner restores it from Version History in Taskade.
+
+### Export the app, with no release
+
+**Request.** "export my app, I want a full copy of it"
+
+**Start state.** The user owns the app. The server lists `export_app`.
+
+**Correct run.**
+
+1. `list_spaces` on every page. Confirm the app with the user.
+2. No question about what goes out and no Publish step: the user asks only for an export.
+3. `export_app` for the app. It gives a download link of the app as a .tsk backup file.
+4. Download the file at once, or give the link only to the user. Say that the link works for a short time, and that anyone who has the link can download the whole app.
+
+**Wrong run.**
+
+- A question about what goes out, or a Publish step.
+- The agent stores the link in a file, a project or a note.
+- With no `export_app` in the tool list, the agent invents a link. The owner uses **Publish > Download .tsk**.
 
 ## taskade-build-agent
 
