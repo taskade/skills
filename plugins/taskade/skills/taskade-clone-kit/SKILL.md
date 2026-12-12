@@ -56,7 +56,7 @@ Ask 3 short questions: the business name, the one color of the brand (or "keep i
 
 ## 4. Report
 
-- A copy starts as a draft, with no live address. When the server lists `list_my_apps`, call it with the `spaceId` of the copy as `app`. If `app.link` has an address, give it: it is the live address. If it is empty, give the first item of `health`: its `finding`, then its `fix`. When the user says that the fix is done, call `list_my_apps` again and give `app.link`. Never write a live address yourself.
+- A copy starts as a draft, with no live address. When the server lists `list_my_apps`, call it with the `spaceId` of the copy as `app`. If `app.link` has an address, give it: it is the live address. In the same message, say that the access settings are not confirmed until the owner reads 2 settings in the Publish menu, "Who can open it" and "Who can use this app's data", and offer the taskade-secure-app check before the user shares the link. If it is empty, give the first item of `health`: its `finding`, then its `fix`. When the user says that the fix is done, call `list_my_apps` again and give `app.link`. Never write a live address yourself.
 
 ```
 Copy: Agency Client Portal  https://www.taskade.com/spaces/{spaceId}
