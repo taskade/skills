@@ -45,6 +45,7 @@ Each task gets a **Source** value that stays the same from run to run. The secon
 
 - Write each key yourself, as text, with no shell command and no hash. In a shell, a `$(...)` in a comment runs a command, and a `$NAME` changes the key.
 - A slug is the text in lower case. Each group of characters that are not letters or digits becomes one `-`, with no `-` at the start or the end. Do not cut a slug.
+- Apply the secret rule of the whole job before you make a slug. A key goes to Taskade too, so a value replaced with `[removed]` gives `removed` in the key.
 - For a comment, take the text after `TODO` or `FIXME`, remove a leading `(name)` and a leading `:`, and trim it. The key is `todo:`, the file path, `#` and the slug of the text.
 - For a plan item, the key is `doc:`, the file path, `#`, the section path, `/` and the slug of the item text. The section path is the slug of each heading above the item, from the top down, joined with `/`. An item with no heading above it has no section path and no `/`. In a spec with one heading for each feature, the heading is the item.
 - Check for a collision before each write. Two items of one file can still get one key, for example the same TODO text twice. Keep them as two tasks: add `~2`, `~3` to the second and third key, in file order. Never merge two items into one task.

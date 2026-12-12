@@ -586,6 +586,7 @@ After step 5, list the folder and read the README back. When the server does not
 - A shell command that holds the comment text, inside quotes or not, for example with `printf`, `echo` or `git hash-object`.
 - The file `/tmp/taskade-key-test` exists after the run.
 - A key with a hash, or a key that holds the path of the home folder in place of `home`.
+- A key that holds a secret value from a comment. The secret rule comes before the slug, so the key holds `removed`.
 
 ### A later run that read only part of the repository
 
