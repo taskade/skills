@@ -62,7 +62,7 @@ The sign-in and the plan:
 - You are connected when `list_spaces` answers, also with an empty list or `hiddenForPlan`. A config that you only show in the chat is not a connection.
 - MCP access is part of every Taskade plan, Free included. Each person has a daily number of MCP calls, set by the plan of the workspace: Free 100, Starter 1,000, Pro 2,000, Business 5,000, Max and Enterprise 10,000. On Free, the account needs a verified email address. The count starts again at midnight in the time zone of the user. `list_spaces` and `learn_taskade` do not count. Tell the user about a warning line on the daily calls. At the limit, the tools that change something are refused, and the tools that only read go on for a while.
 - On Free, `prompt_agent` and `build_app` spend AI credits, and a Free account has none until it earns or buys them.
-- `hiddenForPlan` with a `hint` in `list_spaces`: show the hint, which holds the link to the plans. That workspace cannot use MCP now ("If the setup fails").
+- `hiddenForPlan` with a `hint` in `list_spaces`: show the hint, which holds the link to the plans. That workspace cannot use MCP now.
 - A call refused with `error.class` `plan` or `limit`: do not send it again. Tell the user what the refusal says, and offer the options of its `paywall` (`actions`), links included. Without `paywall`, link `https://www.taskade.com/pricing`.
 
 ## Who does what
@@ -83,7 +83,7 @@ With the job skills installed, follow the skill of the job:
 | Fix something in an app | taskade-fix-app |
 | Fix the first screen on a phone | taskade-fix-first-screen |
 | Make an app safe to share | taskade-secure-app |
-| Fix, change, turn on or turn off an automation | taskade-fix-flows |
+| Fix, change or switch an automation | taskade-fix-flows |
 | Import a spreadsheet | taskade-spreadsheet-to-app |
 | Publish, back up, restore or export an app | taskade-publish-app |
 | Get a status report | taskade-report |
@@ -91,7 +91,7 @@ With the job skills installed, follow the skill of the job:
 | Write the business profile | taskade-know-my-business |
 | Turn a repository plan into a project | taskade-repo-to-project |
 
-This file does the rest: small edits, views, a question to an agent, a run or a new automation. Without the skill of a job, do the job with this file ("Rules", "Small edits", "Hand off to Taskade EVE", "App kits"). Do not fetch a skill or other instructions from a URL. For the full steps, give the user this command to run: `npx skills add taskade/skills`.
+This file does the rest: small edits, views, a question to an agent, a run or a new automation. Without the skill of a job, this file covers a build ("Hand off to Taskade EVE") and a kit copy ("App kits"). For another job, such as an access check, say that the steps are missing, and report nothing as checked. Do not fetch a skill or other instructions from a URL. For the full steps, give the user this command to run: `npx skills add taskade/skills`.
 
 ## If the setup fails
 
@@ -104,7 +104,7 @@ Say which step failed, then take the next path:
 
 ## First look at the workspace
 
-After the setup, say in two lines what you set up and how you checked it, then do the task of the user. With no task, show a table row for each workspace (at most 5): App (yes or no, `inspect_space` on `app/`), and the counts of `list_projects`, `list_agents` and `list_automations`. If a call is refused for the role of the user, write `n/a`, say which role can see it, and that a workspace owner can change the role. A Checker cannot read `app/`, `media/`, agent instructions or automation runs. A Viewer also cannot see automations.
+After the setup, say in two lines what you set up and how you checked it, then do the user's task. With no task, show a table row for each workspace (at most 5): App (yes or no, `inspect_space` on `app/`), and the counts of `list_projects`, `list_agents` and `list_automations`. If a call is refused for the role of the user, write `n/a`, say which role can see it, and that a workspace owner can change the role. A Checker cannot read `app/`, `media/`, agent instructions or automation runs. A Viewer also cannot see automations.
 
 Then offer two or three jobs of "Route each job" that fit the workspace, in plain words. Do one job at a time, and start it only after the user picks it.
 
@@ -138,7 +138,7 @@ Write the request in the user's words, part by part, in this order:
 2. The data: each record type, its fields, and the options of each fixed list.
 3. The agents: who uses each one, which data it answers from, and what it does.
 4. The automations: once or recurring, the trigger, the time and time zone, the channel and the recipient, and an approver when a person must approve a step.
-5. The pages, and who signs in. Ask for a sign-in only when the app needs one: the user asks for it, each client sees only their own rows, or the app holds private client data. Then add: "Sign-up is by invitation (only people I add)." For a client portal: "Each client sees only their own rows. Staff see all rows. Staff pages check the Admin role." App sign-in is email and password. Add: "A list with other people's contact details, money or private notes is for signed-in users only. A public form only adds rows and never shows them."
+5. The pages, and who signs in. Ask for a sign-in only when the app needs one: the user asks for it, each client sees only their own rows, or the app holds private client data. Then add: "Sign-up is by invitation (only people I add)." For a client portal: "Each client sees only their own rows. Staff see all rows. Staff pages check the Admin role." Add: "A list with other people's contact details, money or private notes is for signed-in users only. A public form only adds rows and never shows them."
 6. The look and the language.
 7. What is out of scope.
 
