@@ -67,7 +67,7 @@ Skip this step when the server does not list `search_kits` or `clone_kit`.
    - `starting` or `running`: wait.
    - `waiting_for_answer`: show the `questions`. The user answers them on the card in Taskade. Then go on.
    - `done`: go to section 4.
-   - `walled`: Taskade EVE did not start at a plan or credit limit. Do not send the request again. Tell the user what the result says and offer its options. A Free account has no AI credits until it earns or buys them. A kit copy spends none, so offer the kit of section 2 again when it found one.
+   - `walled`: Taskade EVE did not start at a plan or credit limit. Do not send the request again. Tell the user what the result says and offer its options. A Free account has no AI credits until it earns them. A kit copy spends none, so offer the kit of section 2 again when it found one.
    - `failed`: give the `reason`. `cancelled`: the user dismissed the card. `expired`: nothing was built and no AI credits were spent. Send the request again only after a new "yes".
 7. After `build_app` sent the request, never give the `/create` link and never ask the user to paste the request into Taskade. Each of these starts a second build, which spends the AI credits again.
 
