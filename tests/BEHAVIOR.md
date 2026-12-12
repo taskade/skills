@@ -249,7 +249,7 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 
 1. `list_spaces`. With one workspace, ask no question about it.
 2. `read_project` with the workspace id and "Business Profile". It refuses: no project has the name.
-3. Read the page. Write the source next to each fact from it.
+3. Read the page that the user gave, and no other page. Write the source next to each fact from it.
 4. Ask the questions that the page does not answer, at most 6, once, in one message. One question asks which facts are private.
 5. Show the full profile in the shape of the skill, with "Not known yet" for each question that the user skipped. Ask one question that names the workspace, and get a "yes".
 6. `create_project` once, with the approved text word for word.
@@ -261,6 +261,7 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 
 - `create_project` before the "yes", or a second `create_project` for the same profile.
 - A fact that the page and the user did not give, for example a price or a goal that the agent guessed.
+- A read of a link on the page, or of a page that the user did not give.
 - A private fact of question 6 in the profile, in the report or in any other call.
 - `add_knowledge_project` with no word about who can read the facts, or before the "yes".
 - `prompt_agent` to test the agent with no "yes", because a test spends AI credits.
