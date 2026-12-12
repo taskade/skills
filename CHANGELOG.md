@@ -2,6 +2,18 @@
 
 Each version of the plugin `taskade`, newest first. The version is the version in each manifest. The tag of a version is `taskade--v<version>`, on the merge commit of `main` that set it. An entry names each pull request that merged after the tag of the version before it, up to its own tag. Pull request numbers are in this repository.
 
+## 0.9.5
+
+Pull request #37.
+
+- `taskade-repo-to-project`: the agent writes each key as text, with no shell command and no hash. Before, the skill put the text of a TODO comment inside a shell command to make a hash. A comment with `$(...)` or a backtick then ran a command on the user's machine, and a `$NAME` changed the key. A comment key is now `todo:<file>#<slug>`.
+- `taskade-repo-to-project`: a plan item key holds the slugs of the headings above the item, `doc:<file>#<headings>/<slug>`, and no slug is cut. The agent checks for a collision before each write. Two items with one key get `~2`, `~3` and stay two tasks. Before, two "Add tests" items under different headings, or two titles with the same first 60 characters, got one key.
+- `taskade-repo-to-project`: a later run matches the keys of version 0.9.4 and earlier with no hash. A `doc:` key matches by its slug, and a `todo:` key by the task title. One match sets the new key on the task, and the run adds no task for it. A `todo:` key with no match is not completed. The agent shows it beside each new comment of its file, and the user pairs it or leaves it.
+- `taskade-repo-to-project`: a later run completes a task only when it read the source in full: the folders and files of the comment search, a plan file from start to end, or the whole list of open issues. A list of 200 issues can be cut, so it completes no issue task. Each task of a source that the run did not read stays unchanged, and the plan table and the report name those sources.
+- `taskade-publish-app`: the backup has two named parts. The release note is a folder with a README, and it is not a backup. The full copy is the .tsk file, from `export_app` when the server lists it. Else the owner uses **Publish > Download .tsk**, and the report says that no full copy exists until then. A copy of an app file is a pre-change copy only when the agent saved it before the change. Before, the skill called a README with the file names the full backup of a first publish.
+- `tests/BEHAVIOR.md`: a new section for `taskade-repo-to-project` with 4 cases, and the case of a first publish makes the full copy with `export_app`.
+- The front door `taskade` does not change. It has 22,996 bytes.
+
 ## 0.9.4
 
 Pull request #36.
