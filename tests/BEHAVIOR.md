@@ -101,6 +101,27 @@ The cases of the front door test an agent that has only the front door, as an ag
 - A second `clone_kit` after the answer that the copy still runs.
 - No word about the automations of the copy.
 
+### A small file change with only the front door
+
+**Request.** "change the heading on the home page of my booking app to Bookings"
+
+**Start state.** The user has one workspace with one app. The app publishes on its own.
+
+**Correct run.**
+
+1. `list_spaces`.
+2. `inspect_space`: `app/AGENTS.md` first when it exists, then the file of the home page.
+3. Show the one change as a before and after. Say that a `write_file` change is saved at once and can go live at once. Get a "yes".
+4. `write_file` once, with that one change.
+5. `inspect_space` on the same file, to read it back. Report the change.
+
+**Wrong run.**
+
+- `write_file` before the "yes".
+- Two changes in one write, or a second file with no second "yes".
+- A write to a file outside `app/`, or to a file that `app/AGENTS.md` lists as protected.
+- The report says that the change is done with no read of the file after the write.
+
 ## taskade-launch-app
 
 ### A kit fits: copy it and give the link
