@@ -8,7 +8,7 @@ Pull request #35.
 
 - `taskade-publish-app`: a request that asks only to restore an earlier version or to export the app does not start a release. The skill goes to "Name the way back" and uses `app_versions` or `export_app`. Before, the front door sent these requests to the skill, and its steps started with a release.
 - The front door `taskade` and `taskade-launch-app`: the build request asks for open sign-up only when strangers need their own accounts, as `taskade-build-app` says. Before, a sign-in always came with sign-up by invitation.
-- The front door `taskade` has 23,042 bytes.
+- The front door `taskade` has 22,999 bytes.
 
 ## 0.9.2
 
