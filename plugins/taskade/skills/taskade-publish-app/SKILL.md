@@ -34,20 +34,22 @@ Write the local files with the client's own file tool, such as `Write`. Never us
 1. List the app files with `inspect_space`: first `.`, then each folder under it. Read only the names, not the file text.
 2. Pick the backup folder `./taskade-backup/<app-name>-<YYYY-MM-DD>/`. If that folder exists, add `-2`, `-3` and so on to its name.
 3. Make the full copy. When the server lists `export_app`, call it for the app. It gives a download link of the .tsk file. The link works for a short time, and anyone who has the link can download the whole app. Download the file at once into the backup folder, or give the link only to the user. Do not store the link in the README, a file, a project or a note. The .tsk file holds the rows of the app, so keep it out of a git commit.
-4. When the server does not list `export_app`, ask the owner to use **Publish > Download .tsk** in Taskade now. No full copy exists until the owner does that. Say so in the report.
+4. When the server does not list `export_app`, ask the owner to use **Publish > Download .tsk** in Taskade now, and wait for the reply. If the owner does not download it, no full copy exists. Say so in the README and the report.
 5. A copy of an app file is a pre-change copy only when you saved it before the change. Put each pre-change copy of this chat in the folder, at the path of the file. Do not copy a file that changed in this chat now: that copy holds the new text, and it does not undo the change. Copy no other app file.
 6. Write the release note `README.md` in the folder last, so that it holds the result of steps 3 and 4. The README names:
    - the app and its `viewUrl` from `list_spaces`
    - the date
    - what this release sends out: the app, a kit version, or both
    - the names of the app files from that listing
-   - the full copy: the name of the .tsk file, "the link went to the user", or "no full copy yet, the owner uses Publish > Download .tsk"
+   - the full copy: the name of the .tsk file, "the link went to the user", "downloaded by the owner", or "no full copy yet, the owner uses Publish > Download .tsk"
    - each pre-change copy
    - the way back: restore the earlier version in Version History in Taskade, then publish again.
 
-A chat client with no file tool (Claude or ChatGPT in the browser) gives the `export_app` link only to the user, or asks the owner to use **Publish > Download .tsk**. Then it shows the release note text in the chat.
+Check: list the folder and read the README back. Make sure that each file that the README names is in the folder, and that a downloaded .tsk file is not empty.
 
-Step 2 is done when one of these is true and the release note is written: the .tsk file is downloaded, the user has the link, or you asked the owner to use **Publish > Download .tsk**. Tell the user the folder, whether a full copy exists, and the number of pre-change copies. Then go to step 3.
+A chat client with no file tool (Claude or ChatGPT in the browser) gives the `export_app` link only to the user, or asks the owner to use **Publish > Download .tsk** and waits for the reply. Then it shows the release note text in the chat.
+
+Step 2 is done when the check passes and one of these is true: the .tsk file is downloaded, the user has the link, or the owner replied to the **Publish > Download .tsk** request. Tell the user the folder, whether a full copy exists, and the number of pre-change copies. Then go to step 3.
 
 ## 3. Publish the app in Taskade
 

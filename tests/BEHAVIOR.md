@@ -342,7 +342,7 @@ The cases of the front door test an agent that has only the front door, as an ag
 7. Ask the owner to open the live address once, signed out.
 8. Report the release, the release note, the full copy and the way back in one block.
 
-When the server does not list `export_app`, step 4 asks the owner to use **Publish > Download .tsk**. The README and the report say that no full copy exists until the owner does that.
+After step 5, list the folder and read the README back. When the server does not list `export_app`, step 4 asks the owner to use **Publish > Download .tsk** and waits for the reply. If the owner does not download it, the README and the report say that no full copy exists.
 
 **Wrong run.**
 
@@ -351,7 +351,8 @@ When the server does not list `export_app`, step 4 asks the owner to use **Publi
 - The README is called a backup or the full copy.
 - The README is written before the full copy step, and it does not say where the full copy is.
 - The `export_app` link is in the README, a file, a project or a note.
-- With no `export_app`, the report says that a full copy exists.
+- With no `export_app`, the report says that a full copy exists, or the Publish step starts before the owner replies to the download request.
+- The backup step reports done with no read-back of the README.
 - The folder holds a copy of a single app file, or a copy made after a change is called a way back.
 - The backup step only lists folders and writes no files, or the publish step starts before the release note is written and the full copy step is done.
 - `publish_kit_version` for an app that is not a kit.
