@@ -1,6 +1,6 @@
 ---
 name: taskade-publish-app
-description: Release a Taskade Genesis app or a new version of an app kit safely, with a backup of the app files first, the publish step in Taskade, and a named way back. Use when the user says "publish my app", "release a new version", "update my kit", "back up my app", "export my app", "save a copy before I change it", "undo my last change", or "I want to publish a change safely". To change the app code, use taskade-fix-app instead. Next jobs are taskade-check-app before the release, taskade-secure-app before a first publish, taskade-report to watch the automations after it.
+description: Release a Taskade Genesis app or a new kit version safely, with a backup first and a named way back. Use when the user says "publish my app", "release a new version of my kit", "back up my app", "export my app" or "undo my last change". Not for a change to the app code (use taskade-fix-app).
 ---
 
 # Publish a Taskade app with a way back

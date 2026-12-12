@@ -24,7 +24,7 @@ A collision is a pair of descriptions whose content words overlap at 0.14 or abo
 | After the changes of version 0.7.3 | 242 | 242 | 0 |
 | After the changes of version 0.7.5 | 246 | 246 | 0 |
 | After the changes of version 0.8.0 | 261 | 261 | 0 |
-| After the changes of version 0.9.0 | 279 | 279 | 0 |
+| After the changes of version 0.9.0 | 283 | 283 | 0 |
 
 No prompt that passed before fails after the changes.
 
@@ -564,22 +564,75 @@ A second judge, an agent that read only the 15 names and descriptions of version
 
 ## Version 0.9.0
 
-Version 0.9.0 adds the skill taskade-launch-app, with 9 prompts that must select it and 6 near misses. It adds one near miss toward the new skill to each of taskade, taskade-build-app and taskade-clone-kit. It changes no other description.
+Version 0.9.0 has two parts: shorter descriptions, and the new skill taskade-launch-app.
 
-The check finds one new collision: taskade-build-app and taskade-launch-app (0.16). The new description names taskade-build-app, and the test set has a near miss in each direction ("plan a client portal with me step by step before we build anything" and "build me a client portal and give me the link right away"). The new skill is at 0.10 with taskade-clone-kit and lower with each other skill.
+### Shorter descriptions
 
-Each of the 261 prompts of version 0.8.0 was judged again against the 16 descriptions of version 0.9.0. Each keeps its pick. These prompts are near the change and were judged with care:
+The first part makes each of the 15 descriptions that were there before shorter. Before, they had 493 to 1,021 characters, and the front door taskade was 3 characters under the limit of 1,024. After, each has 274 to 300 characters. This part changes no `name`, no body and no prompt.
+
+Each description now has 3 parts: what the skill does in one sentence, "Use when the user says" with the phrases that users type most, and at most one "Not for ... (use <skill>)" clause for the skill that a client confuses with it most. The sentences "Next jobs are ..." are gone. The front door no longer lists the job skills in its description. It says "For one job, use its skill." Its body lists each job skill in "First look at the workspace" and names taskade-markdown in "Connect". No check reads the list in the description.
+
+These prompts lost a quote or a "Not for" clause that they matched before, and were judged with care:
+
+| Prompt | Expected | Pick | Reason |
+|---|---|---|---|
+| i copied the booking kit, swap in my business name and turn its automations on | taskade-clone-kit | taskade-clone-kit | taskade-fix-flows no longer names taskade-clone-kit. taskade-clone-kit says "make it theirs (name and look, data, automations on)". |
+| my weekly report automation failed, fix it | taskade-fix-flows | taskade-fix-flows | taskade-report has no "Not for" clause. taskade-fix-flows quotes "my automation failed". |
+| the submit button on my app does nothing, fix it | taskade-fix-app | taskade-fix-app | taskade-check-app now names taskade-secure-app, because its body checks no sign-in. It says "It only reads", and taskade-fix-app quotes "the button does nothing". |
+| add a step at the end of my new lead automation that posts to slack | taskade-fix-flows | taskade-fix-flows | The automation exists, so the request is a change. taskade-fix-flows says "Fix, change, turn on or turn off". |
+| start a new project from the weekly planner template in taskade | taskade | taskade | taskade-clone-kit keeps "Not for a project template (use taskade)". |
+| export my launch project from taskade as a markdown file | taskade | taskade | taskade-markdown keeps "Not for exporting a Taskade project (use taskade)". |
+
+Each of the 261 prompts was judged again against the 15 short descriptions. Each keeps its pick.
+
+The check finds 2 collisions: taskade-check-app and taskade-secure-app (0.22), and taskade-fix-app and taskade-fix-first-screen (0.14). In each pair, one description names the other skill, and the test set has a near miss in each direction. The self-test case "a collision with no near miss in one direction" needs the collision of taskade-check-app and taskade-secure-app. Keep a shared word in the 2 descriptions, or change the case.
+
+A second judge, an agent that read only the 15 names and descriptions of a first draft and saw no expected skill, judged each of the 253 different prompts once. It agreed on 250. Two differences came from the draft:
+
+| Prompt | Expected | Second pick | Change after it |
+|---|---|---|---|
+| why is my calender empty, i added dates to everything | taskade | taskade-fix-app | The draft of the front door left out "why is my calendar empty". The front door quotes it again. |
+| how many invoices are still unpaid this month | taskade-report | taskade | The draft of taskade-report left out "invoices" and "counts". taskade-report names them again. |
+
+A new judge read the 15 final descriptions in another order and judged the 253 prompts in another order. It agreed on 252. The one difference is the risk that the records of versions 0.7.3, 0.7.5 and 0.8.0 name:
+
+| Prompt | Expected | Second pick | Risk |
+|---|---|---|---|
+| the form on my app stopped sending me the email | taskade-fix-app | taskade-fix-flows | taskade-fix-flows quotes "the email never arrived". The body of taskade-fix-app sends a cause inside an automation to taskade-fix-flows. |
+
+The risk of version 0.8.0 for "how do i turn on two factor login for my taskade account" is gone: the new judge picked taskade.
+
+The bodies of 8 skills held no handoff that a "Next jobs" sentence named. Each of them now ends with one line "Offer the next job: ...", in the form that taskade-clone-kit uses: taskade-fix-app (taskade-check-app, taskade-fix-first-screen, taskade-publish-app), taskade-report (taskade-fix-flows, taskade-fix-app), taskade-build-app (taskade-check-app), taskade-check-app, taskade-fix-first-screen and taskade-secure-app (taskade-publish-app), taskade-spreadsheet-to-app and taskade-publish-app (taskade-report). No check reads a body.
+
+### taskade-launch-app
+
+The second part adds the skill taskade-launch-app, with 9 prompts that must select it and 7 near misses. It adds 2 prompts that must select taskade-build-app, and one near miss toward the new skill to each of taskade, taskade-build-app (2) and taskade-clone-kit.
+
+The split between the two skills is in both descriptions. taskade-launch-app takes a request that wants the result as a live link in one go ("build me X and give me the link", "launch an app for my business", "make this a live link on my phone"), and says "Not for a plan (use taskade-build-app)". taskade-build-app plans the app, writes its build request and checks the build, and says "Not for a live link in one go (use taskade-launch-app)". That clause replaces "Not for a file of rows (use taskade-spreadsheet-to-app)". The description of taskade-spreadsheet-to-app still names taskade-build-app, and the pair is at 0.03.
+
+The check finds one new collision: taskade-build-app and taskade-launch-app (0.18). Each description names the other skill, and the test set has near misses in each direction, for example "plan a client portal with me step by step before we build anything" and "build me a client portal and give me the link right away". The new skill is at 0.09 with taskade-clone-kit and lower with each other skill.
+
+Each of the 283 prompts was judged against the 16 descriptions of version 0.9.0. Each keeps its pick. These prompts are near the change and were judged with care:
 
 | Prompt | Expected | Pick | Reason |
 |---|---|---|---|
 | build me a booking app for my studio | taskade-build-app | taskade-build-app | No link and no launch word. taskade-build-app quotes "build me an app". taskade-launch-app quotes "build me X and give me the link". |
-| here is a figma mockup of a client portal, turn it into a live app people can use | taskade-build-app | taskade-build-app | A mockup. taskade-launch-app sends a prototype to taskade-build-app, which quotes "make this real". |
-| my app is done, make it live | taskade-publish-app | taskade-publish-app | The app exists. taskade-launch-app starts from a goal. This pick has a risk, because taskade-launch-app quotes "make this a live link". |
+| I need a client portal | taskade-build-app | taskade-build-app | taskade-build-app quotes "a client portal". The user asks for no link. |
+| here is a figma mockup of a client portal, turn it into a live app people can use | taskade-build-app | taskade-build-app | A mockup. taskade-build-app quotes "make this prototype real". This pick has a risk, because the user says "live app". |
+| we run our whole hiring process in a google sheet, make it a real app | taskade-build-app | taskade-build-app | A process to plan. taskade-spreadsheet-to-app imports rows, and taskade-build-app no longer names it. |
+| my app is done, make it live | taskade-publish-app | taskade-publish-app | The app exists. taskade-launch-app starts from one sentence. This pick has a risk, because taskade-launch-app quotes "make this a live link". |
 | start from a ready made kit instead of building from scratch | taskade-clone-kit | taskade-clone-kit | The user asks for a kit and no link. taskade-launch-app copies a kit only as a way to a live link. |
-| run a health check on my portal before launch | taskade-check-app | taskade-check-app | taskade-check-app quotes "health check". |
-| write me a launch checklist for taskade | taskade-markdown | taskade-markdown | A checklist file, not an app. |
+| find a kit that fits my yoga studio, copy it and give me the live link | taskade-launch-app | taskade-launch-app | The user wants the live link. taskade-clone-kit makes a kit that the user names theirs. |
+| run a health check on my portal before launch | taskade-check-app | taskade-check-app | A check of an app that exists. |
+
+A second judge, an agent that read only the 16 names and descriptions in another order and saw no expected skill, judged each of the 275 different prompts once. It agreed on 274. The one difference is the risk that the records of versions 0.7.3, 0.7.5 and 0.8.0 name:
+
+| Prompt | Expected | Second pick | Risk |
+|---|---|---|---|
+| the form on my app stopped sending me the email | taskade-fix-app | taskade-fix-flows | taskade-fix-flows quotes "the email never arrived". The body of taskade-fix-app sends a cause inside an automation to taskade-fix-flows. |
 
 The new prompts of version 0.9.0, with their picks:
+
 
 | Owner | Prompt | Kind | Expected | Pick |
 |---|---|---|---|---|
@@ -601,3 +654,7 @@ The new prompts of version 0.9.0, with their picks:
 | taskade-launch-app | deploy my next.js site to vercel and give me the link | near miss | none | none |
 | taskade-build-app | build me a client portal and give me the link right away | near miss | taskade-launch-app | taskade-launch-app |
 | taskade-clone-kit | find a kit that fits my yoga studio, copy it and give me the live link | near miss | taskade-launch-app | taskade-launch-app |
+| taskade-build-app | write the build request for my CRM app, i will start it in taskade myself | must | taskade-build-app | taskade-build-app |
+| taskade-build-app | check the build request you wrote before i send it to eve | must | taskade-build-app | taskade-build-app |
+| taskade-build-app | launch an app for my dog walking business and send me the live link | near miss | taskade-launch-app | taskade-launch-app |
+| taskade-launch-app | write the build request for a client portal, but do not send it yet | near miss | taskade-build-app | taskade-build-app |

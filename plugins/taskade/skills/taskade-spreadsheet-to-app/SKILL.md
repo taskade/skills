@@ -1,6 +1,6 @@
 ---
 name: taskade-spreadsheet-to-app
-description: Turn a CSV or Excel file into a Taskade project or app (leads, contacts, jobs, products, inventory), with the columns as fields, made-up sample rows first, and the real rows after the user says yes, with no duplicates. Use when the user says "import this spreadsheet", "make an app from this CSV", "load my leads", "add these contacts to my CRM", "put this Excel file into Taskade", or attaches a CSV or XLSX and names a Taskade project or app. Next jobs are taskade-build-app when the user wants a full app with pages and automations, taskade-report for a report on the rows.
+description: Import a CSV or Excel file into a Taskade project or app, with sample rows first and no duplicate rows. Use when the user says "import this spreadsheet", "load my leads", "add these contacts to my CRM", or attaches a CSV or XLSX. Not for a new app with pages (use taskade-build-app).
 ---
 
 # Turn a spreadsheet into a Taskade project or app
