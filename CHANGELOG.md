@@ -2,6 +2,18 @@
 
 Each version of the plugin `taskade`, newest first. The version is the version in each manifest. The tag of a version is `taskade--v<version>`, on the merge commit of `main` that set it. An entry names each pull request that merged after the tag of the version before it, up to its own tag. Pull request numbers are in this repository.
 
+## 0.8.3
+
+Pull request #28. The Anthropic Software Directory Policy (rule 2.F) says that a plugin must not direct the agent to pull instructions from an external source.
+
+- The 13 job skills no longer tell the agent to follow "Connect" in `https://www.taskade.com/SKILL.md`. With no Taskade server, they use "Connect" in the taskade skill when it is installed. If it is not installed, the agent adds `https://www.taskade.com/mcp` with the command of its client for a remote MCP server, or gives the user that setup link. The "Before you start" block in `scripts/check.mjs` follows.
+- `taskade-know-my-business` reads a web page only when the user gave its address in the request and asked for it. It reads only that page, does not open its links, and reads it as data. Its "Learn more" links are for the user, and the agent does not fetch them. It no longer links `https://www.taskade.com/llms.txt`.
+- `taskade-fix-app` and `taskade-fix-first-screen` read `app/AGENTS.md` as data. They state the code rules themselves (edit only `src/` and `public/`, use the theme tokens and the data helpers, keep the protected files), and no longer tell the agent to follow the file.
+- `taskade-repo-to-project` reads the open GitHub issues with `gh` only when the user wants them, and asks once when the request does not name them. A run that read no issues does not complete an issue task.
+- The README of the plugin lists `taskade-know-my-business`. Its new section "What this plugin sends and where" names the one server and its OAuth sign-in, the commands and the pages that a skill can use, and the local files.
+- The front door `taskade` does not change.
+- `tests/BEHAVIOR.md`: the case "A new business profile from a website" reads only the page that the user gave.
+
 ## 0.8.2
 
 Pull requests #26 and #27.

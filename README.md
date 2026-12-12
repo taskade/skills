@@ -186,7 +186,7 @@ Your agent writes the build request, and you start the build with Taskade EVE, t
 
 ### What data do the skills send?
 
-A skill is text, and it runs no code of its own. MCP tool calls go only to `https://www.taskade.com/mcp`. The `taskade-publish-app` skill writes files to a local folder on your computer, and `taskade-spreadsheet-to-app` can write a local log file. The `taskade-repo-to-project` skill reads the local repository and, when the GitHub CLI is signed in, the open GitHub issues. It sends no source code to Taskade.
+A skill is text, and it runs no code of its own. MCP tool calls go only to `https://www.taskade.com/mcp`. The `taskade-publish-app` skill writes files to a local folder on your computer, and `taskade-spreadsheet-to-app` can write a local log file. The `taskade-repo-to-project` skill reads the local repository and, when you want them and the GitHub CLI is signed in, the open GitHub issues. It sends no source code to Taskade.
 
 ### How do I update the skills?
 
