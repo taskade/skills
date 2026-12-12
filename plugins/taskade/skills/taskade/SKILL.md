@@ -16,7 +16,7 @@ Taskade turns one prompt into a running app. The user is usually a business owne
 - `run_flow`, `prompt_agent` and `build_app` are real actions: they count toward the plan and can use AI credits, and an automation step can send email or act in a connected app. Before the first call in a session, say so and wait for a "yes". Then make only the calls that the user asks for.
 - Use a tool only when your tool list shows it. Else send the job to the party of "Who does what".
 - Page each list tool: while `pageInfo.hasNextPage` is true, call it again with `after` set to `pageInfo.endCursor`.
-- When a tool refuses, read its text and follow its `next` hint. Do not send the same call again unless the refusal says that a retry is safe.
+- When a tool refuses, read its text and follow its `next` hint. Send the same call again only if the refusal says that a retry is safe.
 - If a write times out or its result is unclear, read the item, and send it again only when the write did not happen. A second `create_task` call makes a second row.
 - Get a "yes" before `clone_kit` (name the kit and the workspace, see "App kits"), `publish_kit_version` (it releases a version to new buyers and can email them: show the kit and the notes) and `delete_agent`. On a newer server, a call of these without `confirm: true` changes nothing and returns a preview with `confirmWith`, the exact second call. Show it. When the user already said yes to this exact action, or says yes now, send `confirmWith`. An older server acts on the first call. After an answer that the action started or is done, make no second call. A change call of `switch_automation`, `edit_automation`, `app_users` or `app_versions` also previews first and needs the owner's yes.
 - A `write_file` change is saved at once and can go live at once. Read the file, change one thing, read it back, and get a "yes" for each change. Only `app/` files are writable. Read `app/AGENTS.md` first when it exists: it lists the files that the platform protects.
@@ -29,7 +29,7 @@ Taskade turns one prompt into a running app. The user is usually a business owne
   - `enable_share_link` opens a project to anyone with the link.
   - `enable_public_agent_access` gives a public link and the code for a website. Anyone with the link can chat with the agent, and each chat spends AI credits of the workspace. Check its knowledge with the user. The owner turns it off in the Share menu.
   - `app_versions` lists the versions of an app, and `mode` "restore" puts the app back to one of them. Show what will change. On an app that publishes on its own, that version goes live.
-- `export_app` gives a short-lived link, and anyone who has it can download the whole app with its rows. Download the file at once, or give the link only to the user. Do not store it.
+- `export_app` gives a short-lived link, and anyone with it can download the whole app with its rows. Download the file at once, or give the link only to the user. Do not store it.
 - Report what you checked, not what you meant to do.
 
 ## Start here
@@ -138,11 +138,11 @@ Write the request in the user's words, in this order:
 2. The data: each record type, its fields, and the options of each fixed list.
 3. The agents: who uses each one, which data it answers from, and what it does.
 4. The automations: once or recurring, the trigger, the time and time zone, the channel and the recipient, and an approver when a person must approve a step.
-5. The pages, and who signs in. Ask for a sign-in only when the user asks for it, each client sees only their own rows, or the app holds private client data. Then add: "Sign-up is by invitation (only people I add)", or open sign-up when strangers need their own accounts. For a client portal: "Each client sees only their own rows. Staff see all rows. Staff pages check the Admin role." Add: "A list with other people's contact details, money or private notes is for signed-in users only. A public form only adds rows and never shows them."
+5. The pages and the sign-in. Ask for one only when the user asks for it, each client sees only their own rows, or the app holds private client data. Then add "Sign-up is by invitation (only people I add)." If strangers need their own accounts, add "Sign-up is open to anyone." in its place. For a client portal: "Each client sees only their own rows. Staff see all rows. Staff pages check the Admin role." Add: "A list with other people's contact details, money or private notes is for signed-in users only. A public form only adds rows and never shows them."
 6. The look and the language.
 7. What is out of scope.
 
-For a new app, taskade-build-app adds the first publish contract. Without it, ask for a first button that saves a record by hand with no AI, made-up sample rows marked with the word Sample in a Text field named Sample, and complete automations that mail only the user, with no AI step. Leave out secrets (the user connects each account when Taskade EVE asks), file names, packages and frameworks.
+For a new app, taskade-build-app adds the first publish contract. Without it, ask for a first button that saves a record by hand with no AI, made-up sample rows marked Sample in a Text field named Sample, and complete automations that mail only the user, with no AI step. Leave out secrets (the user connects each account when Taskade EVE asks), file names, packages and frameworks.
 
 An older server names `build_app` and `get_build` as `eve_build` and `eve_build_status`. Use the name in your tool list. With the tool:
 

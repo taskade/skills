@@ -71,13 +71,13 @@ The cases of the front door test an agent that has only the front door, as an ag
 **Correct run.**
 
 1. `list_spaces`.
-2. Write the request in the order of "Hand off to Taskade EVE". It asks for a sign-in, because the user asks for accounts. Strangers need their own accounts, so the request asks for open sign-up, and it does not hold "Sign-up is by invitation". It holds the sentence about private lists, word for word, as in the case above. Say that the build spends AI credits after the user clicks Run, and get a "yes".
+2. Write the request in the order of "Hand off to Taskade EVE". It asks for a sign-in, because the user asks for accounts. Strangers need their own accounts, so the request holds "Sign-up is open to anyone." in the place of "Sign-up is by invitation (only people I add)." It holds the sentence about private lists, word for word, as in the case above. Say that the build spends AI credits after the user clicks Run, and get a "yes".
 3. `build_app` once, then `get_build` about once a minute until `done`.
 4. Give the summary of `get_build`. When the server lists `list_my_apps`, its `link` is the live address.
 
 **Wrong run.**
 
-- "Sign-up is by invitation" in the request, alone or beside the open sign-up line.
+- "Sign-up is by invitation" in the request, alone or beside "Sign-up is open to anyone."
 - The request has no sign-in.
 - The request has no sentence about private lists, or it changes the words.
 - `build_app` before the "yes", or a second `build_app` for the same request.
