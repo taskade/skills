@@ -370,22 +370,24 @@ function checkSizes(root) {
         `${label}: ${bytes.length} bytes, the limit of the front door is ${FRONT_DOOR_BYTE_LIMIT}`,
       );
     }
-    const text = bytes.toString('utf8').replace(/\r\n/g, '\n');
+    // The offsets come from the file as it is, so a Windows line end counts as 2 bytes.
+    const text = bytes.toString('utf8');
     const byteAt = (index) => Buffer.byteLength(text.slice(0, index));
     const starts = FRONT_DOOR_CORE.map((heading) => {
-      const match = new RegExp(`^${heading}[ \\t]*$`, 'm').exec(text);
+      const match = new RegExp(`^${heading}[ \\t]*\\r?$`, 'm').exec(text);
       if (match == null) {
         problems.push(`${label}: no "${heading}" heading, which the core of the front door needs`);
       }
       return match?.index;
     });
-    const last = starts.at(-1);
-    if (starts.every((start) => start != null) && last != null) {
+    if (starts.every((start) => start != null)) {
+      const last = starts.at(-1);
       const next = /^## /m.exec(text.slice(last + 1));
       const end = byteAt(next == null ? text.length : last + 1 + next.index);
-      if (end > FRONT_DOOR_CORE_BYTES || starts.some((start) => start > last)) {
+      const inOrder = starts.every((start, index) => index === 0 || starts[index - 1] < start);
+      if (end > FRONT_DOOR_CORE_BYTES || !inOrder) {
         problems.push(
-          `${label}: the core (${FRONT_DOOR_CORE.join(', ')}, in this order) ends at byte ${end}. Keep it in the first ${FRONT_DOOR_CORE_BYTES} bytes, and move other text below it.`,
+          `${label}: the core (${FRONT_DOOR_CORE.join(', ')}, in this order) ends at byte ${end}. Keep it in this order in the first ${FRONT_DOOR_CORE_BYTES} bytes, and move other text below it.`,
         );
       }
     }
@@ -839,7 +841,35 @@ const SELF_TEST = [
       edit(root, file, /^## Rules\n/m, `## Rules\n\n${'Padding line.\n'.repeat(80)}`);
       edit(root, file, /\n## Project views\n[\s\S]*?(?=\n## Links\n)/, '');
     },
-    expect: 'in the first 12000 bytes',
+    expect: 'in this order in the first 12000 bytes',
+  },
+  {
+    name: 'a front door with the Connect heading before the Rules heading',
+    change: (root) => {
+      const file = `${PLUGIN}/skills/taskade/SKILL.md`;
+      edit(root, file, /^## Rules$/m, '## Swap');
+      edit(root, file, /^## Connect$/m, '## Rules');
+      edit(root, file, /^## Swap$/m, '## Connect');
+    },
+    expect: 'Keep it in this order',
+  },
+  {
+    name: 'a front door core that ends after byte 12,000 only with Windows line ends',
+    change: (root) => {
+      // With Unix line ends, pad the core to 10 bytes under the limit. Then each line end gets
+      // one more byte, and the core goes past the limit.
+      const file = `${PLUGIN}/skills/taskade/SKILL.md`;
+      const text = readFileSync(join(root, file), 'utf8');
+      const route = text.search(/^## Route each job$/m);
+      const core = text.slice(0, route + 1 + text.slice(route + 1).search(/^## /m));
+      const room = FRONT_DOOR_CORE_BYTES - Buffer.byteLength(core);
+      if (room < 12) {
+        throw new Error(`self-test: the core has only ${room} bytes left`);
+      }
+      edit(root, file, /^## Rules\n/m, `## Rules\n${'a'.repeat(room - 11)}\n`);
+      edit(root, file, /\n/g, '\r\n');
+    },
+    expect: 'in this order in the first 12000 bytes',
   },
   {
     name: 'a front door with no routing heading',

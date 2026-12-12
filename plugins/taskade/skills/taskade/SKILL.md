@@ -110,7 +110,7 @@ Then offer two or three jobs of "Route each job" that fit the workspace, in plai
 
 ## Words
 
-- **Workspace** (a space, id `spaceId`): the container that `list_spaces` returns, not a project. Its Workspace DNA: projects (memory, trees of tasks with custom fields, not folders), agents (intelligence) and automations (a trigger and steps, with 100+ integrations).
+- **Workspace** (a space, id `spaceId`): the container that `list_spaces` returns, not a project. Its Workspace DNA is its projects (memory, trees of tasks with custom fields, not folders), agents (intelligence) and automations (a trigger and steps, with 100+ integrations).
 - **Agent**: an AI agent in a workspace, with instructions and knowledge. Not you, and not **Taskade EVE**, the AI builder inside Taskade, which `prompt_agent` cannot call.
 - **App**: a Taskade Genesis app with its own space under a workspace, not a mobile app. **App kit**: a published app that people copy into a workspace, not an SDK.
 
