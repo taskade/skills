@@ -96,6 +96,16 @@ const NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const NAME_LIMIT = 64;
 export const DESCRIPTION_LIMIT = 1024;
 
+// Antigravity loads only the first 24,000 bytes of a SKILL.md, and each byte costs context in
+// every client. https://www.taskade.com/SKILL.md serves the front door to agents that read only
+// that file, so it has a lower limit, and its core sections end in the first FRONT_DOOR_CORE_BYTES
+// bytes: the rules, the connection with the sign-in and the plan, and the routing of each job.
+export const SKILL_BYTE_LIMIT = 24000;
+const FRONT_DOOR = 'taskade';
+const FRONT_DOOR_BYTE_LIMIT = 23000;
+const FRONT_DOOR_CORE_BYTES = 12000;
+const FRONT_DOOR_CORE = ['## Rules', '## Connect', '## Route each job'];
+
 // Text that must not be in a public file.
 const TEXT_RULES = [{ pattern: /—/, message: 'em dash (use a period or a comma)' }];
 
@@ -336,6 +346,53 @@ function checkSkills(root) {
   return problems;
 }
 
+// Each SKILL.md stays under the load limit of Antigravity. The front door has a lower limit, and
+// each heading of FRONT_DOOR_CORE, with the section of the last one, ends in its first bytes.
+function checkSizes(root) {
+  const problems = [];
+  for (const name of skillNames(root)) {
+    const label = `${PLUGIN}/skills/${name}/SKILL.md`;
+    const file = join(root, PLUGIN, 'skills', name, 'SKILL.md');
+    if (!existsSync(file)) {
+      continue; // checkSkills reports a missing file.
+    }
+    const bytes = readFileSync(file);
+    if (bytes.length > SKILL_BYTE_LIMIT) {
+      problems.push(
+        `${label}: ${bytes.length} bytes, the limit is ${SKILL_BYTE_LIMIT} (Antigravity loads only the first ${SKILL_BYTE_LIMIT})`,
+      );
+    }
+    if (name !== FRONT_DOOR) {
+      continue;
+    }
+    if (bytes.length > FRONT_DOOR_BYTE_LIMIT) {
+      problems.push(
+        `${label}: ${bytes.length} bytes, the limit of the front door is ${FRONT_DOOR_BYTE_LIMIT}`,
+      );
+    }
+    const text = bytes.toString('utf8').replace(/\r\n/g, '\n');
+    const byteAt = (index) => Buffer.byteLength(text.slice(0, index));
+    const starts = FRONT_DOOR_CORE.map((heading) => {
+      const match = new RegExp(`^${heading}[ \\t]*$`, 'm').exec(text);
+      if (match == null) {
+        problems.push(`${label}: no "${heading}" heading, which the core of the front door needs`);
+      }
+      return match?.index;
+    });
+    const last = starts.at(-1);
+    if (starts.every((start) => start != null) && last != null) {
+      const next = /^## /m.exec(text.slice(last + 1));
+      const end = byteAt(next == null ? text.length : last + 1 + next.index);
+      if (end > FRONT_DOOR_CORE_BYTES || starts.some((start) => start > last)) {
+        problems.push(
+          `${label}: the core (${FRONT_DOOR_CORE.join(', ')}, in this order) ends at byte ${end}. Keep it in the first ${FRONT_DOOR_CORE_BYTES} bytes, and move other text below it.`,
+        );
+      }
+    }
+  }
+  return problems;
+}
+
 // Copies of one reference file in two or more skills must stay equal byte for byte.
 function checkReferenceCopies(root) {
   const skillsDir = join(root, PLUGIN, 'skills');
@@ -542,6 +599,7 @@ function checkAll(root) {
   return [
     ...checkPluginFiles(root),
     ...checkSkills(root),
+    ...checkSizes(root),
     ...checkReferenceCopies(root),
     ...checkToolNames(root),
     ...checkManifests(root),
@@ -690,7 +748,7 @@ const SELF_TEST = [
     change: (root) =>
       edit(
         root,
-        `${PLUGIN}/skills/taskade/SKILL.md`,
+        `${PLUGIN}/skills/taskade-report/SKILL.md`,
         /$/,
         '\nWrite `[text](url)` or `![alt](url)`.\n\n```markdown\n[text](other.md)\n```\n',
       ),
@@ -756,11 +814,38 @@ const SELF_TEST = [
     change: (root) =>
       edit(
         root,
-        `${PLUGIN}/skills/taskade/SKILL.md`,
+        `${PLUGIN}/skills/taskade-report/SKILL.md`,
         /$/,
         '\n- An item\n\n  ```md\n  See [x](nowhere.md)\n  ```\n',
       ),
     expect: null,
+  },
+  {
+    name: 'a front door over its byte limit',
+    change: (root) =>
+      edit(root, `${PLUGIN}/skills/taskade/SKILL.md`, /$/, `\n${'Padding line.\n'.repeat(2000)}`),
+    expect: 'the limit of the front door is 23000',
+  },
+  {
+    name: 'a job skill over the byte limit of Antigravity',
+    change: (root) =>
+      edit(root, `${PLUGIN}/skills/taskade-report/SKILL.md`, /$/, `\n${'Padding line.\n'.repeat(2000)}`),
+    expect: `bytes, the limit is ${SKILL_BYTE_LIMIT} (Antigravity`,
+  },
+  {
+    name: 'a front door core that ends after byte 12,000',
+    change: (root) => {
+      const file = `${PLUGIN}/skills/taskade/SKILL.md`;
+      edit(root, file, /^## Rules\n/m, `## Rules\n\n${'Padding line.\n'.repeat(80)}`);
+      edit(root, file, /\n## Project views\n[\s\S]*?(?=\n## Links\n)/, '');
+    },
+    expect: 'in the first 12000 bytes',
+  },
+  {
+    name: 'a front door with no routing heading',
+    change: (root) =>
+      edit(root, `${PLUGIN}/skills/taskade/SKILL.md`, /^## Route each job$/m, '## Jobs'),
+    expect: 'no "## Route each job" heading',
   },
   {
     name: 'a pnpm lock file in the plugin folder',
@@ -783,7 +868,7 @@ const SELF_TEST = [
     change: (root) =>
       edit(
         root,
-        `${PLUGIN}/skills/taskade/SKILL.md`,
+        `${PLUGIN}/skills/taskade-report/SKILL.md`,
         /$/,
         '\nOpen `https://www.taskade.com/create?ref=nav&prompt=<text>`. The parameter is `?prompt=`.\n',
       ),
