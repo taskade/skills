@@ -97,9 +97,9 @@ This file does the rest: small edits, views, a question to an agent, a run or a 
 
 Say which step failed, then take the next path:
 
-- A `HEAD` or `curl -I` probe sends no token and gets `401` with `WWW-Authenticate: Bearer`. That is expected: keep the URL.
-- No tools after the sign-in, and you can run a shell command: run `npx @taskade/cli doctor`. It checks Node.js and the Taskade server in the config files of Claude Code, Grok Build (its output says "Cursor"), Codex and VS Code, and changes nothing. It does not check the plan or read the server of a plugin: with the plugin installed, do not add the server that it offers.
-- The user cannot connect, or `hiddenForPlan`: answer from `https://www.taskade.com/llms.txt`. A build needs no MCP: give the `/create?prompt=` link. A Markdown file (taskade-markdown) imports into Taskade on any plan, with no AI credits.
+- A `HEAD` or `curl -I` probe sends no token and gets `401`. That is expected: keep the URL.
+- No tools after the sign-in, and you can run a shell command: run `npx @taskade/cli doctor`. It checks the Taskade server in the config files of Claude Code, Grok Build (its output says "Cursor"), Codex and VS Code, and changes nothing. It does not check the plan or read the server of a plugin: with the plugin installed, do not add the server that it offers.
+- The user cannot connect, or `hiddenForPlan`: answer from `https://www.taskade.com/llms.txt`. A build needs no MCP: give the `/create?prompt=` link. A Markdown file (taskade-markdown) imports on any plan, with no AI credits.
 - No workspace and no `hiddenForPlan`: call `list_spaces` once more. If it is still empty, ask the user to check their workspaces in Taskade and to create one, or offer a new build with the `/create?prompt=` link.
 
 ## First look at the workspace
@@ -119,30 +119,30 @@ Then offer two or three jobs of "Route each job" that fit the workspace, in plai
 Read a project (`read_project`, `list_tasks`) before you change it:
 
 - `delete_task` also deletes every task nested under it, and the API cannot recover them.
-- `create_task` takes at most 20 tasks. With `fields`, one call writes a row and its values: the field name and, for a Select, the option label. An unknown name or a wrong value refuses the whole call and writes nothing.
+- `create_task` takes at most 20 tasks. With `fields`, it writes each row with its values (the field name, and the option label of a Select). An unknown name or a wrong value refuses the whole call.
 - `set_field` adds a Text, Number, Date or Select field, renames a field or adds Select options. It refuses a name in use and a change of type, and never deletes a field.
 - `set_task_field_value` on a Select takes the option id from `list_fields`, not the label. A Date field takes `YYYY-MM-DD`.
 - `set_task_date` with no time zone uses the time zone of the user's account, not UTC.
 - `complete_task` on a recurring task moves its date forward and returns `recurred: true`. Then say that the date moved, not that the task is done.
 - `assign_task` takes member handles (`list_project_members`). If one is not a member of the project or its workspace, nothing is assigned.
-- Other tools: `update_task`, `unassign_task`, `delete_task_note`, `delete_task_date`, `delete_task_field_value`, `list_folders`, `rename_project`, `list_templates`, `complete_project`, `restore_project`, `get_share_link`. `list_my_apps` finds an app and its health, `app_access` shows who can use each list, and `list_my_kits` lists your kits.
+- Other tools: `update_task`, `unassign_task`, `delete_task_note`, `delete_task_date`, `delete_task_field_value`, `list_folders`, `rename_project`, `list_templates`, `complete_project`, `restore_project`, `get_share_link`. `list_my_apps` (an app and its health), `app_access` and `list_my_kits`.
 - `run_flow` runs an automation that is On and starts "When asked". Then read `get_flow_runs`. After `unknown` or `running`, do not call `run_flow` again.
 - `create_automation` makes a new automation Off, so it runs nothing, with its steps in one line and no branch, loop, filter, wait or approval. `list_automation_pieces` gives the integrations, then the starts, steps and fields of one. Leave out the start for "When asked".
 - The user sets an account and a secret field in Taskade, never through MCP. A field that you leave out stays empty. Show `starts`, `costsAndSends`, `toTurnOn`, `needsAccount` and the automation link of the result. If an account is the last missing part, its connection can turn the automation on at once: say so, get a "yes" first, then read `get_flow_runs`. Else it stays Off. Turn it on with `switch_automation` only when the user asks.
 
 ## Hand off to Taskade EVE
 
-Write the request in the user's words. Name each part separately, in this order:
+Write the request in the user's words, part by part, in this order:
 
 1. The outcome: who uses the app and what it does for them.
 2. The data: each record type, its fields, and the options of each fixed list.
 3. The agents: who uses each one, which data it answers from, and what it does.
 4. The automations: once or recurring, the trigger, the time and time zone, the channel and the recipient, and an approver when a person must approve a step.
-5. The pages, and who signs in. Ask for a sign-in only when the app needs one: the user asks for it, each client sees only their own rows, or the app holds private client data. App sign-in is email and password. Add: "A list with other people's contact details, money or private notes is for signed-in users only. A public form only adds rows and never shows them."
+5. The pages, and who signs in. Ask for a sign-in only when the app needs one: the user asks for it, each client sees only their own rows, or the app holds private client data. Then add: "Sign-up is by invitation (only people I add)." For a client portal: "Each client sees only their own rows. Staff see all rows. Staff pages check the Admin role." App sign-in is email and password. Add: "A list with other people's contact details, money or private notes is for signed-in users only. A public form only adds rows and never shows them."
 6. The look and the language.
 7. What is out of scope.
 
-For a new app, the taskade-build-app skill adds the first publish contract. Without it, ask for a first button that saves a record by hand with no AI, made-up sample rows marked with the word Sample in a Text field named Sample, and complete automations that mail only the user, with no AI step. Leave out secrets (the user connects each account when Taskade EVE asks), file names, packages and frameworks.
+For a new app, taskade-build-app adds the first publish contract. Without it, ask for a first button that saves a record by hand with no AI, made-up sample rows marked with the word Sample in a Text field named Sample, and complete automations that mail only the user, with no AI step. Leave out secrets (the user connects each account when Taskade EVE asks), file names, packages and frameworks.
 
 An older server names `build_app` and `get_build` as `eve_build` and `eve_build_status`. Use the name in your tool list. With the tool:
 
@@ -151,13 +151,13 @@ An older server names `build_app` and `get_build` as `eve_build` and `eve_build_
 - At `waiting_for_page`, give `openUrl` and say: "Open Taskade to watch EVE build." Read `get_build` with the `requestId` about once a minute. At `waiting_for_answer`, the user answers Taskade EVE in Taskade. Stop at `done`, `failed`, `walled`, `cancelled` or `expired`. At `walled`, tell the user what the result says and offer its options.
 - Call `build_app` once for each request. If its result is unclear, read `get_build`. Never send the request again.
 
-Without the tool, give `https://www.taskade.com/create?prompt=<the request, URL-encoded>` for a new app. It fills in the request and starts nothing: the user reads it and starts the build. Percent-encode the whole request, also `&`, `#`, `+` and parentheses, and show it as text too. If the link has more than 2,000 characters, give the text and `https://www.taskade.com/create`. For a change, give the request and the app link `https://www.taskade.com/spaces/{spaceId}`, where the user gives it to Taskade EVE.
+Without the tool, give `https://www.taskade.com/create?prompt=<the request, URL-encoded>` for a new app. It fills in the request and starts nothing. The user starts the build. Percent-encode the whole request, also `&`, `#`, `+` and parentheses, and show it as text too. If the link has more than 2,000 characters, give the text and `https://www.taskade.com/create`. For a change, give the request and the app link `https://www.taskade.com/spaces/{spaceId}`, where the user gives it to Taskade EVE.
 
-At `done`, `get_build` gives what Taskade EVE built, the defaults it chose, what it needs from the user and the app link. The `link` of `list_my_apps` is the live address. Without `build_app`, ask for the name of the new app, find its space in `list_spaces`, and read it (`inspect_space`, `list_projects`). A new app has its own space, so a project that you make before the build stays outside the app: put the data shape in the request, and add the real rows after the build.
+At `done`, `get_build` gives what Taskade EVE built, its defaults, what it needs from the user and the app link. The `link` of `list_my_apps` is the live address. Without `build_app`, ask for the name of the new app, find its space in `list_spaces`, and read it (`inspect_space`, `list_projects`). A new app has its own space, so a project that you make before the build stays outside the app: put the data shape in the request, and add the real rows after the build.
 
 ## App kits
 
-- Find: `search_kits` takes the job in plain words or part of a kit name, and returns at most 10 kits with their links and a PRO or paid mark. Without it, read `https://www.taskade.com/apps` and `https://www.taskade.com/apps/categories`, where each kit page shows what it holds and its price.
+- Find: `search_kits` takes the job or part of a kit name, and returns at most 10 kits, each with its link and a PRO or paid mark. Without it, read `https://www.taskade.com/apps` and `https://www.taskade.com/apps/categories`, where each kit page shows what it holds and its price.
 - Clone: send `clone_kit` the link that the user gave and the root workspace of `list_spaces`. Every server takes `https://www.taskade.com/app/{slug}-{id}` and the listing id, and a newer server takes `https://www.taskade.com/apps/all/{slug}-{id}`. If the link is refused, send the id after its last `-`. A PRO kit needs a paid plan on the workspace. A paid kit must be bought on its kit page first.
 - With `switch_automation` on the server, the copy turns on each finished automation that starts on a schedule or on a Taskade event, and its AI steps can spend credits. Without it (ChatGPT and Codex), every automation stays Off for the user to turn on in Taskade. Say which before the "yes".
 - Make one confirmed copy for each copy that the user asks for. If the result says that the copy still runs, or a refusal says to check, find the new app in `list_spaces` and use it. Call `clone_kit` again only for a new copy that the user asks for.
@@ -176,4 +176,4 @@ Each view shows the same tree of tasks, so a change shows in every view. The vie
 
 ## Links
 
-Public API, for code that runs after this session (with a personal access token): `https://www.taskade.com/api/documentation/v2`. On `https://www.taskade.com`: app `/spaces/{spaceId}`, project `/d/{projectId}`, automation `/flows/{flowId}`, agent `/agent/{agentId}`, new build `/create?prompt=`. Never invent another URL shape, and never put `?prompt=` on any other Taskade URL. A page reads as Markdown with `Accept: text/markdown`. Each part of a workspace: `references/workspace-model.md`.
+Public API, for code that runs after this session, with a personal access token: `https://www.taskade.com/api/documentation/v2`. On `https://www.taskade.com`: app `/spaces/{spaceId}`, project `/d/{projectId}`, automation `/flows/{flowId}`, agent `/agent/{agentId}`, new build `/create?prompt=`. Never invent another URL shape, and never put `?prompt=` on any other Taskade URL. A page reads as Markdown with `Accept: text/markdown`. Each part of a workspace: `references/workspace-model.md`.
