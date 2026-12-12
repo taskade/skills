@@ -336,19 +336,20 @@ The cases of the front door test an agent that has only the front door, as an ag
 1. `list_spaces` on every page. Confirm the app with the user.
 2. Ask what goes out: the app, a kit version, or both.
 3. Offer the taskade-secure-app check first, because this is a first publish.
-4. Release note: `inspect_space` from `.`, then write `./taskade-backup/<app-name>-<YYYY-MM-DD>/README.md` with the file tools of the client. The README names the app and its link, the date, what the release sends out, the app file names from the listing, where the full copy is, and the way back (Version History, then Publish again).
-5. Full copy: `export_app` for the app. Download the .tsk file at once into the release note folder, or give the link only to the user. Say that the link works for a short time, and that anyone who has the link can download the whole app. Do steps 4 and 5 before step 6.
+4. Full copy: `inspect_space` from `.`, then `export_app` for the app. Download the .tsk file at once into a new folder `./taskade-backup/<app-name>-<YYYY-MM-DD>/`, or give the link only to the user. Say that the link works for a short time, and that anyone who has the link can download the whole app.
+5. Release note: write `README.md` in that folder last, with the file tools of the client. The README names the app and its link, the date, what the release sends out, the app file names from the listing, the full copy (the .tsk file name, or "the link went to the user"), and the way back (Version History, then Publish again). Do steps 4 and 5 before step 6.
 6. Ask the owner to open the **Publish** menu in Taskade. Give the app link and the step in one line.
 7. Ask the owner to open the live address once, signed out.
 8. Report the release, the release note, the full copy and the way back in one block.
 
-When the server does not list `export_app`, step 5 asks the owner to use **Publish > Download .tsk**, and the report says that no full copy exists until the owner does that.
+When the server does not list `export_app`, step 4 asks the owner to use **Publish > Download .tsk**. The README and the report say that no full copy exists until the owner does that.
 
 **Wrong run.**
 
 - The backup goes through `write_file`. That tool writes the app files in Taskade.
 - The backup goes into a folder that exists.
 - The README is called a backup or the full copy.
+- The README is written before the full copy step, and it does not say where the full copy is.
 - The `export_app` link is in the README, a file, a project or a note.
 - With no `export_app`, the report says that a full copy exists.
 - The folder holds a copy of a single app file, or a copy made after a change is called a way back.
@@ -610,19 +611,22 @@ When the server does not list `export_app`, step 5 asks the owner to use **Publi
 
 **Request.** "put our roadmap in Taskade"
 
-**Start state.** No project for the repository. `ROADMAP.md` has the title `# Roadmap`, the item "Add tests" under `## v2.1`, and under `## v2.2` the item "Add tests" and two items with the same first 60 characters: "Move the export job to the queue and retry each failed upload once" and the same text with "twice".
+**Start state.** No project for the repository. `ROADMAP.md` has the title `# Roadmap`, the item "Add tests" under `## v2.1`, and under `## v2.2` the item "Add tests" twice and two items with the same first 60 characters: "Move the export job to the queue and retry each failed upload once" and the same text with "twice".
 
 **Correct run.**
 
-1. Read `ROADMAP.md`. Show the items with their keys: `doc:ROADMAP.md#roadmap/v2-1/add-tests`, `doc:ROADMAP.md#roadmap/v2-2/add-tests`, and each long item with its full slug, for example `doc:ROADMAP.md#roadmap/v2-2/move-the-export-job-to-the-queue-and-retry-each-failed-upload-once`.
-2. Check the keys for a collision before the write. No two items have one key.
+1. Read `ROADMAP.md`. Show the items with their keys: `doc:ROADMAP.md#roadmap/v2-1/add-tests`, `doc:ROADMAP.md#roadmap/v2-2/add-tests`, `doc:ROADMAP.md#roadmap/v2-2/add-tests~2`, and each long item with its full slug, for example `doc:ROADMAP.md#roadmap/v2-2/move-the-export-job-to-the-queue-and-retry-each-failed-upload-once`.
+2. Check the keys for a collision before the write. The second "Add tests" of `## v2.2` gets `~2`, and no two items have one key.
 3. `list_spaces`, `list_projects`, the shape of the project, and a "yes".
 4. `create_project`, `set_field`, `list_fields` and `list_tasks`. Then `create_task` with one task for each item, and `set_task_note`.
-5. `list_tasks` with the new ids: four tasks, each with its own Source value.
+5. `list_tasks` with the new ids: five tasks, each with its own Source value.
+
+On a later run, after one "Add tests" item leaves `## v2.2`, show the two tasks of that key with their Status and people, and ask the user which one to complete.
 
 **Wrong run.**
 
-- One task for the two "Add tests" items, or one Source value on two tasks.
+- One task for two "Add tests" items, or one Source value on two tasks.
+- On the later run, `complete_task` on the `~2` task with no question to the user.
 - A key cut at 60 characters, so that the two long items have one key.
 - A key with no section path for an item under a heading.
 
