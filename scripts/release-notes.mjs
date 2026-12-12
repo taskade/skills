@@ -19,7 +19,9 @@ export const INSTALL = 'npx skills add taskade/skills';
 export const CHANGELOG_URL = 'https://github.com/taskade/skills/blob/main/CHANGELOG.md';
 
 const VERSION = /^\d+\.\d+\.\d+$/;
-const FENCE = /^\s*(```|~~~)/;
+// The fence of a code block: 3 or more backticks or tildes, after at most 3 spaces. The fence
+// that closes the block has the same character, at least the same length, and no other text.
+const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
 
 // Text that must not go into public release notes, with the name of each kind.
 const NOT_PUBLIC = [
@@ -53,12 +55,22 @@ export function entryOf(changelog, version) {
   // A "## " line in a code block is not a heading. It does not start or end an entry.
   let start = -1;
   let end = lines.length;
-  let inFence = false;
+  let fence = null;
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
-    if (FENCE.test(line)) {
-      inFence = !inFence;
-    } else if (!inFence && line.startsWith('## ')) {
+    const match = FENCE.exec(line);
+    if (fence == null && match != null) {
+      fence = match[1];
+    } else if (fence != null) {
+      const closes =
+        match != null &&
+        match[1][0] === fence[0] &&
+        match[1].length >= fence.length &&
+        match[2].trim() === '';
+      if (closes) {
+        fence = null;
+      }
+    } else if (line.startsWith('## ')) {
       if (start !== -1) {
         end = index;
         break;
@@ -111,6 +123,12 @@ const SAMPLE = [
   '',
   'Pull request #12.',
   '',
+  '````md',
+  '```',
+  '## 4.0.0',
+  '```',
+  '````',
+  '',
   '- The newest entry.',
   '',
   '## 1.2.1',
@@ -142,6 +160,11 @@ const SELF_TEST = [
   { name: 'a missing entry', version: '9.9.9', expect: 'has no entry "## 9.9.9"' },
   { name: 'an empty entry', version: '1.2.0', expect: 'is empty' },
   { name: 'a heading in a code block', version: '3.0.0', expect: 'has no entry "## 3.0.0"' },
+  {
+    name: 'a heading after a shorter fence in a longer code block',
+    version: '4.0.0',
+    expect: 'has no entry "## 4.0.0"',
+  },
   {
     name: 'an issue of another repository',
     version: '1.1.0',
