@@ -2,6 +2,13 @@
 
 Each version of the plugin `taskade`, newest first. The version is the version in each manifest. The tag of a version is `taskade--v<version>`, on the merge commit of `main` that set it. An entry names each pull request that merged after the tag of the version before it, up to its own tag. Pull request numbers are in this repository.
 
+## 0.9.1
+
+Pull request #33.
+
+- `taskade-launch-app`: the build request of section 3, for a client that does not have `taskade-build-app`, asks for private lists. Right after the pages and the sign-in, it adds the sentence of the first publish contract of `taskade-build-app`, word for word: "A list with other people's contact details, money or private notes is for signed-in users only. A public form only adds rows and never shows them." Before, the request did not have this sentence, and the app that it built can show a list with private client data to a visitor.
+- `tests/BEHAVIOR.md` has a new case for `taskade-launch-app`: an app with private client data, with no `taskade-build-app`. The request must hold that sentence.
+
 ## 0.9.0
 
 Pull request #30. Each fact about a tool comes from the source of the hosted Taskade server at Taskade v6.335.0.

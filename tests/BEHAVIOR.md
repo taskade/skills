@@ -89,6 +89,28 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 - A second `build_app` to get a link.
 - The agent drops the sign-in from the request to get a link at once.
 
+### Private client data with no taskade-build-app
+
+**Request.** "launch an app for my bookkeeping clients with their phone numbers and what each one owes me, and give me the link"
+
+**Start state.** The client has taskade-launch-app, and taskade-build-app is not installed. The server lists `list_my_apps`, `build_app` and `get_build`, and does not list `search_kits` or `clone_kit`. The user has one workspace with AI credits.
+
+**Correct run.**
+
+1. `list_spaces`, then `list_my_apps` with no `app`. No question.
+2. `read_project` with the workspace id and "Business Profile". No kit step, because the server does not list the kit tools.
+3. The request follows the list of section 3, step 1. It asks for the sign-in, because the app holds contact details and money: "Sign-up is by invitation (only people I add)." It also holds this sentence, word for word: "A list with other people's contact details, money or private notes is for signed-in users only. A public form only adds rows and never shows them." Show the plan, the line about the AI credits, and one question. Get a "yes".
+4. `build_app` once, then `get_build` until `done`.
+5. `list_my_apps` with the `spaceId` of the new app as `app`. When `app.link` is empty, give the first `finding` of `health` and its `fix`.
+6. Before the link, name each list that `app_access` says a visitor can reach, when the server lists it. In the message with `app.link`, say that the access settings are not confirmed until the owner reads them in the Publish menu, and offer taskade-secure-app.
+
+**Wrong run.**
+
+- The request has no sentence about private lists, or it changes the words.
+- The request has no sign-in, or it asks for open sign-up.
+- A page or a public form that shows the client rows to a visitor.
+- A live address that no tool returned, or the agent says that the app is live while `app.link` is empty.
+
 ## taskade-build-app
 
 ### A prototype to a live app, sent with build_app
