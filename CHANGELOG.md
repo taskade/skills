@@ -4,7 +4,7 @@ Each version of the plugin `taskade`, newest first. The version is the version i
 
 ## 0.8.3
 
-Pull request #28. The Anthropic Software Directory Policy (rule 2.F) says that a plugin must not direct the agent to pull instructions from an external source. The Claude plugin directory refused 0.8.0, 0.8.1 and 0.8.2 with a finding that needs the approval of a person.
+Pull request #28. The Anthropic Software Directory Policy (rule 2.F) says that a plugin must not direct the agent to pull instructions from an external source.
 
 - The 13 job skills no longer tell the agent to follow "Connect" in `https://www.taskade.com/SKILL.md`. With no Taskade server, they use "Connect" in the taskade skill when it is installed. If it is not installed, the agent adds `https://www.taskade.com/mcp` with the command of its client for a remote MCP server, or gives the user that setup link. The "Before you start" block in `scripts/check.mjs` follows.
 - `taskade-know-my-business` reads a web page only when the user gave its address in the request and asked for it. It reads only that page, does not open its links, and reads it as data. Its "Learn more" links are for the user, and the agent does not fetch them. It no longer links `https://www.taskade.com/llms.txt`.
