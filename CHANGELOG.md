@@ -11,9 +11,9 @@ Pull request #30. Each fact about a tool comes from the source of the hosted Tas
 - `taskade-build-app`, `references/eve-prompts.md`: a new app does not always start as a draft. When a first build finishes and its build passes, Taskade puts the app live at an unlisted address. A first build with a sign-in screen stays a draft until the owner picks who can open the app.
 - `taskade-clone-kit`: the report says that a copy starts as a draft, and gives the live link from `list_my_apps`, or the finding and the fix.
 - The front door `taskade` names the new job, sends a request for a new app and its live link to `taskade-launch-app`, and says that the `link` of `list_my_apps` is the live address. Its summary of the first publish contract no longer names sign-up by invitation.
-- The descriptions of the skills are shorter.
+- Each description has 300 characters or fewer: what the skill does, the phrases that users type most, and at most one "Not for" clause. Before, they had up to 1,021 characters. The description of `taskade-build-app` sends a request for a live link in one go to `taskade-launch-app`, and the description of `taskade-launch-app` sends a plan to `taskade-build-app`. The "Next jobs" sentences left the descriptions. The body of each skill that did not name such a next job ends with one line "Offer the next job: ...".
 - The README, the README of the plugin, the manifests and the issue form name the new skill.
-- `tests/triggers.json` has 18 new prompts: 15 for the new skill, and 3 near misses toward it. `tests/BEHAVIOR.md` has 3 new cases, and the cases of `taskade-build-app` and `taskade-clone-kit` read the live link.
+- `tests/triggers.json` has 22 new prompts: 16 for the new skill, 2 for `taskade-build-app`, and 4 near misses toward the new skill. `tests/TRIGGERS.md` records the shorter descriptions and the new skill under version 0.9.0. `tests/BEHAVIOR.md` has 3 new cases, and the cases of `taskade-build-app` and `taskade-clone-kit` read the live link.
 
 ## 0.8.3
 

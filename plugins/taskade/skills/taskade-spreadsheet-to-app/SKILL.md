@@ -89,4 +89,6 @@ Ask for a "yes" before the write. Always write the first 50 rows only, then ask 
 - Report what was added, skipped and failed, each new field, and the link of the project `https://www.taskade.com/d/{projectId}`.
 - The way back: each new row has its task id in the log or the chat. To remove the import, list those rows and delete them with `delete_task` after a "yes". A new field stays: the user deletes it in Taskade.
 
+Offer the next job: a report on the rows (taskade-report).
+
 Links on https://www.taskade.com: app `/spaces/{spaceId}`, project `/d/{projectId}`, automation `/flows/{flowId}`, agent `/agent/{agentId}`. Never invent another URL shape.

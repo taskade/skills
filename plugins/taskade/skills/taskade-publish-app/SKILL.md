@@ -75,4 +75,6 @@ Name the way back for each part:
 - **The whole app:** the app's Version History in Taskade restores an earlier version. After a restore, the owner publishes again.
 - **A kit version:** restore the app in Version History, then publish a new kit version from it. Only the newest 20 kit versions keep their saved copy.
 
+Offer the next job: a report that watches the automations after the release (taskade-report).
+
 Links on https://www.taskade.com: app `/spaces/{spaceId}`, project `/d/{projectId}`, automation `/flows/{flowId}`, agent `/agent/{agentId}`. Never invent another URL shape.

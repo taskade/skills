@@ -81,4 +81,6 @@ Never report a part as Built from intent alone. Give the way back: Version Histo
 
 If `projects/memory/TASKS.md` exists, add one entry at the top of its Done section so Taskade EVE knows what changed. Read the file with `inspect_space`: its header holds the `projectId`, and each row holds its task id. Read the example entry first, and copy its shape (`YYYY-MM-DD HH:mm UTC - title`, then a `What changed:` line). Use `create_task` with that `projectId`, the Done section id as `taskId`, and `placement: "afterbegin"`.
 
+Offer the next job: a check of the whole app (taskade-check-app), the first screen on a phone (taskade-fix-first-screen), or a backup and a release of the fix (taskade-publish-app).
+
 Links on https://www.taskade.com: app `/spaces/{spaceId}`, project `/d/{projectId}`, automation `/flows/{flowId}`, agent `/agent/{agentId}`. Never invent another URL shape.

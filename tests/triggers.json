@@ -47,7 +47,8 @@
         { "prompt": "copy the restaurant kit from taskade.com/apps into my workspace and put my colors on it", "expect": "taskade-clone-kit" },
         { "prompt": "my app is done, publish it with a backup first", "expect": "taskade-publish-app" },
         { "prompt": "my live app shows a blank page after login", "expect": "taskade-fix-app" },
-        { "prompt": "deploy my next.js site to vercel and give me the link", "expect": "none" }
+        { "prompt": "deploy my next.js site to vercel and give me the link", "expect": "none" },
+        { "prompt": "write the build request for a client portal, but do not send it yet", "expect": "taskade-build-app" }
       ]
     },
     "taskade-build-app": {
@@ -68,7 +69,9 @@
         "we run our whole hiring process in a google sheet, make it a real app",
         "i showed investors a demo of my inventory app, now i need the real thing my staff can log into",
         "turn my prototype into a working app my clients can use",
-        "this wireframe is our new intake form and dashboard, build it for real"
+        "this wireframe is our new intake form and dashboard, build it for real",
+        "write the build request for my CRM app, i will start it in taskade myself",
+        "check the build request you wrote before i send it to eve"
       ],
       "nearMiss": [
         { "prompt": "use the CRM kit from taskade.com/apps and make it mine", "expect": "taskade-clone-kit" },
@@ -80,7 +83,8 @@
         { "prompt": "import the rows of this spreadsheet into my hiring app", "expect": "taskade-spreadsheet-to-app" },
         { "prompt": "the first screen of my app looks like a cheap mockup, make it look pro", "expect": "taskade-fix-first-screen" },
         { "prompt": "make a clickable prototype of a booking flow in figma", "expect": "none" },
-        { "prompt": "build me a client portal and give me the link right away", "expect": "taskade-launch-app" }
+        { "prompt": "build me a client portal and give me the link right away", "expect": "taskade-launch-app" },
+        { "prompt": "launch an app for my dog walking business and send me the live link", "expect": "taskade-launch-app" }
       ]
     },
     "taskade-spreadsheet-to-app": {

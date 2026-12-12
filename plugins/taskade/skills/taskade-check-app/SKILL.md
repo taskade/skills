@@ -80,4 +80,6 @@ Fix first:
 
 For each fix, name the skill that does it: taskade-fix-flows for an automation, taskade-fix-app for the app code, taskade-secure-app for who can sign in, taskade-fix-first-screen for the first screen. For a fix that no skill makes, give one request for Taskade EVE with the app link `https://www.taskade.com/spaces/{spaceId}`.
 
+When the fixes are done, offer the next job: a release with a backup and a way back (taskade-publish-app).
+
 Links on https://www.taskade.com: app `/spaces/{spaceId}`, project `/d/{projectId}`, automation `/flows/{flowId}`, agent `/agent/{agentId}`. Never invent another URL shape.

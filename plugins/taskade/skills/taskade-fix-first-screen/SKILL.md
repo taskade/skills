@@ -61,4 +61,6 @@ Get a "yes" for the plan, then a "yes" for each file change. Do one change at a 
 - Each file changed and each row added, with one line each.
 - The way back: Version History in Taskade restores the app, the before text of each change is in this chat, and each sample row can be deleted by its task id after a "yes".
 
+Offer the next job: a release of the change with a backup (taskade-publish-app).
+
 Links on https://www.taskade.com: app `/spaces/{spaceId}`, project `/d/{projectId}`, automation `/flows/{flowId}`, agent `/agent/{agentId}`. Never invent another URL shape.

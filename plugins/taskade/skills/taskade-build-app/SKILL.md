@@ -1,6 +1,6 @@
 ---
 name: taskade-build-app
-description: Plan a new Taskade Genesis app from a business process or prototype, build it with Taskade EVE and check it. Use when the user says "build me an app", "a client portal", "a CRM", "a booking system", "a dashboard" or "make this prototype real". Not for a file of rows (use taskade-spreadsheet-to-app).
+description: Plan a new Taskade Genesis app, write its build request for Taskade EVE and check the build. Use when the user says "build me an app", "a client portal", "a CRM", "a booking system", "a dashboard" or "make this prototype real". Not for a live link in one go (use taskade-launch-app).
 ---
 
 # Build a new Taskade app
@@ -160,5 +160,7 @@ For a change to the app after the build, give the request text and the app link 
 - When the server lists `list_my_apps`, call it with the `spaceId` of the app as `app`. Its `app.link` is the live address. Give it to the user. Never write a live address yourself.
 - If `app.link` is empty right after the build, wait one minute and call `list_my_apps` once more. If it is still empty, give the first item of `health`: its `finding`, then its `fix`. When the user says that the fix is done, call `list_my_apps` again and give `app.link`.
 - Without that tool, ask the owner to read the live address in the Publish menu of the app.
+
+Offer the next job: a check of the new app (taskade-check-app).
 
 Links on https://www.taskade.com: app `/spaces/{spaceId}`, project `/d/{projectId}`, automation `/flows/{flowId}`, agent `/agent/{agentId}`, new build `/create?prompt=`. Never invent another URL shape, and never put `?prompt=` on any other Taskade URL.

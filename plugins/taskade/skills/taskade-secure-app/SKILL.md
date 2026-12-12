@@ -124,4 +124,6 @@ End with the app link `https://www.taskade.com/spaces/{spaceId}` and the way bac
 - A list setting: the owner can change it again in the Publish menu.
 - The app code: Version History in Taskade restores it.
 
+Offer the next job: the publish after the check (taskade-publish-app).
+
 Links on https://www.taskade.com: app `/spaces/{spaceId}`, project `/d/{projectId}`, automation `/flows/{flowId}`, agent `/agent/{agentId}`. Never invent another URL shape.
