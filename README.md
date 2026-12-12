@@ -6,17 +6,35 @@
 
 These skills let your AI agent work in your [Taskade](https://www.taskade.com) workspace (projects, AI agents, automations and Taskade Genesis apps).
 
+## Install
+
+```sh
+npx skills add taskade/skills
+```
+
+The skills use the hosted Taskade MCP server, `https://www.taskade.com/mcp`. You sign in with your Taskade account. You do not need an API key. The connection works on every Taskade plan, Free included.
+
+### Install for your client
+
+| Client | Install | Then |
+|---|---|---|
+| Claude Code | `claude plugin marketplace add taskade/skills`<br>`claude plugin install taskade@taskade-skills` | Run `/mcp`, select **taskade** and sign in. |
+| Codex | `codex plugin marketplace add taskade/skills` | Install Taskade from the plugin list in Codex. |
+| Grok Build (formerly Cursor) | `npx skills add taskade/skills` | Open the [Taskade install link for Grok Build](https://cursor.com/install-mcp?name=taskade&config=eyJ1cmwiOiJodHRwczovL3d3dy50YXNrYWRlLmNvbS9tY3AifQ%3D%3D) and sign in. |
+| GitHub CLI | `gh skill install taskade/skills` | Add the server `https://www.taskade.com/mcp` to your agent and sign in. |
+| Any other agent | `npx skills add taskade/skills` | Add the server `https://www.taskade.com/mcp` to your agent and sign in. |
+
+[Other ways to install](#other-ways-to-install) has the full steps for each client and the other install sources.
+
 ## Start here
 
-Paste this line into Claude, Grok Build (formerly Cursor), Codex or any AI agent:
+For an agent that reads one file and installs nothing, paste this line into Claude, Grok Build (formerly Cursor), Codex or any AI agent:
 
 ```text
 Set up Taskade for me. Read and follow https://www.taskade.com/SKILL.md
 ```
 
 This line needs no plugin install. The agent reads the front-door skill and adds the Taskade MCP server.
-
-You sign in with your Taskade account. You do not need an API key. The connection is part of every Taskade plan, Free included.
 
 ### Try this first
 
@@ -82,6 +100,19 @@ gh skill install taskade/skills
 Add [Taskade AI in the Claude directory](https://claude.ai/directory/taskade-ai) and sign in to Taskade.
 
 </details>
+
+<details>
+<summary><b>The copy in taskade/mcp</b>: <code>npx skills add taskade/mcp</code></summary>
+
+```sh
+npx skills add taskade/mcp
+```
+
+This command installs the generated copy of the skills in [taskade/mcp](https://github.com/taskade/mcp). The source is this repository. The copy gets each change when the sync pull request of a release merges. Use it when you want the same version as the plugin in taskade/mcp, which the Claude directory, Gemini CLI and GitHub Copilot CLI use.
+
+</details>
+
+Install from one source only, because both plugins use the name `taskade`.
 
 You sign in with your Taskade account in each case.
 
