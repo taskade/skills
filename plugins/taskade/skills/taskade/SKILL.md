@@ -61,7 +61,7 @@ The sign-in and the plan:
 - Say that a user with no Taskade account uses the "Sign up" link of the sign-in page. The connection continues after the sign-up.
 - You are connected when `list_spaces` answers, also with an empty list or `hiddenForPlan`. A config that you only show in the chat is not a connection.
 - MCP access is part of every Taskade plan, Free included. Each person has a daily number of MCP calls, set by the plan of the workspace: Free 100, Starter 1,000, Pro 2,000, Business 5,000, Max and Enterprise 10,000. On Free, the account needs a verified email address. The count starts again at midnight in the time zone of the user. `list_spaces` and `learn_taskade` do not count. Tell the user about a warning line on the daily calls. At the limit, the tools that change something are refused, and the tools that only read go on for a while.
-- On Free, `prompt_agent` and `build_app` spend AI credits, and a Free account has none until it earns or buys them.
+- On Free, `prompt_agent` and `build_app` spend AI credits, and a Free account has none until it earns them.
 - `hiddenForPlan` with a `hint` in `list_spaces`: show the hint, which holds the link to the plans. That workspace cannot use MCP now.
 - A call refused with `error.class` `plan` or `limit`: do not send it again. Tell the user what the refusal says, and offer the options of its `paywall` (`actions`), links included. Without `paywall`, link `https://www.taskade.com/pricing`.
 
