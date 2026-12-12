@@ -7,7 +7,9 @@ Each version of the plugin `taskade`, newest first. The version is the version i
 Pull request #35.
 
 - `taskade-publish-app`: a request that asks only to restore an earlier version or to export the app does not start a release. The skill goes to "Name the way back" and uses `app_versions` or `export_app`. Before, the front door sent these requests to the skill, and its steps started with a release.
-- The front door `taskade` and `taskade-launch-app`: the build request asks for open sign-up only when strangers need their own accounts, as `taskade-build-app` says. Before, a sign-in always came with sign-up by invitation.
+- The front door `taskade` and `taskade-launch-app`: the build request asks for open sign-up when strangers need their own accounts, as in a signup community or a member club. Before, a sign-in always came with sign-up by invitation.
+- `taskade-launch-app` and `taskade-build-app`: the request holds one sign-up line. "Sign-up is open to anyone." takes the place of the invitation line, so that the request never holds both.
+- `tests/BEHAVIOR.md`: new cases for a restore, an export and open sign-up.
 - The front door `taskade` has 22,999 bytes.
 
 ## 0.9.2
