@@ -24,6 +24,7 @@ A collision is a pair of descriptions whose content words overlap at 0.14 or abo
 | After the changes of version 0.7.3 | 242 | 242 | 0 |
 | After the changes of version 0.7.5 | 246 | 246 | 0 |
 | After the changes of version 0.8.0 | 261 | 261 | 0 |
+| After the short descriptions | 261 | 261 | 0 |
 
 No prompt that passed before fails after the changes.
 
@@ -560,3 +561,39 @@ A second judge, an agent that read only the 15 names and descriptions of version
 |---|---|---|---|
 | the form on my app stopped sending me the email | taskade-fix-app | taskade-fix-flows | The records of versions 0.7.3 and 0.7.5 name this risk. |
 | how do i turn on two factor login for my taskade account | taskade | none | The front door does not quote an account setting. This version shortens the front door, but it removes no account words. |
+
+## Short descriptions
+
+This change makes each of the 15 descriptions shorter. Before, they had 493 to 1,021 characters, and the front door taskade was 3 characters under the limit of 1,024. After, each has 274 to 300 characters. No `name`, no body and no prompt changes.
+
+Each description now has 3 parts: what the skill does in one sentence, "Use when the user says" with the phrases that users type most, and at most one "Not for ... (use <skill>)" clause for the skill that a client confuses with it most. The sentences "Next jobs are ..." are gone. The front door no longer lists the job skills in its description. It says "For one job, use its skill." Its body lists each job skill in "First look at the workspace" and names taskade-markdown in "Connect". No check reads the list in the description.
+
+These prompts lost a quote or a "Not for" clause that they matched before, and were judged with care:
+
+| Prompt | Expected | Pick | Reason |
+|---|---|---|---|
+| i copied the booking kit, swap in my business name and turn its automations on | taskade-clone-kit | taskade-clone-kit | taskade-fix-flows no longer names taskade-clone-kit. taskade-clone-kit says "make it theirs (name and look, data, automations on)". |
+| my weekly report automation failed, fix it | taskade-fix-flows | taskade-fix-flows | taskade-report has no "Not for" clause. taskade-fix-flows quotes "my automation failed". |
+| the submit button on my app does nothing, fix it | taskade-fix-app | taskade-fix-app | taskade-check-app now names taskade-secure-app, because its body checks no sign-in. It says "It only reads", and taskade-fix-app quotes "the button does nothing". |
+| add a step at the end of my new lead automation that posts to slack | taskade-fix-flows | taskade-fix-flows | The automation exists, so the request is a change. taskade-fix-flows says "Fix, change, turn on or turn off". |
+| start a new project from the weekly planner template in taskade | taskade | taskade | taskade-clone-kit keeps "Not for a project template (use taskade)". |
+| export my launch project from taskade as a markdown file | taskade | taskade | taskade-markdown keeps "Not for exporting a Taskade project (use taskade)". |
+
+Each of the 261 prompts was judged again against the 15 short descriptions. Each keeps its pick.
+
+The check finds 2 collisions: taskade-check-app and taskade-secure-app (0.22), and taskade-fix-app and taskade-fix-first-screen (0.14). In each pair, one description names the other skill, and the test set has a near miss in each direction. The self-test case "a collision with no near miss in one direction" needs the collision of taskade-check-app and taskade-secure-app. Keep a shared word in the 2 descriptions, or change the case.
+
+A second judge, an agent that read only the 15 names and descriptions of a first draft and saw no expected skill, judged each of the 253 different prompts once. It agreed on 250. Two differences came from the draft:
+
+| Prompt | Expected | Second pick | Change after it |
+|---|---|---|---|
+| why is my calender empty, i added dates to everything | taskade | taskade-fix-app | The draft of the front door left out "why is my calendar empty". The front door quotes it again. |
+| how many invoices are still unpaid this month | taskade-report | taskade | The draft of taskade-report left out "invoices" and "counts". taskade-report names them again. |
+
+A new judge read the 15 final descriptions in another order and judged the 253 prompts in another order. It agreed on 252. The one difference is the risk that the records of versions 0.7.3, 0.7.5 and 0.8.0 name:
+
+| Prompt | Expected | Second pick | Risk |
+|---|---|---|---|
+| the form on my app stopped sending me the email | taskade-fix-app | taskade-fix-flows | taskade-fix-flows quotes "the email never arrived". The body of taskade-fix-app sends a cause inside an automation to taskade-fix-flows. |
+
+The risk of version 0.8.0 for "how do i turn on two factor login for my taskade account" is gone: the new judge picked taskade.

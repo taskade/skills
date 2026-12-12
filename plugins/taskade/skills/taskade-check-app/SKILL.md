@@ -1,6 +1,6 @@
 ---
 name: taskade-check-app
-description: Check the health of the user's Taskade Genesis apps and get one table of pages, lists and automations, each marked pass, fail or not checked, with the fix for each fail and the most urgent fix first. Reads only, changes nothing. Use when the user says "is my app OK", "check my apps", "health check", "what do I fix first", "audit my app", "is my app ready to share", or before a release. When the user names one problem to fix, use taskade-fix-app instead. Next jobs are taskade-fix-app for a fix in the app code, taskade-secure-app for who can sign in, taskade-fix-first-screen for the first screen, taskade-publish-app to release.
+description: Check the health of Taskade Genesis apps and get one table of pages, lists and automations, with the most urgent fix first. It only reads. Use when the user says "is my app OK", "check my apps", "audit my app" or "is my app ready to share". Not for who can sign in (use taskade-secure-app).
 ---
 
 # Check a Taskade app

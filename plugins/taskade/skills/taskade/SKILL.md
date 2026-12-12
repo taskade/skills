@@ -1,6 +1,6 @@
 ---
 name: taskade
-description: Connect your AI agent to Taskade and run your workspace from the chat (projects, tasks, fields, agents, automations and Taskade Genesis app files) through the hosted Taskade MCP server. Use when the user mentions Taskade or a Taskade Genesis app, says "set up Taskade", "connect Taskade", "what can you do in Taskade", "what is in my workspace", "add a task", "show this as a board", "why is my calendar empty", or when a Taskade tool fails with a sign-in or plan error. For one job, use its skill. The job skills are taskade-build-app (a new app), taskade-check-app (a health check), taskade-fix-app (a fix), taskade-fix-first-screen (the first screen), taskade-secure-app (who can sign in), taskade-fix-flows (automations), taskade-clone-kit (copy a kit), taskade-spreadsheet-to-app (rows), taskade-publish-app (a release), taskade-report (a report), taskade-build-agent (an AI agent), taskade-know-my-business (a business profile), taskade-repo-to-project (the plan of a code repository) and taskade-markdown (a file).
+description: Connect the Taskade MCP server and run a workspace (projects, tasks, agents, automations). Use when the user mentions Taskade, says "what is in my workspace", "show this as a board" or "why is my calendar empty", or a Taskade tool returns a sign-in or plan error. For one job, use its skill.
 ---
 
 # Taskade

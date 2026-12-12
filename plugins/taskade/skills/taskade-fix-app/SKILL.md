@@ -1,6 +1,6 @@
 ---
 name: taskade-fix-app
-description: Find and fix a problem in a Taskade Genesis app, one checked change at a time, and prove the fix with the file contents and in the three states of the app (a visitor who is not signed in, the owner in Taskade, a signed-in member). Use when the user says "my app is broken", "fix my app", "the page is blank", "the button does nothing", "data does not show in my app", "my clients see an error", or asks to change text, layout or a field in their Taskade app. Next jobs are taskade-check-app to find what is broken first, taskade-fix-first-screen for the look of the first screen, taskade-publish-app to back up and publish the fix.
+description: Find and fix a problem in a Taskade Genesis app, one checked change at a time, and prove the fix in the files and in the app. Use when the user says "my app is broken", "the page is blank", "the button does nothing", "data does not show in my app", or asks to change text in the app.
 ---
 
 # Fix a Taskade Genesis app

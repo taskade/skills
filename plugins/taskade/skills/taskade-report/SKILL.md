@@ -1,6 +1,6 @@
 ---
 name: taskade-report
-description: Write a one-screen status report from the user's Taskade projects (jobs, leads, invoices, tasks) and automations, with counts, what is overdue, which automations failed, and the decisions to make. Use when the user asks for "a weekly report", "status of my Taskade workspace", "how is my pipeline", "what is overdue", "are my automations working", or "summarize my projects". Next jobs are taskade-fix-flows for a failed automation and taskade-fix-app for an app problem that the report shows.
+description: Write a one-screen status report of Taskade projects (leads, invoices, tasks) and automations, with counts, what is overdue and what failed. Use when the user asks for "a weekly report", "status of my Taskade workspace", "how is my pipeline" or "are my automations working".
 ---
 
 # Status report from Taskade
