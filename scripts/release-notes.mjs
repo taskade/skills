@@ -23,7 +23,16 @@ const FENCE = /^\s*(```|~~~)/;
 
 // Text that must not go into public release notes, with the name of each kind.
 const NOT_PUBLIC = [
-  { pattern: /[\w.-]+\/[\w.-]+#\d+/, name: 'an issue of another repository' },
+  // owner/repo#12, and a link to an issue, a pull request or a discussion of GitHub. A citation
+  // of this repository passes.
+  {
+    pattern: /(?<![\w./-])(?!taskade\/skills#)[\w.-]+\/[\w.-]+#\d+/,
+    name: 'an issue of another repository',
+  },
+  {
+    pattern: /github\.com\/(?!taskade\/skills\/)[\w.-]+\/[\w.-]+\/(?:issues|pull|discussions)\/\d+/i,
+    name: 'an issue of another repository',
+  },
   { pattern: /staging/i, name: 'a test host' },
   { pattern: /localhost|127\.0\.0\.1/i, name: 'a local address' },
   { pattern: /co-authored-by/i, name: 'a co-author' },
@@ -41,19 +50,26 @@ export function entryOf(changelog, version) {
     throw new Error(`"${version}" is not a version such as 0.8.3.`);
   }
   const lines = changelog.replace(/\r\n/g, '\n').split('\n');
-  const start = lines.findIndex((line) => line.trimEnd() === `## ${version}`);
-  if (start === -1) {
-    throw new Error(`${CHANGELOG} has no entry "## ${version}".`);
-  }
+  // A "## " line in a code block is not a heading. It does not start or end an entry.
+  let start = -1;
   let end = lines.length;
   let inFence = false;
-  for (let index = start + 1; index < lines.length; index += 1) {
-    if (FENCE.test(lines[index])) {
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (FENCE.test(line)) {
       inFence = !inFence;
-    } else if (!inFence && lines[index].startsWith('## ')) {
-      end = index;
-      break;
+    } else if (!inFence && line.startsWith('## ')) {
+      if (start !== -1) {
+        end = index;
+        break;
+      }
+      if (line.trimEnd() === `## ${version}`) {
+        start = index;
+      }
     }
+  }
+  if (start === -1) {
+    throw new Error(`${CHANGELOG} has no entry "## ${version}".`);
   }
   const text = lines.slice(start + 1, end).join('\n').trim();
   if (text === '') {
@@ -66,7 +82,9 @@ export function entryOf(changelog, version) {
 // Throws when the entry holds text that must not go into public notes.
 export function notesOf(changelog, version) {
   const text = entryOf(changelog, version);
-  const found = NOT_PUBLIC.filter((rule) => rule.pattern.test(text)).map((rule) => rule.name);
+  const found = [
+    ...new Set(NOT_PUBLIC.filter((rule) => rule.pattern.test(text)).map((rule) => rule.name)),
+  ];
   if (found.length > 0) {
     throw new Error(
       `The entry "## ${version}" of ${CHANGELOG} names ${found.join(', ')}. Release notes are public. Correct the entry on main and run the workflow again, or write the notes by hand.`,
@@ -100,7 +118,7 @@ const SAMPLE = [
   'Pull request #11.',
   '',
   '```md',
-  '## Not a heading',
+  '## 3.0.0',
   '```',
   '',
   '- An entry with a code block.',
@@ -123,10 +141,23 @@ const SELF_TEST = [
   { name: 'a tag in place of a version', version: 'taskade--v1.2.0', expect: 'is not a version' },
   { name: 'a missing entry', version: '9.9.9', expect: 'has no entry "## 9.9.9"' },
   { name: 'an empty entry', version: '1.2.0', expect: 'is empty' },
+  { name: 'a heading in a code block', version: '3.0.0', expect: 'has no entry "## 3.0.0"' },
   {
     name: 'an issue of another repository',
     version: '1.1.0',
     expect: 'names an issue of another repository',
+  },
+  {
+    name: 'a link to an issue of another repository',
+    version: '2.0.0',
+    changelog: '## 2.0.0\n\n- See https://github.com/other/project/issues/42.\n',
+    expect: 'names an issue of another repository.',
+  },
+  {
+    name: 'a link to a pull request of another repository',
+    version: '2.0.0',
+    changelog: '## 2.0.0\n\n- See github.com/other/project/pull/42.\n',
+    expect: 'names an issue of another repository.',
   },
   {
     name: 'a test host and a co-author',
@@ -180,11 +211,18 @@ function selfTest() {
       failures.push(`the entry ${good.version}: no install command or no changelog link`);
     }
   }
+  // A citation of this repository passes, in each form.
+  const own = '## 2.0.0\n\n- Pull request #28, taskade/skills#28 and https://github.com/taskade/skills/pull/28.\n';
+  try {
+    notesOf(own, '2.0.0');
+  } catch (error) {
+    failures.push(`a citation of this repository: ${error.message}`);
+  }
   if (failures.length > 0) {
     console.error(`Self-test failed:\n${failures.join('\n')}`);
     process.exit(1);
   }
-  console.log(`Self-test passed: ${SELF_TEST.length + goods.length} cases.`);
+  console.log(`Self-test passed: ${SELF_TEST.length + goods.length + 1} cases.`);
 }
 
 // Runs only when this file is the command, not when another script imports it.
