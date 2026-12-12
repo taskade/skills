@@ -4,7 +4,7 @@ An agent client loads a skill from its `name` and `description` alone. This file
 
 ## Method
 
-1. Read only the 15 names and descriptions, not the bodies.
+1. Read only the names and descriptions of the skills, not the bodies.
 2. For each prompt, pick the one skill that a client loads, or `none` when no Taskade skill fits.
 3. Compare the pick with the expected skill. A miss is a defect only when the description is at fault, not the prompt.
 4. After a change of a description, judge every prompt again. A prompt that passed before must still pass.
@@ -24,6 +24,7 @@ A collision is a pair of descriptions whose content words overlap at 0.14 or abo
 | After the changes of version 0.7.3 | 242 | 242 | 0 |
 | After the changes of version 0.7.5 | 246 | 246 | 0 |
 | After the changes of version 0.8.0 | 261 | 261 | 0 |
+| After the changes of version 0.9.0 | 279 | 279 | 0 |
 
 No prompt that passed before fails after the changes.
 
@@ -560,3 +561,43 @@ A second judge, an agent that read only the 15 names and descriptions of version
 |---|---|---|---|
 | the form on my app stopped sending me the email | taskade-fix-app | taskade-fix-flows | The records of versions 0.7.3 and 0.7.5 name this risk. |
 | how do i turn on two factor login for my taskade account | taskade | none | The front door does not quote an account setting. This version shortens the front door, but it removes no account words. |
+
+## Version 0.9.0
+
+Version 0.9.0 adds the skill taskade-launch-app, with 9 prompts that must select it and 6 near misses. It adds one near miss toward the new skill to each of taskade, taskade-build-app and taskade-clone-kit. It changes no other description.
+
+The check finds one new collision: taskade-build-app and taskade-launch-app (0.16). The new description names taskade-build-app, and the test set has a near miss in each direction ("plan a client portal with me step by step before we build anything" and "build me a client portal and give me the link right away"). The new skill is at 0.10 with taskade-clone-kit and lower with each other skill.
+
+Each of the 261 prompts of version 0.8.0 was judged again against the 16 descriptions of version 0.9.0. Each keeps its pick. These prompts are near the change and were judged with care:
+
+| Prompt | Expected | Pick | Reason |
+|---|---|---|---|
+| build me a booking app for my studio | taskade-build-app | taskade-build-app | No link and no launch word. taskade-build-app quotes "build me an app". taskade-launch-app quotes "build me X and give me the link". |
+| here is a figma mockup of a client portal, turn it into a live app people can use | taskade-build-app | taskade-build-app | A mockup. taskade-launch-app sends a prototype to taskade-build-app, which quotes "make this real". |
+| my app is done, make it live | taskade-publish-app | taskade-publish-app | The app exists. taskade-launch-app starts from a goal. This pick has a risk, because taskade-launch-app quotes "make this a live link". |
+| start from a ready made kit instead of building from scratch | taskade-clone-kit | taskade-clone-kit | The user asks for a kit and no link. taskade-launch-app copies a kit only as a way to a live link. |
+| run a health check on my portal before launch | taskade-check-app | taskade-check-app | taskade-check-app quotes "health check". |
+| write me a launch checklist for taskade | taskade-markdown | taskade-markdown | A checklist file, not an app. |
+
+The new prompts of version 0.9.0, with their picks:
+
+| Owner | Prompt | Kind | Expected | Pick |
+|---|---|---|---|---|
+| taskade | launch a booking app for my studio and send me the link | near miss | taskade-launch-app | taskade-launch-app |
+| taskade-launch-app | build me a client portal and give me the link | must | taskade-launch-app | taskade-launch-app |
+| taskade-launch-app | make this a live link on my phone | must | taskade-launch-app | taskade-launch-app |
+| taskade-launch-app | launch an app for my business | must | taskade-launch-app | taskade-launch-app |
+| taskade-launch-app | i need a booking page for my salon live today, just send me the link | must | taskade-launch-app | taskade-launch-app |
+| taskade-launch-app | get a lead tracker app online for my team and give me the url | must | taskade-launch-app | taskade-launch-app |
+| taskade-launch-app | one line: an intake form app for my law firm. ship it and give me the link | must | taskade-launch-app | taskade-launch-app |
+| taskade-launch-app | spin up a live app where my gym members sign up for classes | must | taskade-launch-app | taskade-launch-app |
+| taskade-launch-app | launch a simple order tracker for my bakery and tell me where to open it | must | taskade-launch-app | taskade-launch-app |
+| taskade-launch-app | i want an app for my cleaning business up and running today, give me the link | must | taskade-launch-app | taskade-launch-app |
+| taskade-launch-app | plan a client portal with me step by step before we build anything | near miss | taskade-build-app | taskade-build-app |
+| taskade-launch-app | here is a figma mockup of our booking flow, build it for real | near miss | taskade-build-app | taskade-build-app |
+| taskade-launch-app | copy the restaurant kit from taskade.com/apps into my workspace and put my colors on it | near miss | taskade-clone-kit | taskade-clone-kit |
+| taskade-launch-app | my app is done, publish it with a backup first | near miss | taskade-publish-app | taskade-publish-app |
+| taskade-launch-app | my live app shows a blank page after login | near miss | taskade-fix-app | taskade-fix-app |
+| taskade-launch-app | deploy my next.js site to vercel and give me the link | near miss | none | none |
+| taskade-build-app | build me a client portal and give me the link right away | near miss | taskade-launch-app | taskade-launch-app |
+| taskade-clone-kit | find a kit that fits my yoga studio, copy it and give me the live link | near miss | taskade-launch-app | taskade-launch-app |
