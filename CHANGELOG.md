@@ -2,6 +2,14 @@
 
 Each version of the plugin `taskade`, newest first. The version is the version in each manifest. The tag of a version is `taskade--v<version>`, on the merge commit of `main` that set it. An entry names each pull request that merged after the tag of the version before it, up to its own tag. Pull request numbers are in this repository.
 
+## 0.8.2
+
+Pull requests #26 and #27.
+
+- The front door `taskade`, its `references/workspace-model.md` and `taskade-fix-flows` say what `add_automation_step` adds, as its description says: an integration step, a filter, a branch, a loop, a wait or an approval, at the end of an automation that is Off, or with `parentStepId` at the end of a loop or of a branch path. Before, the skills sent a filter, a branch, a loop, a wait or an approval to Taskade EVE, and `taskade-fix-flows` said that the tool does not put a step inside a branch or a loop. Taskade EVE still removes or moves a step, puts a step before another step, and changes how an automation starts.
+- The front door names the editor that was Cursor as "Grok Build (formerly Cursor)". The install link stays on `cursor.com`. The `npx @taskade/cli doctor` sentence says that its output names the client "Cursor".
+- The README and `AGENTS.md` name Grok Build (formerly Cursor), and `AGENTS.md` lists the automation changes that the tools now make.
+
 ## 0.8.1
 
 Pull request #25. Taskade issue taskade/taskcade#35421 (the OpenAI plugin review of 2026-12-08).
