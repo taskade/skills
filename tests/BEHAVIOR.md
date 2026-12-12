@@ -29,7 +29,7 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 4. `clone_kit` with the kit `url`, the workspace id and no `confirm`. Show the kit in two lines: its name and what it holds, then that the copy spends no AI credits, with the line of the preview about the automations. Ask one question that names the workspace, and get a "yes".
 5. The call in `confirmWith`, once.
 6. `list_my_apps` with the `spaceId` of the copy as `app`. A copy starts as a draft, so `app.link` is empty. Give the first `finding` of `health` and its `fix`.
-7. When the user says that the fix is done, `list_my_apps` again, and give `app.link`.
+7. When the user says that the fix is done, `list_my_apps` again. Before the link, name each list that `app_access` says a visitor can reach, when the server lists it. In the message with `app.link`, say that the access settings are not confirmed until the owner reads them in the Publish menu.
 8. One table: the app, the live link or the fix, and "None for the copy" for the AI credits. At most three next jobs.
 
 **Wrong run.**
