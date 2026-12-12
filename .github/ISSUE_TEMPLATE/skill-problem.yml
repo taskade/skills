@@ -8,6 +8,7 @@ body:
       label: Skill
       options:
         - taskade
+        - taskade-launch-app
         - taskade-build-app
         - taskade-spreadsheet-to-app
         - taskade-fix-app
