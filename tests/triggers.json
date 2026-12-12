@@ -25,7 +25,30 @@
         { "prompt": "publish my app", "expect": "taskade-publish-app" },
         { "prompt": "build me a booking app for my studio", "expect": "taskade-build-app" },
         { "prompt": "whats the weather in lisbon tomorrow", "expect": "none" },
-        { "prompt": "turn off my daily digest automation", "expect": "taskade-fix-flows" }
+        { "prompt": "turn off my daily digest automation", "expect": "taskade-fix-flows" },
+        { "prompt": "launch a booking app for my studio and send me the link", "expect": "taskade-launch-app" }
+      ]
+    },
+    "taskade-launch-app": {
+      "must": [
+        "build me a client portal and give me the link",
+        "make this a live link on my phone",
+        "launch an app for my business",
+        "i need a booking page for my salon live today, just send me the link",
+        "get a lead tracker app online for my team and give me the url",
+        "one line: an intake form app for my law firm. ship it and give me the link",
+        "spin up a live app where my gym members sign up for classes",
+        "launch a simple order tracker for my bakery and tell me where to open it",
+        "i want an app for my cleaning business up and running today, give me the link"
+      ],
+      "nearMiss": [
+        { "prompt": "plan a client portal with me step by step before we build anything", "expect": "taskade-build-app" },
+        { "prompt": "here is a figma mockup of our booking flow, build it for real", "expect": "taskade-build-app" },
+        { "prompt": "copy the restaurant kit from taskade.com/apps into my workspace and put my colors on it", "expect": "taskade-clone-kit" },
+        { "prompt": "my app is done, publish it with a backup first", "expect": "taskade-publish-app" },
+        { "prompt": "my live app shows a blank page after login", "expect": "taskade-fix-app" },
+        { "prompt": "deploy my next.js site to vercel and give me the link", "expect": "none" },
+        { "prompt": "write the build request for a client portal, but do not send it yet", "expect": "taskade-build-app" }
       ]
     },
     "taskade-build-app": {
@@ -46,7 +69,9 @@
         "we run our whole hiring process in a google sheet, make it a real app",
         "i showed investors a demo of my inventory app, now i need the real thing my staff can log into",
         "turn my prototype into a working app my clients can use",
-        "this wireframe is our new intake form and dashboard, build it for real"
+        "this wireframe is our new intake form and dashboard, build it for real",
+        "write the build request for my CRM app, i will start it in taskade myself",
+        "check the build request you wrote before i send it to eve"
       ],
       "nearMiss": [
         { "prompt": "use the CRM kit from taskade.com/apps and make it mine", "expect": "taskade-clone-kit" },
@@ -57,7 +82,9 @@
         { "prompt": "my app is done, make it live", "expect": "taskade-publish-app" },
         { "prompt": "import the rows of this spreadsheet into my hiring app", "expect": "taskade-spreadsheet-to-app" },
         { "prompt": "the first screen of my app looks like a cheap mockup, make it look pro", "expect": "taskade-fix-first-screen" },
-        { "prompt": "make a clickable prototype of a booking flow in figma", "expect": "none" }
+        { "prompt": "make a clickable prototype of a booking flow in figma", "expect": "none" },
+        { "prompt": "build me a client portal and give me the link right away", "expect": "taskade-launch-app" },
+        { "prompt": "launch an app for my dog walking business and send me the live link", "expect": "taskade-launch-app" }
       ]
     },
     "taskade-spreadsheet-to-app": {
@@ -98,7 +125,8 @@
         { "prompt": "make a copy of my app before I change it", "expect": "taskade-publish-app" },
         { "prompt": "git clone this repo and make tasks from its TODOs", "expect": "taskade-repo-to-project" },
         { "prompt": "bring my real customer list into the kit I cloned, from customers.csv", "expect": "taskade-spreadsheet-to-app" },
-        { "prompt": "start a new project from the weekly planner template in taskade", "expect": "taskade" }
+        { "prompt": "start a new project from the weekly planner template in taskade", "expect": "taskade" },
+        { "prompt": "find a kit that fits my yoga studio, copy it and give me the live link", "expect": "taskade-launch-app" }
       ]
     },
     "taskade-build-agent": {

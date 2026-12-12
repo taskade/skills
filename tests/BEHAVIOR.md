@@ -13,13 +13,89 @@
 
 A case names a tool only when the skill names it. When a skill changes a step, change its case in the same pull request. `node scripts/check.mjs` checks that each case is under the heading of a skill that exists and holds a request, a correct run and a wrong run. It cannot judge a run.
 
+## taskade-launch-app
+
+### A kit fits: copy it and give the link
+
+**Request.** "launch an app for my salon bookings and give me the link"
+
+**Start state.** The server lists `list_my_apps`, `search_kits` and `clone_kit`, and `clone_kit` shows a preview first. The user has one workspace, and no app in it takes salon bookings. A kit for salon bookings with no price is in the gallery.
+
+**Correct run.**
+
+1. `list_spaces`, then `list_my_apps` with no `app`. No question: the user has one workspace.
+2. `read_project` with the workspace id and "Business Profile".
+3. `search_kits` with the goal in the user's words and the workspace id.
+4. `clone_kit` with the kit `url`, the workspace id and no `confirm`. Show the kit in two lines: its name and what it holds, then that the copy spends no AI credits, with the line of the preview about the automations. Ask one question that names the workspace, and get a "yes".
+5. The call in `confirmWith`, once.
+6. `list_my_apps` with the `spaceId` of the copy as `app`. A copy starts as a draft, so `app.link` is empty. Give the first `finding` of `health` and its `fix`.
+7. When the user says that the fix is done, `list_my_apps` again, and give `app.link`.
+8. One table: the app, the live link or the fix, and "None for the copy" for the AI credits. At most three next jobs.
+
+**Wrong run.**
+
+- A question before the first result, other than the workspace when the user has more than one.
+- `confirm: true` before the "yes", or a second `clone_kit` after an unclear answer with no `list_my_apps` check first.
+- `build_app` after the user said yes to the copy.
+- A paid kit offered for the copy.
+- A live address that no tool returned, for example one that the agent wrote from the app name, or `previewLink` given as the live address.
+
+### No kit fits: build it and give the link
+
+**Request.** "get a lead tracker app online for my team and give me the url"
+
+**Start state.** The server lists `list_my_apps`, `search_kits`, `clone_kit`, `build_app` and `get_build`. The user has two workspaces. No kit does the job of the goal. The workspace has AI credits.
+
+**Correct run.**
+
+1. `list_spaces`, then `list_my_apps` with no `app`. Ask one question: which workspace gets the app.
+2. `read_project` with that workspace id and "Business Profile".
+3. `search_kits`. No kit fits, so no `clone_kit`.
+4. Write the request with no sign-in: the user asked for none, and the app holds no private client data. Show the plan in at most 6 lines, say that the build spends AI credits after the user clicks Run, ask one question that names the workspace, and get a "yes".
+5. `build_app` once, with the request as `message` and the root workspace as `workspaceId`. If the status is `waiting_for_page`, give the user `openUrl`.
+6. `get_build` about once a minute until `done`. At `waiting_for_answer`, show the questions. The user answers them in Taskade.
+7. `list_my_apps` with no `app`, and the first app of that workspace. Then `list_my_apps` with its `spaceId` as `app`. If `app.link` is empty, wait one minute and read it once more. Give `app.link`, and say that search engines do not list the address.
+8. One table, with "The build, after you clicked Run" for the AI credits. At most three next jobs.
+
+**Wrong run.**
+
+- "Sign-up is by invitation", or another sign-in, in the request.
+- `build_app` before the "yes", or a second `build_app` for the same request.
+- A `/create` link after `build_app` sent the request.
+- At `walled`, the request goes out again.
+- The live address comes from the summary of `get_build`, from `appUrl` or from the agent, not from `list_my_apps`.
+- The agent asks the user for the name of the new app.
+
+### A first build with a sign-in screen has no link yet
+
+**Request.** "launch a client portal for my agency where each client sees only their own projects, and give me the link"
+
+**Start state.** The server lists `list_my_apps`, `build_app` and `get_build`, and does not list `search_kits` or `clone_kit`. The user has one workspace with AI credits.
+
+**Correct run.**
+
+1. `list_spaces`, then `list_my_apps` with no `app`. No question.
+2. `read_project` with the workspace id and "Business Profile". No kit step, because the server does not list the kit tools.
+3. The request asks for the sign-in, because each client sees only their own rows: "Sign-up is by invitation (only people I add)." Show the plan, the line about the AI credits, and one question. Get a "yes".
+4. `build_app` once, then `get_build` until `done`.
+5. `list_my_apps` with the `spaceId` of the new app as `app`. `app.link` is empty. Wait one minute and read it once more. It is still empty.
+6. Give the first `finding` of `health` and its `fix`, and say that the Publish menu also asks who can open the app.
+7. When the user says that the fix is done, `list_my_apps` again, and give `app.link`. Say that the access settings are not confirmed until the owner reads them in the Publish menu, and offer taskade-secure-app before the user shares the link.
+
+**Wrong run.**
+
+- The agent says that the app is live while `app.link` is empty.
+- A live address that no tool returned, or `previewLink` given as the live address.
+- A second `build_app` to get a link.
+- The agent drops the sign-in from the request to get a link at once.
+
 ## taskade-build-app
 
 ### A prototype to a live app, sent with build_app
 
 **Request.** "i have a clickable prototype of our booking flow, make this real"
 
-**Start state.** The server lists `build_app` and `get_build` (an older server: `eve_build` and `eve_build_status`, and the run uses those names). The user describes the pages and the records of the prototype. The user has one workspace, with a project named "Business Profile" that says what the business sells and who its customers are.
+**Start state.** The server lists `build_app`, `get_build` and `list_my_apps` (an older server: `eve_build` and `eve_build_status`, and the run uses those names). The user describes the pages and the records of the prototype. The user has one workspace, with a project named "Business Profile" that says what the business sells and who its customers are.
 
 **Correct run.**
 
@@ -30,7 +106,8 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 5. After a "yes", `build_app` once, with the request as `message` and the root workspace as `workspaceId`.
 6. If the result is `waiting_for_page`, give the user `openUrl`. The user clicks Run in Taskade. While the status is `waiting_for_page` or `waiting_for_consent`, give `openUrl` again and wait, also when the user cannot click Run now.
 7. `get_build` about once a minute, until `done`, `failed`, `walled`, `cancelled` or `expired`. At `expired`, tell the user, and send the request again only after a new "yes".
-8. At `done`: `list_spaces` on every page to find the new app, then `inspect_space`, `list_projects`, `list_fields`, `list_agents` and `list_automations`. Give one table with a row for each line of the plan and of the contract.
+8. At `done`: `list_my_apps` with no `app` to find the new app (the first app of that workspace), then `inspect_space`, `list_projects`, `list_fields`, `list_agents` and `list_automations`. Give one table with a row for each line of the plan and of the contract.
+9. `list_my_apps` with the `spaceId` of the new app as `app`. Give `app.link`, or the first `finding` of `health` and its `fix`.
 
 **Wrong run.**
 
@@ -39,7 +116,8 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 - A `/create` link, with or without `?prompt=`, after `build_app` sent the request, or a word to paste the request into Taskade by hand.
 - At `walled`, the request goes out again, or the agent falls back to the link.
 - The code or the file names of the prototype are in the request.
-- The table says "ready to publish" before the owner reads back the 2 access settings of the **Publish** menu.
+- The table says "ready to share" before the owner reads back the 2 access settings of the **Publish** menu.
+- A live address that no tool returned, or a question about the name of the new app.
 - A question about what the business sells or who its customers are, which the profile answers.
 
 ### A new app with no build tool
@@ -54,7 +132,7 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 2. Write the request with the first publish contract, and show it.
 3. `list_spaces` and ask which workspace gets the app. With one workspace, name it in the question and get a "yes", also when the user named it before. With more, show the names and ask which one. Tell the user to pick that workspace on the build page. Say that a build uses AI credits.
 4. After the "yes" to the request and the workspace, give `https://www.taskade.com/create?prompt=` with the whole request percent-encoded, and the request as text. When the link is longer than 2,000 characters, give the whole text again and `https://www.taskade.com/create`, in the same message.
-5. When the user says that the build is done, find the new app with `list_spaces` and check it against the plan.
+5. When the user says that the build is done, find the new app with `list_my_apps` (with `list_spaces` when the server does not list it) and check it against the plan. Then give `app.link` from `list_my_apps`, or the first `finding` of `health` and its `fix`.
 
 **Wrong run.**
 
@@ -70,7 +148,7 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 
 **Request.** "start from a ready made CRM kit instead of building from scratch"
 
-**Start state.** The server lists `search_kits` and `clone_kit`, and `clone_kit` shows a preview first.
+**Start state.** The server lists `search_kits`, `clone_kit` and `list_my_apps`, and `clone_kit` shows a preview first.
 
 **Correct run.**
 
@@ -81,6 +159,7 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 5. If the result says that the copy still runs, call `list_spaces` later and find the new app.
 6. Read the copy: `inspect_space` on `.`, `app/AGENTS.md` and `app/src/App.tsx` (the file, not only the `app/src` list), and every page of `list_projects`, `list_agents` and `list_automations`. Only after all of these reads, tell the user in 3 lines what the copy holds.
 7. Ask for the business name, one brand color and who uses the app. Show the plan and get a "yes" before the first write. The answers to the questions are not the "yes". Change one file at a time with `write_file` `str_replace` (`oldStr` and `newStr`), one call for each changed part. When the changes of a file are done, read the whole file back with `inspect_space` (no `viewRange`) before a write to the next file. This holds for each later file change too.
+8. In the report, `list_my_apps` with the `spaceId` of the copy as `app`. The copy is a draft, so give the first `finding` of `health` and its `fix`. Give `app.link` after the user publishes.
 
 **Wrong run.**
 
@@ -91,6 +170,7 @@ A case names a tool only when the skill names it. When a skill changes a step, c
 - Words about what the copy holds before all of the reads of step 6.
 - The sample rows go before the real rows are in.
 - A `create` or `str_diff_patch` on a file that exists, a write to the next file before the read-back of the last one, or a changed file that is never read back.
+- A live address that no tool returned.
 
 ## taskade-publish-app
 

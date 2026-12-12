@@ -2,6 +2,19 @@
 
 Each version of the plugin `taskade`, newest first. The version is the version in each manifest. The tag of a version is `taskade--v<version>`, on the merge commit of `main` that set it. An entry names each pull request that merged after the tag of the version before it, up to its own tag. Pull request numbers are in this repository.
 
+## 0.9.0
+
+Pull request #30. Each fact about a tool comes from the source of the hosted Taskade server at Taskade v6.335.0.
+
+- New job skill `taskade-launch-app`. It turns a goal in one sentence into a live app. It reads the state first (`list_spaces`, the project "Business Profile" and `list_my_apps`), and asks at most one question before the first result. It looks for an app kit with `search_kits`, and copies one that fits with `clone_kit` after one "yes". The copy spends no AI credits. Else it writes the build request, says that the build spends AI credits after the user clicks Run, and sends it with `build_app` after one "yes". It ends with the live address from `list_my_apps`, or with the finding and the fix that the tool gives when the app has no live address. It gives no address that a tool did not return. For an app with a sign-in, it names each list that a visitor can reach (`app_access`), and offers `taskade-secure-app` before the user shares the link.
+- `taskade-build-app`: the first publish contract asks for a sign-in only when the user asks for one, or when the app holds private client data. Before, every request asked for sign-up by invitation. A first build with a sign-in screen stays a draft until the owner picks who can open the app. Step 5 finds the new app with `list_my_apps` and asks the user for its name only without that tool. A new step 7 gives the live link from `list_my_apps`. The check ends with "Not ready to share" until the owner confirms the access settings, because a first build can be live already.
+- `taskade-build-app`, `references/eve-prompts.md`: a new app does not always start as a draft. When a first build finishes and its build passes, Taskade puts the app live at an unlisted address. A first build with a sign-in screen stays a draft until the owner picks who can open the app.
+- `taskade-clone-kit`: the report says that a copy starts as a draft, and gives the live link from `list_my_apps`, or the finding and the fix.
+- The front door `taskade` names the new job, sends a request for a new app and its live link to `taskade-launch-app`, and says that the `link` of `list_my_apps` is the live address. Its summary of the first publish contract no longer names sign-up by invitation.
+- Each description has 300 characters or fewer: what the skill does, the phrases that users type most, and at most one "Not for" clause. Before, they had up to 1,021 characters. The description of `taskade-build-app` sends a request for a live link in one go to `taskade-launch-app`, and the description of `taskade-launch-app` sends a plan to `taskade-build-app`. The "Next jobs" sentences left the descriptions. The body of each skill that did not name such a next job ends with one line "Offer the next job: ...".
+- The README, the README of the plugin, the manifests and the issue form name the new skill.
+- `tests/triggers.json` has 22 new prompts: 16 for the new skill, 2 for `taskade-build-app`, and 4 near misses toward the new skill. `tests/TRIGGERS.md` records the shorter descriptions and the new skill under version 0.9.0. `tests/BEHAVIOR.md` has 3 new cases, and the cases of `taskade-build-app` and `taskade-clone-kit` read the live link.
+
 ## 0.8.3
 
 Pull request #28. The Anthropic Software Directory Policy (rule 2.F) says that a plugin must not direct the agent to pull instructions from an external source.
