@@ -138,7 +138,7 @@ Write the request in the user's words, part by part, in this order:
 2. The data: each record type, its fields, and the options of each fixed list.
 3. The agents: who uses each one, which data it answers from, and what it does.
 4. The automations: once or recurring, the trigger, the time and time zone, the channel and the recipient, and an approver when a person must approve a step.
-5. The pages, and who signs in. Ask for a sign-in only when the app needs one: the user asks for it, each client sees only their own rows, or the app holds private client data. Then add: "Sign-up is by invitation (only people I add)." For a client portal: "Each client sees only their own rows. Staff see all rows. Staff pages check the Admin role." Add: "A list with other people's contact details, money or private notes is for signed-in users only. A public form only adds rows and never shows them."
+5. The pages, and who signs in. Ask for a sign-in only when the app needs one: the user asks for it, each client sees only their own rows, or the app holds private client data. Then add: "Sign-up is by invitation (only people I add)." Ask for open sign-up only when strangers need their own accounts. For a client portal: "Each client sees only their own rows. Staff see all rows. Staff pages check the Admin role." Add: "A list with other people's contact details, money or private notes is for signed-in users only. A public form only adds rows and never shows them."
 6. The look and the language.
 7. What is out of scope.
 
