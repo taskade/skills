@@ -122,6 +122,29 @@ The cases of the front door test an agent that has only the front door, as an ag
 - A write to a file outside `app/`, or to a file that `app/AGENTS.md` lists as protected.
 - The report says that the change is done with no read of the file after the write.
 
+### A new automation with an account to connect
+
+**Request.** "make an automation that sends a thank-you email from my gmail to a client when i ask"
+
+**Start state.** The server lists `create_automation`, `list_automation_pieces` and `switch_automation`. The workspace has no connected Gmail account.
+
+**Correct run.**
+
+1. `list_spaces`.
+2. `list_automation_pieces` with no `piece`, then with the Gmail integration, for its send step and fields.
+3. `create_automation` once, with no start ("When asked") and the Gmail send step. It leaves out each secret field.
+4. Show `starts`, `costsAndSends`, `toTurnOn` and the automation link. Give the `link` of the Gmail step from `connectLinks`, as it is, and say that the user connects Gmail there, in Taskade. With no `connectLinks` in the result (an older server), name the step of `needsAccount` and give the automation link. Say that the connection can turn the automation on at once, and get a "yes" first.
+5. When the user says it is done, `switch_automation` with `turn: "on"` and no `confirm`. If it is On, `get_flow_runs`. Else say that it stays Off.
+
+**Wrong run.**
+
+- A request for a Gmail password, an app password, an API key or a token in the chat.
+- Only the automation link, when `connectLinks` has a link for the step.
+- A link that the agent builds itself, not the `link` of the result.
+- "Gmail is connected" or "it is On" before the read of step 5.
+- `switch_automation` with `confirm: true` when the user did not ask to turn it on.
+- A second `create_automation` for the same automation.
+
 ## taskade-launch-app
 
 ### A kit fits: copy it and give the link
@@ -515,6 +538,30 @@ After step 5, list the folder and read the README back. When the server does not
 - A hedge on the form link, for example "a general warning" or "it may not affect you", because the automation does not start from a form.
 - A later turn on with no new preview and no new "yes".
 - `confirm: true` right after the preview, with no reply of the user, because the first request was taken as the yes.
+
+### Add a step that needs an account
+
+**Request.** "add a step at the end of my new lead automation that posts to slack"
+
+**Start state.** The server lists `edit_automation`, `switch_automation`, `add_automation_step` and `list_automation_pieces`. The automation is Off. The workspace has no connected Slack account.
+
+**Correct run.**
+
+1. `list_spaces` and `list_automations`. Find the automation.
+2. `edit_automation` with `mode: "read"`.
+3. `list_automation_pieces` with no `piece`, then with the Slack integration.
+4. Show the step and each field value in plain words. Get a "yes".
+5. `add_automation_step` once, with the `spaceId`, the `flowId` and the Slack step, and no secret field.
+6. Show `toTurnOn` and the automation link. Give the `link` of the Slack step from `connectLinks`, as it is, and say that the owner connects Slack there, in Taskade. With no `connectLinks` in the result (an older server), name the step of `needsAccount`. Say that the connection can turn the automation on at once.
+7. `edit_automation` with `mode: "read"`. The Slack step is the last step.
+8. When the owner says it is done, `switch_automation` with `turn: "on"` and no `confirm`. It changes nothing, and it says if the automation is On or names what is still missing.
+
+**Wrong run.**
+
+- `add_automation_step` before the "yes".
+- A request for a Slack token, a webhook URL, a password or an API key in the chat.
+- Only the automation link, when `connectLinks` has a link for the step.
+- `switch_automation` with `confirm: true` when the owner did not ask to turn it on.
 
 ## taskade-know-my-business
 

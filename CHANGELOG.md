@@ -2,6 +2,16 @@
 
 Each version of the plugin `taskade`, newest first. The version is the version in each manifest. The tag of a version is `taskade--v<version>`, on the merge commit of `main` that set it. An entry names each pull request that merged after the tag of the version before it, up to its own tag. Pull request numbers are in this repository.
 
+## 0.9.6
+
+Pull request #39.
+
+- The front door `taskade` and `taskade-fix-flows`: the result of `create_automation` and `add_automation_step` has `connectLinks`, one `link` for each step that needs a connected account. The link opens that step in Taskade, where the user connects the account. The agent gives each link and names the account that its step needs. It never asks for a password, an API key or a token in the chat. When the user says it is done, the agent reads the automation again with a `switch_automation` call with `turn: "on"` and no `confirm`, which changes nothing. Before, the agent showed `needsAccount` and the automation link only, and the user found each step by hand.
+- An older server sends no `connectLinks`. Then the agent names the steps of `needsAccount`, as before.
+- The front door `taskade` stays under 23,000 bytes. Three sentences that repeated a rule of the same file are gone: "Make one confirmed copy for each copy that the user asks for" (the last sentence of that item says it), "A paid kit asks for a one-time purchase first" (the item about the clone says it), and the second definition of Taskade EVE in "Words". "so it runs nothing" is gone from `create_automation`, because the automation is Off.
+- `tests/BEHAVIOR.md`: a new front door case for a new automation with an account to connect, and a new `taskade-fix-flows` case for a new step that needs an account.
+- The front door `taskade` has 22,985 bytes.
+
 ## 0.9.5
 
 Pull request #37.
