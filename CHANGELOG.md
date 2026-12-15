@@ -2,6 +2,14 @@
 
 Each version of the plugin `taskade`, newest first. The version is the version in each manifest. The tag of a version is `taskade--v<version>`, on the merge commit of `main` that set it. An entry names each pull request that merged after the tag of the version before it, up to its own tag. Pull request numbers are in this repository.
 
+## 0.9.7
+
+Pull request #40.
+
+- `taskade-markdown`: a `###` to `######` heading is a heading row that keeps its level, and the rows after it nest under it, up to the next heading of the same or a higher level. Before, the skill said that such a heading makes a bold row with nothing under it.
+- `taskade-markdown`: a `> quote` line is a quote row. In a list item, the quote text joins the text of the item. Before, the skill said that a quote loses its style.
+- `taskade-markdown`, `references/formats.md`: rule 3 shows a section inside a section with a deeper heading, and the checklist accepts `##` to `######` for a section.
+
 ## 0.9.6
 
 Pull request #39.
