@@ -2,6 +2,17 @@
 
 Each version of the plugin `taskade`, newest first. The version is the version in each manifest. The tag of a version is `taskade--v<version>`, on the merge commit of `main` that set it. An entry names each pull request that merged after the tag of the version before it, up to its own tag. Pull request numbers are in this repository.
 
+## 0.9.8
+
+Pull request #41.
+
+- `taskade-markdown`: the rules match the Markdown reader that `create_project` and the **Markdown** import of the Taskade app use. A `> quote` on the line right under a row is the note of that row. After a blank line it is a quote row. `create_task` and a paste make no note: there, the quote joins the text of the list item. Before, the skill said that the quote joins the item in each case.
+- `taskade-markdown`: `create_project` reads dates and people in brackets at the end of a row (`[due:: 2026-12-20]`, `[assignee:: sam]`), and field values for the fields of a `fields:` block in the front matter. Before, the skill said that none of them come in through Markdown, so an agent made one more call for each value.
+- `taskade-markdown`: the steps of the **Markdown** import, which uses no AI credits. Before, the skill named only the AI import for a `.md` file.
+- `taskade-markdown`: a reference-style link keeps its text and its link, a picture becomes a link with the alt text, and `create_project` takes off one code fence around the file. Before, the skill said that each of them is lost.
+- `taskade-markdown`: the agent reads `warnings` in the result of `create_project`. On a server with the old import, it writes no brackets and uses `set_field`, `set_task_field_value`, `set_task_date`, `assign_task` and `set_task_note`.
+- The front door `taskade` does not change. It has 22,985 bytes.
+
 ## 0.9.7
 
 Pull request #40.
