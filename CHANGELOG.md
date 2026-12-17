@@ -10,7 +10,7 @@ Pull request #41.
 - `taskade-markdown`: `create_project` reads dates and people in brackets at the end of a row (`[due:: 2026-12-20]`, `[assignee:: sam]`), and field values for the fields of a `fields:` block in the front matter. Before, the skill said that none of them come in through Markdown, so an agent made one more call for each value.
 - `taskade-markdown`: the steps of the **Markdown** import, which uses no AI credits. Before, the skill named only the AI import for a `.md` file.
 - `taskade-markdown`: a reference-style link keeps its text and its link, a picture becomes a link with the alt text, and `create_project` takes off one code fence around the file. Before, the skill said that each of them is lost.
-- `taskade-markdown`: the agent reads `warnings` in the result of `create_project`. On a server with the old import, it writes no brackets and uses `set_field`, `set_task_date`, `assign_task` and `set_task_note`.
+- `taskade-markdown`: the agent reads `warnings` in the result of `create_project`. On a server with the old import, it writes no brackets and uses `set_field`, `set_task_field_value`, `set_task_date`, `assign_task` and `set_task_note`.
 - The front door `taskade` does not change. It has 22,985 bytes.
 
 ## 0.9.7

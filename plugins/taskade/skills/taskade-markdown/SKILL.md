@@ -77,7 +77,7 @@ The **Import with AI** tab also takes `.md` files and **Paste Text & Markdown**.
 - `create_project` and `create_task` come from the hosted Taskade MCP server, which works on every Taskade plan, Free included. With no Taskade tools in your tool list, the import steps above do the job.
 - `create_project` takes a `spaceId` and the Markdown as `content`. It returns the new project id and `warnings`, the parts that it did not keep. Pass `view` (`list`, `table`, `board`, `calendar` or `mindmap`) to open the project in that view.
 - To add Markdown under an existing project, use `create_task`. It reads each task's content as Markdown by default. One call takes at most 20 tasks. For a full file, use `create_project`.
-- When the description of `create_project` says that the Markdown sets no field, date or note, the server has the old import. Write no brackets, no `fields:` block and no note. Use `set_field`, `set_task_date`, `assign_task` and `set_task_note` after the call.
+- When the description of `create_project` says that the Markdown sets no field, date or note, the server has the old import. Write no brackets, no `fields:` block and no note. After the call, use `set_field` for each field and `set_task_field_value` for each value, then `set_task_date`, `assign_task` and `set_task_note`.
 
 ## Known problems
 
