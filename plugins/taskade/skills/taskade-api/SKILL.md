@@ -186,7 +186,7 @@ Each rate-limited response carries these headers. Header names are not case-sens
 - A retry before `Retry-After` fails again. Batch the writes, for example up to 20 tasks in one create call, and spread scheduled jobs.
 
 ```javascript
-async function taskadeFetch(url, options = {}, isRead = !options.method, retries = 3) {
+async function taskadeFetch(url, options = {}, isRead = /^get$/i.test(options.method ?? 'GET'), retries = 3) {
   for (let attempt = 0; attempt < retries; attempt++) {
     const res = await fetch(url, {
       ...options,
