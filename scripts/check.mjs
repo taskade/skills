@@ -25,6 +25,7 @@ import { basename, dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { formatSnapshot, HOSTED_TOOLS, readSnapshot, toSnapshot } from './hosted-tools.mjs';
+import { applyVariant, PLUGIN_VARIANTS, setupTextIn } from './plugin-variant.mjs';
 
 export const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const PLUGIN = 'plugins/taskade';
@@ -597,6 +598,28 @@ function checkBehaviorCases(root) {
   return problems;
 }
 
+// scripts/sync-mcp.sh writes the plugin variant of these files into plugins/taskade/ of
+// taskade/mcp. Each removal and replacement of the variant must match the source here, and the
+// variant must hold no setup text.
+function checkPluginVariants(root) {
+  return PLUGIN_VARIANTS.flatMap((variant) => {
+    const file = join(root, variant.path);
+    if (!existsSync(file)) {
+      return [`${variant.path}: file is missing`];
+    }
+    let text;
+    try {
+      text = applyVariant(variant, readFileSync(file, 'utf8'));
+    } catch (error) {
+      return [error.message];
+    }
+    return setupTextIn(variant, text).map(
+      (part) =>
+        `${variant.path}: the plugin variant for taskade/mcp holds the setup text "${part}". Add a removal or a replacement in PLUGIN_VARIANTS of scripts/plugin-variant.mjs, or change the source file.`,
+    );
+  });
+}
+
 function checkAll(root) {
   return [
     ...checkPluginFiles(root),
@@ -606,6 +629,7 @@ function checkAll(root) {
     ...checkToolNames(root),
     ...checkManifests(root),
     ...checkManifestImages(root),
+    ...checkPluginVariants(root),
     ...checkText(root),
     ...checkReadme(root),
     ...checkBehaviorCases(root),
@@ -650,6 +674,8 @@ function isAbove(version, baseVersion) {
 }
 
 // Compares the skills with a taskade/mcp checkout. This is a report, not a rule.
+// plugins/taskade/skills/ of taskade/mcp holds the plugin variant of each file of
+// PLUGIN_VARIANTS, so the report compares that file with its variant.
 function reportMcp(root, mcpDir) {
   const here = join(root, PLUGIN, 'skills');
   const filesIn = (dir) =>
@@ -658,22 +684,55 @@ function reportMcp(root, mcpDir) {
           .filter((entry) => !entry.isDirectory)
           .map((entry) => entry.path)
       : [];
+  const variants = new Map(
+    PLUGIN_VARIANTS.filter((variant) => variant.path.startsWith(`${PLUGIN}/skills/`)).map(
+      (variant) => [variant.path.slice(`${PLUGIN}/skills/`.length), variant],
+    ),
+  );
+  // The bytes that taskade/mcp must hold for a file, or a string that says why there are none.
+  const expected = (target, file) => {
+    const bytes = readFileSync(join(here, file));
+    const variant = target === `${PLUGIN}/skills` ? variants.get(file) : undefined;
+    if (variant == null) {
+      return bytes;
+    }
+    try {
+      return Buffer.from(applyVariant(variant, bytes.toString('utf8')));
+    } catch {
+      return 'the plugin variant does not apply (run node scripts/check.mjs)';
+    }
+  };
   const lines = [];
-  for (const target of ['skills', 'plugins/taskade/skills']) {
+  for (const target of ['skills', `${PLUGIN}/skills`]) {
     const there = join(mcpDir, target);
     const all = [...new Set([...filesIn(here), ...filesIn(there)])].sort();
     const rows = all.flatMap((file) => {
-      const a = existsSync(join(here, file)) ? readFileSync(join(here, file)) : null;
+      const a = existsSync(join(here, file)) ? expected(target, file) : null;
       const b = existsSync(join(there, file)) ? readFileSync(join(there, file)) : null;
-      if (a != null && b != null && a.equals(b)) {
+      if (Buffer.isBuffer(a) && b != null && a.equals(b)) {
         return [];
       }
-      const state = a == null ? 'only in taskade/mcp' : b == null ? 'only here' : 'different';
+      const state =
+        a == null
+          ? 'only in taskade/mcp'
+          : typeof a === 'string'
+            ? a
+            : b == null
+              ? 'only here'
+              : 'different';
       return [`| \`${file}\` | ${state} |`];
     });
+    const note =
+      target === `${PLUGIN}/skills`
+        ? [
+            `This folder holds the plugin variant of ${[...variants.keys()].map((file) => `\`${file}\``).join(', ')} (scripts/plugin-variant.mjs). The report compares each such file with its variant.`,
+            '',
+          ]
+        : [];
     lines.push(
       `### ${target} in taskade/mcp`,
       '',
+      ...note,
       rows.length === 0
         ? 'Same as this repository.'
         : ['| File | State |', '|---|---|', ...rows].join('\n'),
@@ -876,6 +935,40 @@ const SELF_TEST = [
     change: (root) =>
       edit(root, `${PLUGIN}/skills/taskade/SKILL.md`, /^## Route each job$/m, '## Jobs'),
     expect: 'no "## Route each job" heading',
+  },
+  {
+    name: 'a front door edit that a removal of the plugin variant does not match',
+    change: (root) =>
+      edit(
+        root,
+        `${PLUGIN}/skills/taskade/SKILL.md`,
+        'run `npx @taskade/cli doctor`',
+        'run `npx @taskade/cli@latest doctor`',
+      ),
+    expect: 'holds the text of removal 3 of the plugin variant 0 times',
+  },
+  {
+    name: 'a removal of the plugin variant that matches the front door two times',
+    change: (root) =>
+      edit(
+        root,
+        `${PLUGIN}/skills/taskade/SKILL.md`,
+        /$/,
+        '\n- A `HEAD` or `curl -I` probe sends no token and gets `401`. That is expected: keep the URL.\n',
+      ),
+    expect: 'holds the text of removal 2 of the plugin variant 2 times',
+  },
+  {
+    name: 'a setup command in the front door that the plugin variant does not remove',
+    change: (root) =>
+      edit(root, `${PLUGIN}/skills/taskade/SKILL.md`, /$/, '\nTo update, run `npx skills update`.\n'),
+    expect: 'the plugin variant for taskade/mcp holds the setup text "npx "',
+  },
+  {
+    name: 'an unpinned run in the plugin README that the plugin variant does not remove',
+    change: (root) =>
+      edit(root, `${PLUGIN}/README.md`, /$/, '\nTo check the setup, run `npx @taskade/cli doctor`.\n'),
+    expect: 'README.md: the plugin variant for taskade/mcp holds the setup text "npx "',
   },
   {
     name: 'a pnpm lock file in the plugin folder',
