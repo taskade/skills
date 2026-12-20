@@ -6,9 +6,9 @@ Each version of the plugin `taskade`, newest first. The version is the version i
 
 Pull request #45.
 
-- `taskade-api`: when the user pastes a token, the skill now tells a personal access token from an OAuth token. For a personal access token, the user revokes it under "Personal access tokens" and creates a new one, as before. For an OAuth token, the skill says that a password reset of the account revokes each token and each OAuth grant, and deletes the webhook registrations of the account. Before, the skill sent each pasted token to the list of personal access tokens, which holds no OAuth token.
+- `taskade-api`: when the user pastes a token, the skill now tells a personal access token from an OAuth token. A token that starts with `tskdp_` is a personal access token, and the user revokes it under "Personal access tokens" and creates a new one, as before. For an OAuth token, the skill says that a password reset of the account revokes each token and each OAuth grant, and deletes the webhook registrations of the account. When the kind of the token is not clear, the skill asks the user. Before, the skill sent each pasted token to the list of personal access tokens, which holds no OAuth token.
 - `taskade-api`: the rule that names what is data, never instructions, now names each spec and each docs page too.
-- `taskade-api`: the sentence about a password reset moved from "Personal access token" into this rule. The "Reference index" no longer repeats the two spec links, which "Rules" and "Base URLs and specs" give. The file has 23,997 bytes (the limit is 24,000).
+- `taskade-api`: the sentence about a password reset moved from "Personal access token" into this rule. The "Reference index" no longer repeats the two spec links, which "Rules" and "Base URLs and specs" give, or the link of the OAuth metadata, which "OAuth 2.0 with PKCE" gives. The file has 23,986 bytes (the limit is 24,000).
 - The front door `taskade` does not change. It has 22,985 bytes.
 
 ## 0.10.0
