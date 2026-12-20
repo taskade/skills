@@ -7,12 +7,8 @@
 #   - skills/ and plugins/taskade/skills/: equal to plugins/taskade/skills/ here. The script
 #     copies each skill and removes each other file from the two folders. The one exception is
 #     the front door plugins/taskade/skills/taskade/SKILL.md (see the plugin variant below).
-#   - plugins/taskade/README.md: the README of the plugin here, with a note of the version.
-# The plugin variant: the Claude directory reads plugins/taskade/, and its policy check refuses
-# a skill that installs its own pack or runs a package with no pinned version. That plugin holds
-# the server and each skill already. So scripts/plugin-variant.mjs removes the setup commands
-# from the front door and the README in plugins/taskade/ only. skills/ keeps them. Each removal
-# and the replacement must match the source exactly once, or the sync stops and names the text.
+#   - plugins/taskade/README.md: the plugin variant of the README here, with a note of the
+#     version.
 #   - .mcp.json, assets/logo.png and .claude-plugin/icon.png, at the root and in
 #     plugins/taskade/.
 #   - The plugin version in each manifest, and the description of the Claude Code, Cursor
@@ -20,6 +16,11 @@
 #     fields, because the install commands and the listings of taskade/mcp read them.
 #   - The icon field of each Claude Code manifest that has the field. The Claude directory
 #     reads the listing icon from the path in that field.
+# The plugin variant: the Claude directory reads plugins/taskade/, and its policy check refuses
+# a skill that installs its own pack or runs a package with no pinned version. That plugin holds
+# the server and each skill already. So scripts/plugin-variant.mjs removes the setup commands
+# from the front door and the README in plugins/taskade/ only. skills/ keeps them. Each removal
+# and the replacement must match the source exactly once, or the sync stops and names the text.
 # With skill names, the script copies only those skills into the two folders.
 # The script refuses a version that is older than the version in taskade/mcp. It also
 # refuses a checkout of taskade/mcp with changes that are not committed in a path that it
