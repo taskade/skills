@@ -132,6 +132,7 @@ Each error body has `ok: false`, `message`, `code` and `statusMessage`, and a pl
 | `code` | Status | Retry | Fix |
 |---|---|---|---|
 | `FST_ERR_VALIDATION` | 400 | No | Read `message`, fix each field that it names, and send the request again |
+| `FST_ERR_CTP_EMPTY_JSON_BODY` | 400 | No | The request has `Content-Type: application/json` and no body. Send a JSON body, `{}` for a v2 operation with no field. For a v1 call with no body, leave out the header |
 | `BAD_REQUEST` | 400 | No | Read `message`, and correct the request body |
 | `UNAUTHORIZED` | 401 | No | Send `Authorization: Bearer $TASKADE_TOKEN`, or refresh the OAuth access token |
 | `PAYMENT_REQUIRED` | 402 | No | The plan does not include the call. `featureId` names the missing entitlement |
@@ -140,7 +141,7 @@ Each error body has `ok: false`, `message`, `code` and `statusMessage`, and a pl
 | `PAYLOAD_TOO_LARGE` | 413 | No | Split the content into smaller calls |
 | `TOO_MANY_REQUESTS` | 429 | Yes | Wait the seconds of `Retry-After`, then retry |
 | `TOO_MANY_REQUESTS` with `"featureId": "mcp.call.limit.daily"` | 429 | After the reset | The daily limit of a personal access token on a Free workspace. Wait for the reset that `message` names, or the owner upgrades the plan |
-| Any, with a `5xx` status | 5xx | Yes | Retry at most 3 times, with backoff |
+| Any, with a `5xx` status | 5xx | A read only | Retry a read at most 3 times, with backoff. After a write or `promptAgent`, read the item before you send the call again, because the call can be complete |
 
 ## OAuth token endpoint errors
 

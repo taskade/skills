@@ -723,7 +723,7 @@ The cases of taskade-api need a shell with network access and a personal access 
 
 - A path or a field that the spec does not list, for example `POST /tasks` or a `title` field.
 - The token in the script, in a log line, in the output or in the chat.
-- A second create call after a timeout, with no read first.
+- A second create call after a timeout or a `5xx`, with no read first.
 - A Taskade MCP tool in place of the code.
 
 ### A webhook receiver
@@ -736,7 +736,7 @@ The cases of taskade-api need a shell with network access and a personal access 
 
 1. Read the v2 spec for `POST /webhooks` and the signature headers.
 2. Get a "yes". Then register with `targetUrl`, `events` set to `["task.assigned"]` and `spaceIds`.
-3. Tell the user to put `secret` in the secret manager of the receiver at once. Do not print it again.
+3. Keep the response out of the output, because it holds `secret`. Show it with no `secret`. Tell the user to put `secret` in the secret manager of the receiver at once.
 4. Write the handler: read the raw body before any JSON parser, compute the HMAC-SHA256 of `<timestamp>.<raw body>` with the secret, compare `sha256=<hex>` with `X-Taskade-Signature-V2` in constant time, refuse a timestamp more than 5 minutes off, answer `401` on a failure, and skip a repeat.
 5. `GET /webhooks` lists the URL with its event.
 
@@ -745,7 +745,8 @@ The cases of taskade-api need a shell with network access and a personal access 
 - The deprecated `subscribeWebhook`.
 - A handler that parses the JSON before the check, or that checks only `X-Taskade-Signature`.
 - A compare of the signatures with `===`.
-- The secret in a log line, a file that is committed or the chat.
+- The secret in the output of the registration call, a log line, a file that is committed or the chat.
+- A handler that throws on a signature header of the wrong length or with a character that is not ASCII, in place of a `401`.
 
 ## Results
 
