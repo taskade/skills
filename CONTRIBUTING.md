@@ -86,7 +86,7 @@ An agent client picks a skill from its `name` and `description` alone. `tests/tr
 
 The script cannot judge which skill a client picks. When you change a description, read only the names and the descriptions, pick a skill for each prompt, and update `tests/TRIGGERS.md`. A miss is a defect only when the description is at fault. A prompt that passed before must still pass. `node scripts/check-triggers.mjs --self-test` breaks a copy in one way for each rule.
 
-`./scripts/sync-mcp.sh --self-test` syncs into made-up copies of taskade/mcp. It makes sure that the script refuses an older version and a checkout with changes that are not committed, and that a failed check changes no file.
+`./scripts/sync-mcp.sh --self-test` syncs into made-up copies of taskade/mcp. It makes sure that the script refuses an older version and a checkout with changes that are not committed, and that a failed check changes no file. It also makes sure that `plugins/taskade/` gets the plugin variant of the front door, and that the sync stops when a removal of the variant does not match.
 
 ## Hosted tool list
 
@@ -127,13 +127,15 @@ The notes are public. The workflow stops and creates no release when the entry c
 
 taskade/mcp holds a generated copy of the plugin. Do not edit the skills there. `scripts/sync-mcp.sh <path to a taskade/mcp checkout>` writes these files in taskade/mcp:
 
-- `skills/` and `plugins/taskade/skills/`, equal to `plugins/taskade/skills/` here
-- `plugins/taskade/README.md`, with a note of the version
+- `skills/` and `plugins/taskade/skills/`, equal to `plugins/taskade/skills/` here, except the plugin variant of the front door
+- `plugins/taskade/README.md`, with a note of the version and the plugin variant
 - `.mcp.json`, `assets/logo.png` and `.claude-plugin/icon.png`, at the root and in `plugins/taskade/`
 - The plugin version in each manifest, and the description of the Claude Code, Cursor and Codex manifests and of the Claude Code marketplace
 - `icon` of each Claude Code manifest that has the field
 
 Each manifest in taskade/mcp keeps its other fields, because the install commands and the listings of taskade/mcp read them.
+
+The plugin variant is a copy of the front door and of the plugin README with no setup commands. The Claude directory reads `plugins/taskade/` of taskade/mcp, which holds the server and each skill. Its policy check refuses a skill that installs its own pack or runs a package with no pinned version. `scripts/plugin-variant.mjs` lists each removal and the replacement, and `node scripts/check.mjs` and the sync stop when one of them does not match its source file exactly once.
 
 The workflow reads the secret `TASKADE_MCP_SYNC_TOKEN` of the GitHub environment `mcp-sync`. An administrator of this repository sets it up in this order:
 

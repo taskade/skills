@@ -226,7 +226,7 @@ Run the update command of the tool that installed them. In Claude Code, run `cla
 
 ### What is the difference between taskade/skills and taskade/mcp?
 
-This repository is the source of the skills, and it gets a new skill first. [taskade/mcp](https://github.com/taskade/mcp) holds the Taskade MCP server package and the API tools. It also carries a copy of the plugin, with files for Gemini CLI and GitHub Copilot CLI. The Claude directory listing uses that copy. The plugin install command in the front-door skill uses this repository. Both install paths work. The copy in taskade/mcp gets a new skill when the sync pull request of a release merges, so install from this repository for the newest set. Install only one of the two, because both plugins have the name `taskade`.
+This repository is the source of the skills, and it gets a new skill first. [taskade/mcp](https://github.com/taskade/mcp) holds the Taskade MCP server package and the API tools. It also carries a copy of the plugin, with files for Gemini CLI and GitHub Copilot CLI. The Claude directory listing uses that copy. The front-door skill in `plugins/taskade/` of that copy has no setup commands, because that plugin holds the server and each skill. The plugin install command in the front-door skill of this repository uses this repository. Both install paths work. The copy in taskade/mcp gets a new skill when the sync pull request of a release merges, so install from this repository for the newest set. Install only one of the two, because both plugins have the name `taskade`.
 
 ## Contribute
 

@@ -2,6 +2,15 @@
 
 Each version of the plugin `taskade`, newest first. The version is the version in each manifest. The tag of a version is `taskade--v<version>`, on the merge commit of `main` that set it. An entry names each pull request that merged after the tag of the version before it, up to its own tag. Pull request numbers are in this repository.
 
+## 0.9.9
+
+Pull request #42.
+
+- The skills here do not change. The front door `taskade` keeps each setup command here, at `https://www.taskade.com/SKILL.md`, from `npx skills add taskade/skills`, and in `skills/` of taskade/mcp.
+- The Claude plugin copy in `plugins/taskade/` of taskade/mcp gets a plugin variant of the front door and of the plugin README. The front door there no longer tells the agent to install anything: no `claude mcp add`, no `codex mcp add`, no plugin install, no `npx skills add`, no `npx @taskade/cli doctor`, no `curl -I` probe and no token in the client configuration. In their place, one line says that the plugin holds the Taskade MCP server, and that the agent adds no other server and installs nothing. The README there no longer says that the front door can run `npx @taskade/cli doctor`. The plugin holds the server and each skill, so these steps are not necessary there. The policy check of the Claude directory refuses a skill that installs its own pack or runs a package with no pinned version.
+- `scripts/plugin-variant.mjs` lists the removals and the replacement. `scripts/sync-mcp.sh` applies them, and stops with the text when one of them does not match the source exactly once. `node scripts/check.mjs` fails when a removal does not match or when the variant holds setup text. `node scripts/check.mjs --mcp` compares the plugin front door of taskade/mcp with the variant.
+- The front door `taskade` does not change. It has 22,985 bytes.
+
 ## 0.9.8
 
 Pull request #41.
