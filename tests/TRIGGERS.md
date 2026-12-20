@@ -25,6 +25,7 @@ A collision is a pair of descriptions whose content words overlap at 0.14 or abo
 | After the changes of version 0.7.5 | 246 | 246 | 0 |
 | After the changes of version 0.8.0 | 261 | 261 | 0 |
 | After the changes of version 0.9.0 | 283 | 283 | 0 |
+| After the changes of version 0.10.0 | 299 | 299 | 0 |
 
 No prompt that passed before fails after the changes.
 
@@ -662,3 +663,44 @@ The new prompts of version 0.9.0, with their picks:
 ## Version 0.9.2
 
 Version 0.9.2 changes no `name` and no `description`. It changes only the bodies of taskade, taskade-fix-flows and taskade-publish-app. The front door lists each job skill in its new section "Route each job", not in "First look at the workspace". The picks of version 0.9.0 hold, and no prompt needs a new judgment.
+
+## Version 0.10.0
+
+Version 0.10.0 adds the skill taskade-api, with 9 prompts that must select it and 5 near misses. It adds one near miss toward the new skill to taskade and one to taskade-repo-to-project. It changes no other `name` and no other `description`.
+
+The new skill writes code that calls the Taskade API. The front door taskade runs the workspace from the chat with the MCP tools. The new description says "Not for a job in a workspace from this chat (use taskade)". A request that asks for code, a script, OAuth for an app or a webhook receiver goes to taskade-api. A request that asks the agent to do the job now goes to taskade or to the job skill.
+
+The check finds no new collision. The nearest pair of the new skill is taskade-report at 0.07 (write, workspace).
+
+Each of the 283 prompts of version 0.9.0 was judged again against the 17 descriptions of version 0.10.0. Each keeps its pick. These prompts are near the change and were judged with care:
+
+| Prompt | Expected | Pick | Reason |
+|---|---|---|---|
+| give me the code to put my agent on my site | taskade-build-agent | taskade-build-agent | The embed code of a public agent. taskade-build-agent quotes "embed my agent on my website". This pick has a risk, because taskade-api says "Write code". |
+| set up taskade in my claude code | taskade | taskade | A connection of the MCP server, not code. The front door says "Connect the Taskade MCP server". |
+| hook up taskade to cursor | taskade | taskade | The same reason. |
+| sync my github issues to a taskade project | taskade-repo-to-project | taskade-repo-to-project | The agent does the sync now. taskade-repo-to-project quotes "sync my GitHub issues". |
+| fix the failing test in my python script | none | none | The script does not call Taskade. |
+
+The new prompts of version 0.10.0, with their picks:
+
+| Owner | Prompt | Kind | Expected | Pick |
+|---|---|---|---|---|
+| taskade | write a node script that lists my taskade projects with the api | near miss | taskade-api | taskade-api |
+| taskade-repo-to-project | write a github action that creates a taskade task for each new issue | near miss | taskade-api | taskade-api |
+| taskade-api | write a python script that adds a task to my taskade project every morning | must | taskade-api | taskade-api |
+| taskade-api | how do i call the taskade api from my node app | must | taskade-api | taskade-api |
+| taskade-api | verify the signature of a taskade webhook in my express server | must | taskade-api | taskade-api |
+| taskade-api | add taskade oauth login to my web app so my users can connect their workspace | must | taskade-api | taskade-api |
+| taskade-api | my taskade api call returns 401, here is my fetch code | must | taskade-api | taskade-api |
+| taskade-api | register a webhook so my server gets taskade task.assigned events | must | taskade-api | taskade-api |
+| taskade-api | use the taskade action api to prompt my support agent from our backend | must | taskade-api | taskade-api |
+| taskade-api | page through all the tasks of a taskade project with the rest api | must | taskade-api | taskade-api |
+| taskade-api | taskade api v1 or v2, which one should my integration use | must | taskade-api | taskade-api |
+| taskade-api | add a task to my launch project to call the printer | near miss | taskade | taskade |
+| taskade-api | add the taskade mcp server to codex | near miss | taskade | taskade |
+| taskade-api | sync my github issues to a taskade project | near miss | taskade-repo-to-project | taskade-repo-to-project |
+| taskade-api | my automation with the webhook trigger stopped running, fix it | near miss | taskade-fix-flows | taskade-fix-flows |
+| taskade-api | verify the stripe webhook signature in my django app | near miss | none | none |
+
+A second judge, an agent that read only the 17 names and descriptions in another order and saw no expected skill, judged 30 prompts once: the 15 different new prompts and 15 prompts of earlier versions that are near the change. It agreed on each of the 30. It named two risks. "give me the code to put my agent on my site" can also fit taskade-api. "write a github action that creates a taskade task for each new issue" can also fit taskade-repo-to-project, and "write a python script that adds a task to my taskade project every morning" can also fit taskade.

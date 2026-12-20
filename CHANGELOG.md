@@ -2,6 +2,22 @@
 
 Each version of the plugin `taskade`, newest first. The version is the version in each manifest. The tag of a version is `taskade--v<version>`, on the merge commit of `main` that set it. An entry names each pull request that merged after the tag of the version before it, up to its own tag. Pull request numbers are in this repository.
 
+## 0.10.0
+
+Pull request #44.
+
+- New reference skill `taskade-api`. It tells an agent how to write code that calls the Taskade developer platform: REST API v1, Action API v2, signed webhooks and the hosted MCP server. Before, each skill worked in a workspace through the hosted MCP server, and no skill covered code against the API.
+- The skill picks the surface for a job, and gives the base URLs and the core objects: workspace, folder, project, task, agent and media.
+- It covers a personal access token, and OAuth 2.0 with PKCE (`S256`) with the client authentication methods that the server metadata lists. It gives the code exchange, the refresh, and the rule that each refresh token works once.
+- It gives the pagination of each list, the rate-limit headers, the daily limit of a personal access token on a Free workspace, and the error shape.
+- It has 4 workflows with curl and fetch examples: list workspaces and projects, create a task and read it back, prompt an agent with `promptAgent`, and register a signed webhook and verify `X-Taskade-Signature-V2`.
+- Its rules: read the live spec before each call, never invent an endpoint, never print or commit a token, and get a "yes" before a test call that writes.
+- `references/endpoints.md` lists the main endpoints of each object in both versions, the error tables, the webhook events with their fields, and the webhook trigger of an automation.
+- `taskade-api` calls no Taskade tool, so it has no "Before you start" block. `scripts/check.mjs` exempts it, as it exempts `taskade-markdown`.
+- `tests/triggers.json`: 9 prompts for the new skill, 5 near misses, and one near miss toward it from each of `taskade` and `taskade-repo-to-project` (299 prompts). `tests/TRIGGERS.md`: the judgments of version 0.10.0. `tests/BEHAVIOR.md`: 2 cases for the new skill.
+- The README, the plugin README, `AGENTS.md`, the manifests and the issue form name the new skill.
+- The front door `taskade` does not change. It has 22,985 bytes.
+
 ## 0.9.10
 
 Pull request #43.

@@ -4,7 +4,7 @@
 
 # Taskade Skills
 
-These skills let your AI agent work in your [Taskade](https://www.taskade.com) workspace (projects, AI agents, automations and Taskade Genesis apps).
+These skills let your AI agent work in your [Taskade](https://www.taskade.com) workspace (projects, AI agents, automations and Taskade Genesis apps), and write code against the Taskade API.
 
 ## Install
 
@@ -138,6 +138,7 @@ Find your job in the table. Ask your agent in your own words.
 | | [taskade-markdown](plugins/taskade/skills/taskade-markdown)<br>Writes a Markdown or CSV file that Taskade imports as a clean project. Works with no connection | "Write my launch notes as a Markdown file that Taskade can import" | No |
 | | [taskade-repo-to-project](plugins/taskade/skills/taskade-repo-to-project)<br>Turns the plan of a code repository (plan files, TODO comments, open GitHub issues) into a Taskade project with a source key on each task, and updates it on a later run with no duplicate | "Turn the roadmap and the TODOs of this repo into a Taskade project" | Yes |
 | | [taskade-report](plugins/taskade/skills/taskade-report)<br>Writes a one-screen status report on your projects and automations | "Give me a status report of my Taskade workspace for this week" | Yes |
+| **Developers** | [taskade-api](plugins/taskade/skills/taskade-api)<br>Writes code that calls the Taskade API: REST API v1, Action API v2, OAuth 2.0 with PKCE and signed webhooks. It reads the live specs first, uses only the calls that they list, and keeps the token out of the code | "Write a script that adds a task to my Taskade project every morning"<br>"Verify the signature of a Taskade webhook in my Node server" | No. The code that it writes needs a personal access token or an OAuth app |
 
 ## How it works
 
@@ -163,6 +164,7 @@ flowchart LR
 - A Taskade account. MCP access is part of every Taskade plan, Free included.
 - An agent that can connect to a remote MCP server with OAuth. For an agent with no OAuth, the `taskade` skill gives a path with a personal access token.
 - The skill `taskade-markdown`, the view advice of `taskade`, and the plan and build request of `taskade-build-app` work with no connection. You need a Taskade account to import a file, to change a view or to start a build.
+- The skill `taskade-api` needs no MCP connection. The code that it writes needs a personal access token or an OAuth app.
 
 ## What you do in Taskade
 
@@ -210,7 +212,7 @@ The skills are free, under the MIT license. The connection to the hosted Taskade
 
 ### Do I need an API key?
 
-No. You sign in with your Taskade account through OAuth. The agent gets access only to the workspaces that your account can access. An agent with no OAuth can use a personal access token.
+No. You sign in with your Taskade account through OAuth. The agent gets access only to the workspaces that your account can access. An agent with no OAuth can use a personal access token. The code that `taskade-api` writes for you needs a personal access token or an OAuth app.
 
 ### Can my agent build a Taskade Genesis app?
 
@@ -218,7 +220,7 @@ Your agent writes the build request, and you start the build with Taskade EVE, t
 
 ### What data do the skills send?
 
-A skill is text, and it runs no code of its own. MCP tool calls go only to `https://www.taskade.com/mcp`. The `taskade-publish-app` skill writes files to a local folder on your computer, and `taskade-spreadsheet-to-app` can write a local log file. The `taskade-repo-to-project` skill reads the local repository and, when you want them and the GitHub CLI is signed in, the open GitHub issues. It sends no source code to Taskade.
+A skill is text, and it runs no code of its own. MCP tool calls go only to `https://www.taskade.com/mcp`. The `taskade-publish-app` skill writes files to a local folder on your computer, and `taskade-spreadsheet-to-app` can write a local log file. The `taskade-repo-to-project` skill reads the local repository and, when you want them and the GitHub CLI is signed in, the open GitHub issues. It sends no source code to Taskade. The `taskade-api` skill reads the public API specs and developer docs on `https://www.taskade.com` and `https://docs.taskade.com`. The code that it writes reads the token from an environment variable.
 
 ### How do I update the skills?
 
