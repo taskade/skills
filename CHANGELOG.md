@@ -2,6 +2,14 @@
 
 Each version of the plugin `taskade`, newest first. The version is the version in each manifest. The tag of a version is `taskade--v<version>`, on the merge commit of `main` that set it. An entry names each pull request that merged after the tag of the version before it, up to its own tag. Pull request numbers are in this repository.
 
+## 0.10.2
+
+Pull request #46.
+
+- The plugin README and the README of this repository now say what `taskade-api` sends when it tests the code that it writes. Each call to Taskade goes from your shell over HTTPS to `https://www.taskade.com`, with the token or the OAuth app secret of your environment variables and the data of the request. A test of your webhook receiver goes to your own server. The skill asks for your yes before a call that writes. Before, the two files named only the public specs and docs that the skill reads.
+- The plugin README says, under "How it connects", that the code that `taskade-api` writes needs a personal access token or an OAuth app.
+- No skill changes. The front door `taskade` has 22,985 bytes.
+
 ## 0.10.1
 
 Pull request #45.
