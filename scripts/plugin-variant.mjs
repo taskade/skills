@@ -32,6 +32,7 @@ export const SETUP_TEXT = [
   'skills add',
   'curl ',
   'Bearer',
+  'add the Taskade MCP server',
 ];
 
 // The front door in the plugin copy. The plugin holds the server and each skill.
@@ -67,6 +68,7 @@ const FRONT_DOOR = {
     ' For the full steps, give the user this command to run: `npx skills add taskade/skills`.',
     '- A `HEAD` or `curl -I` probe sends no token and gets `401`. That is expected: keep the URL.\n',
     '- No tools after the sign-in, and you can run a shell command: run `npx @taskade/cli doctor`. It checks the Taskade server in the config files of Claude Code, Grok Build (its output says "Cursor"), Codex and VS Code, and changes nothing. It does not check the plan or read the server of a plugin: with the plugin installed, do not add the server that it offers.\n',
+    ' With only this link and a client that can add a server, say in one line that you will add the Taskade MCP server, then add it.',
   ],
   setupText: SETUP_TEXT,
 };
