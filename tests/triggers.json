@@ -26,7 +26,8 @@
         { "prompt": "build me a booking app for my studio", "expect": "taskade-build-app" },
         { "prompt": "whats the weather in lisbon tomorrow", "expect": "none" },
         { "prompt": "turn off my daily digest automation", "expect": "taskade-fix-flows" },
-        { "prompt": "launch a booking app for my studio and send me the link", "expect": "taskade-launch-app" }
+        { "prompt": "launch a booking app for my studio and send me the link", "expect": "taskade-launch-app" },
+        { "prompt": "write a node script that lists my taskade projects with the api", "expect": "taskade-api" }
       ]
     },
     "taskade-launch-app": {
@@ -377,7 +378,28 @@
         { "prompt": "import bugs.csv into my bug tracker project", "expect": "taskade-spreadsheet-to-app" },
         { "prompt": "weekly status of the dev project in taskade", "expect": "taskade-report" },
         { "prompt": "build a bug tracker app for my team", "expect": "taskade-build-app" },
-        { "prompt": "fix the TODO in utils.ts", "expect": "none" }
+        { "prompt": "fix the TODO in utils.ts", "expect": "none" },
+        { "prompt": "write a github action that creates a taskade task for each new issue", "expect": "taskade-api" }
+      ]
+    },
+    "taskade-api": {
+      "must": [
+        "write a python script that adds a task to my taskade project every morning",
+        "how do i call the taskade api from my node app",
+        "verify the signature of a taskade webhook in my express server",
+        "add taskade oauth login to my web app so my users can connect their workspace",
+        "my taskade api call returns 401, here is my fetch code",
+        "register a webhook so my server gets taskade task.assigned events",
+        "use the taskade action api to prompt my support agent from our backend",
+        "page through all the tasks of a taskade project with the rest api",
+        "taskade api v1 or v2, which one should my integration use"
+      ],
+      "nearMiss": [
+        { "prompt": "add a task to my launch project to call the printer", "expect": "taskade" },
+        { "prompt": "add the taskade mcp server to codex", "expect": "taskade" },
+        { "prompt": "sync my github issues to a taskade project", "expect": "taskade-repo-to-project" },
+        { "prompt": "my automation with the webhook trigger stopped running, fix it", "expect": "taskade-fix-flows" },
+        { "prompt": "verify the stripe webhook signature in my django app", "expect": "none" }
       ]
     }
   }

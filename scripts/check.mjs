@@ -121,8 +121,9 @@ export const START_BLOCK = [
   '- If a later call is refused with `error.class` `plan` or `limit`, do not send it again. Tell the user what the refusal says, and offer the options of its `paywall` (`actions`), links included. Without `paywall`, link `https://www.taskade.com/pricing`. If the user cannot connect, do only the steps that need no Taskade tool, and name the steps that are left.',
   '',
 ].join('\n');
-// The front door holds the full setup. taskade-markdown works with no connection.
-const START_BLOCK_EXEMPT = new Set(['taskade', 'taskade-markdown']);
+// The front door holds the full setup. taskade-markdown works with no connection. taskade-api
+// writes code that calls the HTTP APIs, and calls no Taskade tool.
+const START_BLOCK_EXEMPT = new Set(['taskade', 'taskade-api', 'taskade-markdown']);
 
 // A skill cites a tool of the hosted server as a snake_case word in backticks, for example
 // `list_spaces`. These snake_case words in backticks are not tool names: the `str_replace`

@@ -22,6 +22,7 @@ body:
         - taskade-build-agent
         - taskade-repo-to-project
         - taskade-markdown
+        - taskade-api
         - I do not know
     validations:
       required: true
