@@ -8,7 +8,7 @@ Pull request #44.
 
 - New reference skill `taskade-api`. It tells an agent how to write code that calls the Taskade developer platform: REST API v1, Action API v2, signed webhooks and the hosted MCP server. Before, each skill worked in a workspace through the hosted MCP server, and no skill covered code against the API.
 - The skill picks the surface for a job, and gives the base URLs and the core objects: workspace, folder, project, task, agent and media.
-- It covers a personal access token, and OAuth 2.0 with PKCE (`S256`) with the client authentication methods that the server metadata lists. It gives the code exchange, the refresh, and the rule that each refresh token works once.
+- It covers a personal access token, and OAuth 2.0 with PKCE (`S256`) with the client authentication methods that the server metadata lists. It gives the rule of a new PKCE pair for each sign-in, the code exchange, the refresh, and the rule that each refresh token works once.
 - It gives the pagination of each list, the rate-limit headers, the daily limit of a personal access token on a Free workspace, and the error shape.
 - It has 4 workflows with curl and fetch examples: list workspaces and projects, create a task and read it back, prompt an agent with `promptAgent`, and register a signed webhook and verify `X-Taskade-Signature-V2`.
 - Its rules: read the live spec before each call, never invent an endpoint, never print or commit a token, and get a "yes" before a test call that writes.
