@@ -2,6 +2,13 @@
 
 Each version of the plugin `taskade`, newest first. The version is the version in each manifest. The tag of a version is `taskade--v<version>`, on the merge commit of `main` that set it. An entry names each pull request that merged after the tag of the version before it, up to its own tag. Pull request numbers are in this repository.
 
+## 0.9.10
+
+Pull request #43.
+
+- The plugin variant for the Claude directory (`plugins/taskade/` of taskade/mcp) no longer holds the sentence of "Start here" that tells the agent to add the Taskade MCP server. The plugin holds the server, so the agent has nothing to add. A scan of the directory on a test branch passed its content checks with this sentence removed, and failed them with it.
+- The skills themselves do not change. The source front door, `https://www.taskade.com/SKILL.md` and `skills/` of taskade/mcp keep the sentence.
+
 ## 0.9.9
 
 Pull request #42.
