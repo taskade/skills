@@ -112,7 +112,7 @@ tokens=$(curl -s -X POST https://www.taskade.com/oauth2/token \
   --data-urlencode "redirect_uri=$REDIRECT_URI")
 ```
 
-A public client leaves out the client_secret line. `--data-urlencode` encodes each value, so a `+` or an `&` does not break the form. The command keeps the response in `tokens` and prints nothing, because it holds both tokens. Never print `tokens`. Read each token from it in code, and store it as a secret. The response:
+A public client leaves out the client_secret line. `--data-urlencode` encodes each value, so a `+` or an `&` does not break the form. The response stays in `tokens`, because it holds both tokens. Never print it. Read each token from it in code, and store it as a secret. The response:
 
 ```json
 { "access_token": "...", "refresh_token": "...", "expires_in": 3600, "token_type": "Bearer" }
@@ -187,30 +187,28 @@ Each rate-limited response carries these headers. Header names are not case-sens
 
 ```javascript
 async function taskadeFetch(url, options = {}, isRead = /^get$/i.test(options.method ?? 'GET'), retries = 3) {
+  const headers = new Headers(options.headers);
+  headers.set('Authorization', `Bearer ${process.env.TASKADE_TOKEN}`);
+  if (options.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
   for (let attempt = 0; attempt < retries; attempt++) {
-    const res = await fetch(url, {
-      ...options,
-      headers: {
-        Authorization: `Bearer ${process.env.TASKADE_TOKEN}`,
-        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-        ...options.headers,
-      },
-    });
-    const retryable = res.status === 429 || (isRead && res.status >= 500);
+    const res = await fetch(url, { ...options, headers });
+    const waitSeconds = Number(res.headers.get('retry-after')) || 2 ** attempt;
+    const retryable = (res.status === 429 || (isRead && res.status >= 500)) && waitSeconds <= 60;
     if (!retryable || attempt === retries - 1) {
       const data = await res.json().catch(() => ({}));
       if (!data.ok) throw new Error(`${res.status} ${data.code}`);
       return data;
     }
-    const waitSeconds = Number(res.headers.get('retry-after')) || 2 ** attempt;
+    await res.body?.cancel();
     await new Promise((resolve) => setTimeout(resolve, waitSeconds * 1000));
   }
 }
 ```
 
 - The error text holds the status and `code` only, never the token or the request headers.
-- It retries a `429` on each call, because Taskade refused that call. It retries a `5xx` only when `isRead` is true, by default for a `GET`. A write that returns a `5xx` can be complete.
-- It sends `Content-Type` only with a body. A `DELETE` or a `POST` with that header and no body returns `400` with `"code": "FST_ERR_CTP_EMPTY_JSON_BODY"`.
+- It retries a `429` on each call. It retries a `5xx` only when `isRead` is true, by default for a `GET`. A write that returns a `5xx` can be complete.
+- It waits at most 60 seconds. A longer `Retry-After` is the daily limit, so it throws the `429`. Run the job again after the reset.
+- It sends `Content-Type` only with a body. A `DELETE` or a `POST` with that header and no body returns `400`.
 
 ## Errors
 
@@ -324,7 +322,7 @@ created=$(curl -s -X POST https://www.taskade.com/api/v2/webhooks \
 printf '%s' "$created" | jq 'del(.secret)'
 ```
 
-- The response holds `secret` once. The command keeps the response in `created` and prints it with no `secret`. Put `secret` in the secret manager of the receiver at once, and never print it.
+- The response holds `secret` once. The command prints the response with no `secret`. Put `secret` in the secret manager of the receiver at once, and never print it.
 - `events` takes only the names that the spec lists. Today: `task.due`, `task.assigned`, `comment.created`, `project.created`, `project.assigned` and `project.joined`.
 - An empty `spaceIds` covers each workspace of the account. Each account has at most 100 event and workspace combinations.
 - The webhook `id` is its target URL. URL-encode it for `GET /webhooks/{id}` and `DELETE /webhooks/{id}`. `GET /webhooks` lists them.
@@ -346,7 +344,6 @@ export function verifyTaskadeWebhook(rawBody, headers, secret) {
       crypto.createHmac('sha256', secret).update(`${timestamp}.`).update(rawBody).digest('hex'),
   );
   const received = Buffer.from(signature);
-  // timingSafeEqual throws when the byte lengths differ.
   const isMatch = expected.length === received.length && crypto.timingSafeEqual(expected, received);
   if (!isMatch) return false;
   return Math.abs(Date.now() / 1000 - Number(timestamp)) <= TOLERANCE_SECONDS;
