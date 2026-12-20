@@ -6,7 +6,7 @@ Each version of the plugin `taskade`, newest first. The version is the version i
 
 Pull request #46.
 
-- The plugin README and the README of this repository now say what `taskade-api` sends when it tests the code that it writes. Each call to Taskade goes from your shell over HTTPS to `https://www.taskade.com`, with the token or the OAuth app secret of your environment variables and the data of the request. A test of your webhook receiver goes to your own server. The skill asks for your yes before a call that writes. Before, the two files named only the public specs and docs that the skill reads.
+- The plugin README and the README of this repository now say what `taskade-api` sends when it tests the code that it writes. Each API call goes from your shell over HTTPS to `https://www.taskade.com`, with the token of your environment variable and the data of the request. A code exchange or a refresh for an OAuth app goes to the token endpoint on the same host, with the client ID and, for a confidential app, the client secret. A test of your webhook receiver goes to your own server. The skill asks for your yes before a call that writes. Before, the two files named only the public specs and docs that the skill reads.
 - The plugin README says, under "How it connects", that the code that `taskade-api` writes needs a personal access token or an OAuth app.
 - No skill changes. The front door `taskade` has 22,985 bytes.
 
