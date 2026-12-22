@@ -5,22 +5,27 @@
 #   ./scripts/sync-mcp.sh <path to a taskade/mcp checkout> [skill ...]
 # With no skill name, the script writes these files in taskade/mcp:
 #   - skills/ and plugins/taskade/skills/: equal to plugins/taskade/skills/ here. The script
-#     copies each skill and removes each other file from the two folders. The one exception is
-#     the front door plugins/taskade/skills/taskade/SKILL.md (see the plugin variant below).
+#     copies each skill and removes each other file from the two folders. plugins/taskade/skills/
+#     has two exceptions: the front door taskade/SKILL.md, and the skill taskade-api, which is
+#     only in skills/ (see the plugin variant below).
 #   - plugins/taskade/README.md: the plugin variant of the README here, with a note of the
 #     version.
 #   - .mcp.json, assets/logo.png and .claude-plugin/icon.png, at the root and in
 #     plugins/taskade/.
 #   - The plugin version in each manifest, and the description of the Claude Code, Cursor
-#     and Codex manifests and of the Claude Code marketplace. Each manifest keeps its other
-#     fields, because the install commands and the listings of taskade/mcp read them.
+#     and Codex manifests and of the Claude Code marketplace. The description in
+#     plugins/taskade/ is the plugin variant. Each manifest keeps its other fields, because
+#     the install commands and the listings of taskade/mcp read them.
 #   - The icon field of each Claude Code manifest that has the field. The Claude directory
 #     reads the listing icon from the path in that field.
 # The plugin variant: the Claude directory reads plugins/taskade/, and its policy check refuses
 # a skill that installs its own pack or runs a package with no pinned version. That plugin holds
 # the server and each skill already. So scripts/plugin-variant.mjs removes the setup commands
 # from the front door and the README in plugins/taskade/ only. skills/ keeps them. Each removal
-# and the replacement must match the source exactly once, or the sync stops and names the text.
+# and each replacement must match the source exactly once, or the sync stops and names the text.
+# The policy check also refuses taskade-api, which writes code that sends a token and can run it.
+# So the sync leaves that skill out of plugins/taskade/, with the text of the README and of the
+# manifest that names it. The sync stops when the source does not hold the skill.
 # With skill names, the script copies only those skills into the two folders.
 # The script refuses a version that is older than the version in taskade/mcp. It also
 # refuses a checkout of taskade/mcp with changes that are not committed in a path that it
@@ -63,7 +68,7 @@ if [[ "${1:-}" == "--self-test" ]]; then
     git -C "$work/skills" -c user.name=self-test -c user.email=self-test@example.com \
       -c commit.gpgsign=false -c core.hooksPath=/dev/null commit --quiet --allow-empty --message "$1"
   }
-  cp "$source_repo/scripts/plugin-variant.mjs" "$work/skills/scripts/plugin-variant.mjs"
+  cp "$source_repo/scripts/plugin-variant.mjs" "$source_repo/scripts/check.mjs" "$work/skills/scripts/"
   commit_skills "self-test: the scripts of the working tree"
   version="$(node -p 'require(process.argv[1]).version' "$work/skills/plugins/taskade/plugin.json")"
 
@@ -118,9 +123,15 @@ NODE
   [[ -f "$mcp/skills/taskade/SKILL.md" && ! -e "$mcp/skills/old-skill" ]] || fail "the skill folder is not equal to the plugin"
   source_skills="$work/skills/plugins/taskade/skills"
   [[ -z "$(differing "$source_skills" "$mcp/skills")" ]] || fail "skills/ is not equal to the source: $(differing "$source_skills" "$mcp/skills")"
-  [[ "$(differing "$source_skills" "$mcp/plugins/taskade/skills")" == "taskade/SKILL.md" ]] || fail "in plugins/taskade/skills/, the front door must be the only file that differs from the source: $(differing "$source_skills" "$mcp/plugins/taskade/skills")"
-  # The front door and the README in plugins/taskade/ are the plugin variant of the source, and
-  # hold no setup text.
+  [[ -f "$mcp/skills/taskade-api/SKILL.md" && ! -e "$mcp/plugins/taskade/skills/taskade-api" ]] || fail "the skill taskade-api must be in skills/ and not in plugins/taskade/skills/"
+  differs="$(differing "$source_skills" "$mcp/plugins/taskade/skills" | grep -v '^taskade-api/' || true)"
+  [[ "$differs" == "taskade/SKILL.md" ]] || fail "in plugins/taskade/skills/, the front door must be the only file that differs from the source: $differs"
+  ! grep -rq "taskade-api" "$mcp/plugins/taskade" || fail "a file in plugins/taskade/ names taskade-api: $(grep -rl "taskade-api" "$mcp/plugins/taskade")"
+  # check.mjs runs only under its real path, and the temporary folder of macOS is behind a link.
+  report="$(node "$(cd -- "$work" && pwd -P)/skills/scripts/check.mjs" --mcp "$mcp")"
+  [[ "$(grep -c '^Same as this repository\.$' <<< "$report")" == 2 ]] || fail "the report of check.mjs --mcp finds a difference after a sync: $report"
+  # The front door, the README and the manifest description in plugins/taskade/ are the plugin
+  # variant of the source, and hold no setup text.
   node --input-type=module - "$work/skills" "$mcp" <<'NODE' || fail "the plugin variant in plugins/taskade/ is not correct"
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -132,8 +143,12 @@ const { PLUGIN_VARIANTS, applyVariant, setupTextIn } = await import(
 for (const variant of PLUGIN_VARIANTS) {
   const want = applyVariant(variant, readFileSync(join(skills, variant.path), 'utf8'));
   const got = readFileSync(join(mcp, variant.path), 'utf8');
-  // The README starts with a note of the version.
-  const same = variant.path.endsWith('README.md') ? got.endsWith(`\n\n${want}`) : got === want;
+  // The README starts with a note of the version. The manifest keeps the other fields of taskade/mcp.
+  const same = variant.path.endsWith('README.md')
+    ? got.endsWith(`\n\n${want}`)
+    : variant.path.endsWith('.json')
+      ? JSON.parse(got).description === JSON.parse(want).description
+      : got === want;
   if (!same || setupTextIn(variant, got).length > 0) {
     console.error(`${variant.path} is not the plugin variant of the source.`);
     process.exit(1);
@@ -159,6 +174,8 @@ NODE
   [[ "$(tree_hash "$mcp")" == "$before" ]] || fail "a sync of the skill taskade alone changed a file"
   run taskade-report || fail "a sync of another skill alone stopped: $(cat "$work/out.txt")"
   [[ "$(tree_hash "$mcp")" == "$before" ]] || fail "a sync of another skill alone changed a file"
+  run taskade-api || fail "a sync of the skill taskade-api alone stopped: $(cat "$work/out.txt")"
+  [[ "$(tree_hash "$mcp")" == "$before" ]] || fail "a sync of the skill taskade-api alone changed a file"
 
   make_mcp "$mcp" 0.0.1
   echo note > "$mcp/skills/old-skill/NOTES.md"
@@ -197,7 +214,17 @@ NODE
   grep -qF 'run `npx @taskade/cli doctor`' "$work/out.txt" || fail "the refusal of the plugin variant did not name the text"
   [[ "$(tree_hash "$mcp")" == "$before" ]] || fail "a refused plugin variant changed a file"
 
-  echo "Self-test passed: 9 cases (a sync with the plugin variant, the same version again, the skill taskade alone, another skill alone, a target with changes that are not committed, an older version, one newer manifest, a manifest with two version fields, a front door that a removal of the plugin variant does not match)."
+  # A source with no folder for a skill that the plugin copy leaves out, for example after a rename.
+  git -C "$work/skills" reset --quiet --hard HEAD~1
+  git -C "$work/skills" mv plugins/taskade/skills/taskade-api plugins/taskade/skills/taskade-api-code
+  commit_skills "self-test: a skill to leave out that does not exist"
+  make_mcp "$mcp" 0.0.1
+  before="$(tree_hash "$mcp")"
+  run && fail "a sync with no folder for a skill to leave out did not stop"
+  grep -q "taskade-api: LEFT_OUT_SKILLS of scripts/plugin-variant.mjs names this skill" "$work/out.txt" || fail "the refusal did not name the skill to leave out: $(cat "$work/out.txt")"
+  [[ "$(tree_hash "$mcp")" == "$before" ]] || fail "a refused skill to leave out changed a file"
+
+  echo "Self-test passed: 11 cases (a sync with the plugin variant, the same version again, the skill taskade alone, another skill alone, the skill taskade-api alone, a target with changes that are not committed, an older version, one newer manifest, a manifest with two version fields, a front door that a removal of the plugin variant does not match, no folder for a skill to leave out)."
   exit 0
 fi
 
@@ -399,9 +426,10 @@ for (const [file, source] of Object.entries(manifests)) {
 NODE
 fi
 
-# The plugin variant of each file that this sync wrote in plugins/taskade/: the front door and
-# the README with no setup commands. With skill names, only the front door, and only when the
-# names include taskade. The script stops when a removal does not match.
+# The plugin variant of what this sync wrote in plugins/taskade/: the front door and the README
+# with no setup commands, the manifest description, and no folder of taskade-api. With skill
+# names, only the front door and the folder of taskade-api, and only when the names include that
+# skill. The script stops when a removal does not match, or when there is no such folder.
 node scripts/plugin-variant.mjs "$out_dir" "$@"
 
 # Each check passed. Copy the result into taskade/mcp.

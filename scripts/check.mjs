@@ -25,7 +25,13 @@ import { basename, dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { formatSnapshot, HOSTED_TOOLS, readSnapshot, toSnapshot } from './hosted-tools.mjs';
-import { applyVariant, PLUGIN_VARIANTS, setupTextIn } from './plugin-variant.mjs';
+import {
+  applyVariant,
+  LEFT_OUT_SKILLS,
+  leftOutProblems,
+  PLUGIN_VARIANTS,
+  setupTextIn,
+} from './plugin-variant.mjs';
 
 export const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const PLUGIN = 'plugins/taskade';
@@ -601,9 +607,10 @@ function checkBehaviorCases(root) {
 
 // scripts/sync-mcp.sh writes the plugin variant of these files into plugins/taskade/ of
 // taskade/mcp. Each removal and replacement of the variant must match the source here, and the
-// variant must hold no setup text.
+// variant must hold no setup text. The sync leaves each skill of LEFT_OUT_SKILLS out of that copy,
+// so the skill must exist here, and no other skill can name it.
 function checkPluginVariants(root) {
-  return PLUGIN_VARIANTS.flatMap((variant) => {
+  const problems = PLUGIN_VARIANTS.flatMap((variant) => {
     const file = join(root, variant.path);
     if (!existsSync(file)) {
       return [`${variant.path}: file is missing`];
@@ -619,6 +626,7 @@ function checkPluginVariants(root) {
         `${variant.path}: the plugin variant for taskade/mcp holds the setup text "${part}". Add a removal or a replacement in PLUGIN_VARIANTS of scripts/plugin-variant.mjs, or change the source file.`,
     );
   });
+  return [...problems, ...leftOutProblems(root)];
 }
 
 function checkAll(root) {
@@ -676,7 +684,8 @@ function isAbove(version, baseVersion) {
 
 // Compares the skills with a taskade/mcp checkout. This is a report, not a rule.
 // plugins/taskade/skills/ of taskade/mcp holds the plugin variant of each file of
-// PLUGIN_VARIANTS, so the report compares that file with its variant.
+// PLUGIN_VARIANTS, so the report compares that file with its variant. It holds no skill of
+// LEFT_OUT_SKILLS, so the report names a file of such a skill only when taskade/mcp has it.
 function reportMcp(root, mcpDir) {
   const here = join(root, PLUGIN, 'skills');
   const filesIn = (dir) =>
@@ -703,13 +712,18 @@ function reportMcp(root, mcpDir) {
       return 'the plugin variant does not apply (run node scripts/check.mjs)';
     }
   };
+  const isLeftOut = (target, file) =>
+    target === `${PLUGIN}/skills` && LEFT_OUT_SKILLS.includes(file.split('/')[0]);
   const lines = [];
   for (const target of ['skills', `${PLUGIN}/skills`]) {
     const there = join(mcpDir, target);
     const all = [...new Set([...filesIn(here), ...filesIn(there)])].sort();
     const rows = all.flatMap((file) => {
-      const a = existsSync(join(here, file)) ? expected(target, file) : null;
       const b = existsSync(join(there, file)) ? readFileSync(join(there, file)) : null;
+      if (isLeftOut(target, file)) {
+        return b == null ? [] : [`| \`${file}\` | left out of this folder at the next sync |`];
+      }
+      const a = existsSync(join(here, file)) ? expected(target, file) : null;
       if (Buffer.isBuffer(a) && b != null && a.equals(b)) {
         return [];
       }
@@ -726,7 +740,7 @@ function reportMcp(root, mcpDir) {
     const note =
       target === `${PLUGIN}/skills`
         ? [
-            `This folder holds the plugin variant of ${[...variants.keys()].map((file) => `\`${file}\``).join(', ')} (scripts/plugin-variant.mjs). The report compares each such file with its variant.`,
+            `This folder holds the plugin variant of ${[...variants.keys()].map((file) => `\`${file}\``).join(', ')} (scripts/plugin-variant.mjs). The report compares each such file with its variant. The sync leaves ${LEFT_OUT_SKILLS.map((skill) => `\`${skill}\``).join(', ')} out of this folder.`,
             '',
           ]
         : [];
@@ -970,6 +984,39 @@ const SELF_TEST = [
     change: (root) =>
       edit(root, `${PLUGIN}/README.md`, /$/, '\nTo check the setup, run `npx @taskade/cli doctor`.\n'),
     expect: 'README.md: the plugin variant for taskade/mcp holds the setup text "npx "',
+  },
+  {
+    name: 'a skill of LEFT_OUT_SKILLS that does not exist',
+    change: (root) => rmSync(join(root, PLUGIN, 'skills/taskade-api'), { recursive: true }),
+    expect: 'skills/taskade-api: LEFT_OUT_SKILLS of scripts/plugin-variant.mjs names this skill',
+  },
+  {
+    name: 'a skill that names a skill of LEFT_OUT_SKILLS',
+    change: (root) =>
+      edit(root, `${PLUGIN}/skills/taskade-report/SKILL.md`, /$/, '\nFor code, use taskade-api.\n'),
+    expect: 'skills/taskade-report/SKILL.md: names the skill "taskade-api"',
+  },
+  {
+    name: 'a front door that names a skill of LEFT_OUT_SKILLS',
+    change: (root) =>
+      edit(root, `${PLUGIN}/skills/taskade/SKILL.md`, /$/, '\nFor code, use taskade-api.\n'),
+    expect: 'taskade/SKILL.md: the plugin variant for taskade/mcp holds the setup text "taskade-api"',
+  },
+  {
+    name: 'a new sentence of the plugin README that names a skill of LEFT_OUT_SKILLS',
+    change: (root) => edit(root, `${PLUGIN}/README.md`, /$/, '\nFor code, use taskade-api.\n'),
+    expect: 'README.md: the plugin variant for taskade/mcp holds the setup text "taskade-api"',
+  },
+  {
+    name: 'a manifest description that a replacement of the plugin variant does not match',
+    change: (root) =>
+      edit(
+        root,
+        `${PLUGIN}/.claude-plugin/plugin.json`,
+        'and write code against the Taskade API.',
+        'and write code for the Taskade API.',
+      ),
+    expect: 'plugin.json holds the text of replacement 1 of the plugin variant 0 times',
   },
   {
     name: 'a pnpm lock file in the plugin folder',

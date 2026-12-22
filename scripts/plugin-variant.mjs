@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Writes the plugin variant of the front door and of the plugin README into a copy of the
-// plugin. No dependencies, and no import of another script, because scripts/sync-mcp.sh runs
-// this file from a copy of the commit.
+// Writes the plugin variant of the front door, of the plugin README and of the plugin manifest
+// into a copy of the plugin, and deletes each skill of LEFT_OUT_SKILLS from that copy. No
+// dependencies, and no import of another script, because scripts/sync-mcp.sh runs this file from
+// a copy of the commit.
 //
 //   node scripts/plugin-variant.mjs <folder> [skill ...]
 //
@@ -14,15 +15,25 @@
 //
 // The script changes each file of PLUGIN_VARIANTS in <folder> in place. With skill names, it
 // changes only the files of those skills. Each removal and each replacement must match the file
-// exactly once, and the result must hold no text of `setupText`. Else the script stops, names
-// the text, and writes no file. Thus a later edit of the front door cannot leave a setup command
-// in the plugin copy without a failure.
+// exactly once, and the result must hold no text of `setupText`. Each skill of LEFT_OUT_SKILLS
+// must be in <folder>, and no file of another skill can name it. Else the script stops, names
+// the text, and writes no file. Thus a later edit cannot leave a setup command, or a promise of a
+// skill that is not there, in the plugin copy without a failure.
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Text of a setup step: a package run, an install command, a probe or a token.
+// The skills folder of the plugin copy.
+const SKILLS = 'plugins/taskade/skills';
+
+// Each skill that the plugin copy does not hold. `taskade-api` writes code that sends a token to
+// the Taskade API and can run it from the shell of the user, and the policy check of the Claude
+// directory refuses a plugin with that skill. Each other install path keeps the skill.
+export const LEFT_OUT_SKILLS = ['taskade-api'];
+
+// Text that the plugin copy cannot hold: a package run, an install command, a probe, a token, or
+// the name of a skill that is not in the copy.
 export const SETUP_TEXT = [
   'npx ',
   'claude mcp add',
@@ -33,6 +44,7 @@ export const SETUP_TEXT = [
   'curl ',
   'Bearer',
   'add the Taskade MCP server',
+  ...LEFT_OUT_SKILLS,
 ];
 
 // The front door in the plugin copy. The plugin holds the server and each skill.
@@ -75,18 +87,45 @@ const FRONT_DOOR = {
 
 // The README of the plugin copy. Its Install section keeps the plugin install commands for a
 // person, and the policy check of the directory accepts them there. The front door does not
-// run `npx` in the plugin, so the README does not say that it does.
+// run `npx` in the plugin, so the README does not say that it does. The README names no skill of
+// LEFT_OUT_SKILLS, and does not say what such a skill sends.
 const README = {
   path: 'plugins/taskade/README.md',
   skill: null,
-  replacements: [],
+  replacements: [
+    {
+      find: ', the plan and build request of `taskade-build-app`, and `taskade-api` work with no connection. The code that `taskade-api` writes needs a personal access token or an OAuth app.',
+      replace: ' and the plan and build request of `taskade-build-app` work with no connection.',
+    },
+  ],
   removals: [
     ' When the Taskade tools do not show after the sign-in, the front door `taskade` can run `npx @taskade/cli doctor`. It downloads the Taskade CLI from npm, checks the setup and changes nothing.',
+    '- **taskade-api**: writes code that calls the Taskade API (REST API v1, Action API v2, OAuth 2.0 with PKCE and signed webhooks) from the live specs, and keeps the token out of the code. It needs no connection.\n',
+    ' `taskade-api` can run the calls of the code that it writes, from your shell. Each API call goes over HTTPS to `https://www.taskade.com`, with the token of your environment variable and the data of the request. A code exchange or a refresh for an OAuth app goes to the token endpoint on the same host, with the client ID and, for a confidential app, the client secret. A test of your webhook receiver goes to your own server. The skill asks for your yes before a call that writes.',
+    ' `taskade-api` reads the public API specs and developer docs on `https://www.taskade.com` and `https://docs.taskade.com`.',
   ],
   setupText: SETUP_TEXT.filter((text) => text !== 'plugin install' && text !== 'marketplace add'),
 };
 
-export const PLUGIN_VARIANTS = [FRONT_DOOR, README];
+// The manifest of the plugin copy. Its description does not promise the job of `taskade-api`.
+const MANIFEST = {
+  path: 'plugins/taskade/.claude-plugin/plugin.json',
+  skill: null,
+  replacements: [
+    {
+      find: ', report on your projects and automations, and write code against the Taskade API.',
+      replace: ', and report on your projects and automations.',
+    },
+    {
+      find: ' The Markdown and API skills work with no connection.',
+      replace: ' The Markdown skill works with no connection.',
+    },
+  ],
+  removals: [],
+  setupText: [...SETUP_TEXT, 'Taskade API', 'API skill'],
+};
+
+export const PLUGIN_VARIANTS = [FRONT_DOOR, README, MANIFEST];
 
 const count = (text, part) => text.split(part).length - 1;
 
@@ -122,8 +161,39 @@ export function setupTextIn(variant, text) {
   return variant.setupText.filter((part) => text.includes(part));
 }
 
-// Changes each variant file in `folder`. With skill names, only the files of those skills.
-// Reads and checks each file before the first write, so that a failure writes no file.
+// Returns a problem for each skill of LEFT_OUT_SKILLS that `folder` does not hold, and for each
+// file of another skill that names one. With skill names, reads only those skills. The variant of
+// the front door has its own check, `setupTextIn`.
+export function leftOutProblems(folder, skills = []) {
+  const inScope = (skill) => skills.length === 0 || skills.includes(skill);
+  const missing = LEFT_OUT_SKILLS.filter(
+    (skill) => inScope(skill) && !existsSync(join(folder, SKILLS, skill, 'SKILL.md')),
+  ).map(
+    (skill) =>
+      `${SKILLS}/${skill}: LEFT_OUT_SKILLS of scripts/plugin-variant.mjs names this skill, and the folder does not exist. Correct the name in that list, or remove it.`,
+  );
+  const variantPaths = PLUGIN_VARIANTS.map((variant) => variant.path);
+  const named = readdirSync(join(folder, SKILLS), { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name !== '.DS_Store')
+    .map((entry) => join(entry.parentPath, entry.name).slice(join(folder, SKILLS).length + 1))
+    .filter((file) => {
+      const skill = file.split(/[\\/]/)[0];
+      return inScope(skill) && !LEFT_OUT_SKILLS.includes(skill);
+    })
+    .filter((file) => !variantPaths.includes(`${SKILLS}/${file}`))
+    .flatMap((file) => {
+      const text = readFileSync(join(folder, SKILLS, file), 'utf8');
+      return LEFT_OUT_SKILLS.filter((skill) => text.includes(skill)).map(
+        (skill) =>
+          `${SKILLS}/${file}: names the skill "${skill}", which the plugin copy in taskade/mcp does not hold. Remove the name from the file.`,
+      );
+    });
+  return [...missing, ...named];
+}
+
+// Changes each variant file in `folder`, and deletes each skill of LEFT_OUT_SKILLS from it. With
+// skill names, only the files of those skills. Reads and checks each file before the first write,
+// so that a failure writes no file.
 export function writeVariants(folder, skills = []) {
   const variants = PLUGIN_VARIANTS.filter(
     (variant) => skills.length === 0 || (variant.skill != null && skills.includes(variant.skill)),
@@ -139,10 +209,18 @@ export function writeVariants(folder, skills = []) {
     }
     return { file, text };
   });
+  const problems = leftOutProblems(folder, skills);
+  if (problems.length > 0) {
+    throw new Error(problems.join('\n'));
+  }
   for (const { file, text } of results) {
     writeFileSync(file, text);
   }
-  return variants.map((variant) => variant.path);
+  const leftOut = LEFT_OUT_SKILLS.filter((skill) => skills.length === 0 || skills.includes(skill));
+  for (const skill of leftOut) {
+    rmSync(join(folder, SKILLS, skill), { recursive: true });
+  }
+  return { written: variants.map((variant) => variant.path), leftOut };
 }
 
 // Runs only when this file is the command, not when another script imports it.
@@ -153,8 +231,12 @@ if (process.argv[1] != null && resolve(process.argv[1]) === fileURLToPath(import
     process.exit(1);
   }
   try {
-    for (const path of writeVariants(folder, skills)) {
+    const { written, leftOut } = writeVariants(folder, skills);
+    for (const path of written) {
       console.log(`Wrote the plugin variant of ${path}.`);
+    }
+    for (const skill of leftOut) {
+      console.log(`Left the skill ${skill} out of ${SKILLS}.`);
     }
   } catch (error) {
     console.error(error.message);
