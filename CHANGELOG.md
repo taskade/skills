@@ -2,6 +2,16 @@
 
 Each version of the plugin `taskade`, newest first. The version is the version in each manifest. The tag of a version is `taskade--v<version>`, on the merge commit of `main` that set it. An entry names each pull request that merged after the tag of the version before it, up to its own tag. Pull request numbers are in this repository.
 
+## 0.10.3
+
+Pull request #47.
+
+- The plugin variant for the Claude directory (`plugins/taskade/` of taskade/mcp) no longer holds the skill `taskade-api`. The policy check of the directory refuses the plugin with that skill. A scan of the directory on a test branch without the skill passed its content checks.
+- The README of that copy no longer names `taskade-api` or says what the skill sends. The description in the manifest of that copy no longer promises code against the Taskade API.
+- The skills themselves do not change. `taskade-api` stays in every other install path: the plugin of this repository, `npx skills add taskade/skills`, and `skills/` of taskade/mcp.
+- `scripts/plugin-variant.mjs` has the list `LEFT_OUT_SKILLS`. The check and the sync stop when a skill of that list does not exist here, or when another skill names it.
+- The front door `taskade` does not change. It has 22,985 bytes.
+
 ## 0.10.2
 
 Pull request #46.
