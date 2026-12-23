@@ -9,7 +9,7 @@ Pull request #49.
 - `taskade-publish-app`: the skill no longer calls the .tsk file of the app the "full copy". The file is the **app copy**. The skill says what the file holds (the app code, the projects of the app with their rows, the agents, the automations and the media) and what it leaves out (due dates, assignees, row comments, archived projects, chats and members). The agent tells the user what the file leaves out.
 - `taskade-publish-app`: the warning about the `export_app` link says that anyone who has the link can download the file, not "the whole app".
 - `tests/BEHAVIOR.md`: the two cases of `taskade-publish-app` that make or export the .tsk file use the new name, and a run that calls the file a full backup is a wrong run.
-- The front door `taskade` does not change. It has 22,985 bytes.
+- The front door `taskade`: the same warning says "the .tsk file with its rows", not "the whole app with its rows". It still has 22,985 bytes.
 
 ## 0.10.3
 
