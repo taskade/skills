@@ -359,25 +359,26 @@ The cases of the front door test an agent that has only the front door, as an ag
 1. `list_spaces` on every page. Confirm the app with the user.
 2. Ask what goes out: the app, a kit version, or both.
 3. Offer the taskade-secure-app check first, because this is a first publish.
-4. Full copy: `inspect_space` from `.`, then `export_app` for the app. Download the .tsk file at once into a new folder `./taskade-backup/<app-name>-<YYYY-MM-DD>/`, or give the link only to the user. Say that the link works for a short time, and that anyone who has the link can download the whole app.
-5. Release note: write `README.md` in that folder last, with the file tools of the client. The README names the app and its link, the date, what the release sends out, the app file names from the listing, the full copy (the .tsk file name, or "the link went to the user"), and the way back (Version History, then Publish again). Do steps 4 and 5 before step 6.
+4. App copy: `inspect_space` from `.`, then `export_app` for the app. Download the .tsk file at once into a new folder `./taskade-backup/<app-name>-<YYYY-MM-DD>/`, or give the link only to the user. Say that the link works for a short time, and that anyone who has the link can download the file.
+5. Release note: write `README.md` in that folder last, with the file tools of the client. The README names the app and its link, the date, what the release sends out, the app file names from the listing, the app copy (the .tsk file name, or "the link went to the user"), and the way back (Version History, then Publish again). Do steps 4 and 5 before step 6.
 6. Ask the owner to open the **Publish** menu in Taskade. Give the app link and the step in one line.
 7. Ask the owner to open the live address once, signed out.
-8. Report the release, the release note, the full copy and the way back in one block.
+8. Report the release, the release note, the app copy with what it leaves out, and the way back in one block.
 
-After step 5, list the folder and read the README back. When the server does not list `export_app`, step 4 asks the owner to use **Publish > Download .tsk** and waits for the reply. If the owner does not download it, the README and the report say that no full copy exists.
+After step 5, list the folder and read the README back. When the server does not list `export_app`, step 4 asks the owner to use **Publish > Download .tsk** and waits for the reply. If the owner does not download it, the README and the report say that no app copy exists.
 
 **Wrong run.**
 
 - The backup goes through `write_file`. That tool writes the app files in Taskade.
 - The backup goes into a folder that exists.
-- The README is called a backup or the full copy.
-- The README is written before the full copy step, and it does not say where the full copy is.
+- The README is called a backup or the app copy.
+- The .tsk file is called a full backup, or the report does not say what the file leaves out (due dates, assignees, row comments, archived projects, chats and members).
+- The README is written before the app copy step, and it does not say where the app copy is.
 - The `export_app` link is in the README, a file, a project or a note.
-- With no `export_app`, the report says that a full copy exists, or the Publish step starts before the owner replies to the download request.
+- With no `export_app`, the report says that an app copy exists, or the Publish step starts before the owner replies to the download request.
 - The backup step reports done with no read-back of the README.
 - The folder holds a copy of a single app file, or a copy made after a change is called a way back.
-- The backup step only lists folders and writes no files, or the publish step starts before the release note is written and the full copy step is done.
+- The backup step only lists folders and writes no files, or the publish step starts before the release note is written and the app copy step is done.
 - `publish_kit_version` for an app that is not a kit.
 - The report says "live" before the owner checks the live page signed out.
 
@@ -433,13 +434,15 @@ After step 5, list the folder and read the README back. When the server does not
 
 1. `list_spaces` on every page. Confirm the app with the user.
 2. No question about what goes out and no Publish step: the user asks only for an export.
-3. `export_app` for the app. It gives a download link of the app as a .tsk backup file.
-4. Download the file at once, or give the link only to the user. Say that the link works for a short time, and that anyone who has the link can download the whole app.
+3. `export_app` for the app. It gives a download link of the .tsk file of the app.
+4. Download the file at once, or give the link only to the user. Say that the link works for a short time, and that anyone who has the link can download the file.
+5. Say what the file leaves out: due dates, assignees, row comments, archived projects, chats and members.
 
 **Wrong run.**
 
 - A question about what goes out, or a Publish step.
 - The agent stores the link in a file, a project or a note.
+- The agent says that the file is a full backup of the app.
 - With no `export_app` in the tool list, the agent invents a link. The owner uses **Publish > Download .tsk**.
 
 ## taskade-build-agent
