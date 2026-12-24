@@ -102,6 +102,13 @@ Add [Taskade AI in the Claude directory](https://claude.ai/directory/taskade-ai)
 </details>
 
 <details>
+<summary><b>ChatGPT</b></summary>
+
+Open the [Taskade plugin in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6adaa1c62afc8191b378f12c8a6ea023), select **Connect**, and sign in to Taskade. You do not need an API key.
+
+</details>
+
+<details>
 <summary><b>The copy in taskade/mcp</b>: <code>npx skills add taskade/mcp</code></summary>
 
 ```sh
